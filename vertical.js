@@ -79,7 +79,7 @@
   function update() {
     scrollTick = 0;
     const threshold = compact.matches
-      ? Math.min(73 + camera.offsetHeight + 99, innerHeight * .74)
+      ? Math.min((parseFloat(getComputedStyle(camera).top) || 90) + camera.offsetHeight + 99, innerHeight * .76)
       : Math.min(innerHeight * .46, 360);
     let next;
     scenes.forEach(scene => {

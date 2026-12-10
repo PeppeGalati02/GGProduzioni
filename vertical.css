@@ -98,3 +98,18 @@ body { background:var(--gg-espresso)!important }
 .gg-profile-reticle{inset:9% 9% 13%}
 
 .gg-legacy-anchor{display:block;height:0}
+
+/* Keep the intro prompt and the sticky scene clear of the mobile edges. */
+@media(max-width:760px){
+  .hero .scroll-switch{
+    width:max-content!important;max-width:86vw!important;min-height:44px;
+    justify-content:flex-start!important;left:max(7vw,env(safe-area-inset-left,0px))!important;
+  }
+  .hero .scroll-switch-label{flex:0 1 auto}
+  .hero .scroll-switch-icon{flex:0 0 38px!important}
+  .gg-camera-ready .gg-camera{top:calc(90px + env(safe-area-inset-top,0px))}
+  .gg-camera-ready .gg-camera-content .gg-scene,
+  .gg-camera-ready .gg-camera-content .gg-beat-copy>[data-beat-copy]{
+    scroll-margin-top:calc(min(calc((100vw - 36px)/1.78),min(37svh,240px)) + 34px + env(safe-area-inset-top,0px))
+  }
+}
