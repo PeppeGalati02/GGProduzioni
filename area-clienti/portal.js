@@ -1,4 +1,4 @@
-import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=11';
+import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=paper1';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
@@ -55,7 +55,7 @@ function login(msg='',error=false){
 }
 function clear(){
  depth++;controller?.abort();controller=null;moduleMount?.destroy();moduleMount=null;
- document.body.classList.remove('gg-signed-in');account=null;tab='delivery';$('area').hidden=true;$('gestione').hidden=true;$('gestione').replaceChildren();$('dettaglio').replaceChildren();
+ document.body.classList.remove('gg-signed-in');delete document.body.dataset.portalRole;delete document.body.dataset.portalTab;account=null;tab='delivery';$('area').hidden=true;$('gestione').hidden=true;$('gestione').replaceChildren();$('dettaglio').replaceChildren();
  $('login').reset();$('request-reset').reset();$('save-password').reset();
 }
 function disable(form,flag){for(const x of form.elements)x.disabled=flag;form.setAttribute('aria-busy',String(flag));}
@@ -113,6 +113,7 @@ async function render(){
  const p=$('dettaglio');depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
  for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab));
  if(!account)return;
+ document.body.dataset.portalTab=tab;
  if(tab==='summary'&&account.role==='client'){const a=new AbortController();controller=a;clientOverview(p,a.signal);return;}
  if(['quote','invoice'].includes(tab)){
   const category=tab;
@@ -247,7 +248,7 @@ async function ownerTools(){
 }
 async function enter(me){
  if(!validMe(me))throw new ApiError(403);
- document.body.classList.add('gg-signed-in');account=me;tab=me.role==='client'?'summary':url.searchParams.get('revisioni')==='drive'?'revision':'delivery';const summaryTab=document.querySelector('[data-tab="summary"]');if(summaryTab)summaryTab.hidden=me.role!=='client';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
+ document.body.classList.add('gg-signed-in');document.body.dataset.portalRole=me.role;account=me;tab=me.role==='client'?'summary':url.searchParams.get('revisioni')==='drive'?'revision':'delivery';const summaryTab=document.querySelector('[data-tab="summary"]');if(summaryTab)summaryTab.hidden=me.role!=='client';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
  $('profile').textContent=me.role==='owner'?'Pannello titolare':'Area clienti';
  status('access-status','');status('area-status','');$('profile').focus();void render();void ownerTools();
 }

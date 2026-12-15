@@ -10,21 +10,22 @@
   <link rel="stylesheet" href="./portal.css"><link rel="stylesheet" href="./studio.css?v=3">
   <link rel="stylesheet" href="./reviews.css?v=2"><link rel="stylesheet" href="./gg-private-theme.css?v=2">
   <link rel="stylesheet" href="./drive-video-reviews.css?v=10">
-  <script type="module" src="./portal.js?v=gg-privata-drive11"></script>
+  <link rel="stylesheet" href="./portal-paper.css?v=1">
+  <script type="module" src="./portal.js?v=gg-privata-paper1"></script>
 </head>
-<body class="gg-private">
+<body class="gg-private gg-paper">
 <header class="site-header"><a class="gg-brand" href="https://ggproduzioni.it/" rel="noreferrer" aria-label="GG Produzioni, torna al sito"><img src="/public/assets/logo-bianco.png" alt=""><span><b>GG PRODUZIONI</b><small>GIUSEPPE GALATI · VIDEO</small></span></a><strong>AREA RISERVATA</strong></header>
 <main>
 <section class="intro">
-  <small>GG PRODUZIONI / AREA RISERVATA</small>
+  <small>GG PRODUZIONI · STUDIO</small>
   <h1>Il tuo progetto.<br><em>Tutto qui.</em></h1>
-  <p>Un posto solo per rivedere il montaggio, scaricare le consegne e ritrovare preventivi e fatture.</p>
+  <p>Consegne, revisioni e documenti in un unico posto.</p>
 </section>
 <div class="access-column">
   <p id="access-status" class="muted" role="status">Controllo disponibilità…</p>
   <noscript><p class="muted">Per entrare nell’area riservata, attiva JavaScript nel browser.</p></noscript>
   <section id="entra" class="card accesso" hidden aria-labelledby="access-title">
-    <small>01 / ACCESSO CLIENTE</small><h2 id="access-title">Accedi al tuo profilo</h2>
+    <h2 id="access-title">Accedi al tuo profilo</h2>
     <form id="login" method="post">
       <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
       <label>Password<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
@@ -38,7 +39,7 @@
     </details>
   </section>
   <section id="set-password" class="card accesso" hidden aria-labelledby="password-title">
-    <small>01 / ACCESSO CLIENTE</small><h2 id="password-title">Imposta la password</h2>
+    <h2 id="password-title">Imposta la password</h2>
     <form id="save-password" method="post">
       <label>Nuova password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
       <label>Conferma password<input type="password" name="confirm" minlength="12" maxlength="128" autocomplete="new-password" required></label>

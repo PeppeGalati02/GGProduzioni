@@ -38,9 +38,9 @@ export function mountDriveVideoReviews({container,role,request}){
  const owner=role==='owner',ac=new AbortController(),gone=()=>ac.signal.aborted;
  let file=null,clients=[],pick=null,pickId='',previous=null,busy=false;
  let folders=[],all=false,folderIndex=false,next=null,navTurn=0,listing=false,rows=[],pendingFile='',hasCatalog=false;
- const msg=el('p',null,'muted'),list=el('section',null,'gg-review-cards'),work=el('div',null,'gg-delivery-layout');
+ const msg=el('p',null,'muted'),list=el('section',null,'gg-review-cards'),work=el('div',null,'gg-delivery-layout'),compose=el('details',null,'gg-review-compose');
  msg.setAttribute('role','status');
- container.classList.add('gg-reviews-clean');container.replaceChildren(el('h3','Revisioni'),msg,work,list);
+ container.classList.add('gg-reviews-clean');container.replaceChildren(el('h3','Revisioni'),msg);if(owner){compose.append(el('summary','Nuova revisione'),work);container.append(compose);}container.append(list);
  const call=(tail,body)=>request('/api/reviews-drive'+tail,{body,signal:ac.signal});
  const say=x=>{if(!gone())msg.textContent=x;};
  const fail=e=>say(problems[e?.reason||e?.message]||'Operazione non confermata da Drive. Nessuna nuova consegna segnata come riuscita.');
@@ -135,7 +135,7 @@ export function mountDriveVideoReviews({container,role,request}){
   busy=true;update();
   try{
    await call('/assign',{fileId:file.id,clientId:recipient.value,title:(previous?.title||file.name.replace(/\.[^.]{1,8}$/,'')).slice(0,140),intro:draft.value.trim(),confirm:true,...(previous?{previousId:previous.id}:{})});
-   file=null;previous=null;draft.value='';recipient.disabled=false;recipient.value='';say('Video disponibile in Revisioni per il cliente. Download bloccato.');await refresh();
+   file=null;previous=null;draft.value='';recipient.disabled=false;recipient.value='';compose.open=false;say('Video disponibile in Revisioni per il cliente. Download bloccato.');await refresh();
   }catch(e){fail(e);}finally{busy=false;update();}
  },'gg-submit');
  function update(){
@@ -147,7 +147,7 @@ export function mountDriveVideoReviews({container,role,request}){
   pickerBox.append(el('h4','1. Scegli il video'),path,toolbar,browseInfo,files,more,close,pickerWrap);
   const clientLabel=el('label','Cliente');clientLabel.append(recipient);
   side.append(el('h4','2. Assegna la revisione'),summary,context,cancelVersion,clientLabel,draft,send);
-  work.append(pickerBox,side);update();container.insertBefore(el('h4','Revisioni assegnate','gg-review-list-title'),list);
+  work.append(pickerBox,side);update();
  }
  const handle=async(e)=>{
   if(gone()||!owner||e.origin!==origin||!pick||e.source!==pick.contentWindow)return;
@@ -166,7 +166,7 @@ export function mountDriveVideoReviews({container,role,request}){
    const result=await call('');if(gone())return;
    list.replaceChildren();
    const items=Array.isArray(result?.items)?result.items:[];
-   if(!items.length){list.append(el('p','Nessun video da Google Drive in revisione.','muted'));return;}
+   if(!items.length){if(owner)compose.open=true;list.append(el('p','Nessun video in revisione.','muted'));return;}
    for(const i of items){
     if(!wasId(i.id)||typeof i.title!=='string'||!titleFor[i.state])continue;
     const row=el('article',null,'gg-browser gg-review-card');
@@ -187,8 +187,8 @@ export function mountDriveVideoReviews({container,role,request}){
        const r=await call('/play',{id:i.id}),u=videoUrl(r?.url);
        if(gone()||!viewer.isConnected)return;
        if(!u)throw Error('bad-url');
-       const open=aLink('▶ Guarda su Google Drive',u);open.classList.add('gg-drive-watch-link');
-       const hint=el('p','Si apre in una nuova scheda. Se richiesto, accedi con l’email autorizzata.','muted');
+       const open=aLink('Guarda il video',u);open.classList.add('gg-drive-watch-link');
+       const hint=el('p','Si apre su Google Drive.','muted');
        viewer.replaceChildren(open,hint);
        if(!owner&&i.originalEnabled&&r.downloadEnabled)viewer.append(aLink('Scarica originale su Drive',u));
       }catch(e){if(!gone()&&viewer.isConnected){fail(e);viewer.replaceChildren(btn('Riprova accesso al video',loadLink));}}
@@ -219,10 +219,11 @@ export function mountDriveVideoReviews({container,role,request}){
        const answer=el('section',null,'gg-note-reply');answer.append(el('strong','Risposta di GG Produzioni'),el('p',n.replyBody));li.append(answer);
       }
       if(owner&&wasId(n.id)&&['review','final','released'].includes(i.state)){
+       const actions=el('div',null,'gg-note-actions');
        const reply=el('details',null,'gg-reply-box'),f=el('form'),label=el('label','Risposta al cliente'),body=el('textarea');
        body.rows=3;body.maxLength=1000;body.required=true;body.value=n.replyBody||'';label.append(body);
        const sendReply=el('button','Pubblica risposta','gg-submit'),feedback=el('p',null,'muted');sendReply.type='submit';feedback.setAttribute('role','status');
-       f.append(label,sendReply,feedback);reply.append(el('summary',n.replyBody?'Modifica risposta':'Rispondi'),f);li.append(reply);
+       f.append(label,sendReply,feedback);reply.append(el('summary',n.replyBody?'Modifica risposta':'Rispondi'),f);actions.append(reply);
        f.onsubmit=async ev=>{ev.preventDefault();if(sendReply.disabled||!body.value.trim())return;
         feedback.textContent='';sendReply.disabled=true;
         try{await call('/note-reply',{id:i.id,noteId:n.id,body:body.value.trim()});reply.open=false;noteStatus.textContent='Risposta pubblicata in Revisioni.';await readNotes();}
@@ -232,7 +233,7 @@ export function mountDriveVideoReviews({container,role,request}){
         if(toggle.disabled)return;toggle.disabled=true;
         try{await call('/note-status',{id:i.id,noteId:n.id,done:!n.done});await readNotes();}
         catch(e){fail(e);toggle.disabled=false;}
-       });li.append(toggle);
+       });actions.append(toggle);li.append(actions);
       }
       entries.append(li);
      }
@@ -261,16 +262,17 @@ export function mountDriveVideoReviews({container,role,request}){
     notes.ontoggle=()=>{if(notes.open)void readNotes().catch(fail);};
     row.append(notes);
     if(owner&&['review','final','released'].includes(i.state)){
+     const controls=el('div',null,'gg-review-actions');
      const action=(path,body,message)=>async()=>{
       if(busy||!confirm(message))return;busy=true;update();
       try{await call(path,{id:i.id,confirm:true,...body});await refresh();say('Modifica confermata da Drive.');}catch(e){fail(e);}finally{busy=false;update();}
      };
      if(i.isLatest!==false&&i.state==='review'){
-      row.append(btn('Aggiungi nuova versione',()=>{previous=i;file=null;recipient.value=i.clientId;recipient.disabled=true;update();work.scrollIntoView({block:'start'});}),btn('Segna come finale',action('/final',{enabled:true},'Segnare questa versione come finale? Il download resterà bloccato.')));
+      controls.append(btn('Aggiungi nuova versione',()=>{previous=i;file=null;recipient.value=i.clientId;recipient.disabled=true;compose.open=true;update();compose.scrollIntoView({block:'start'});},'gg-submit'),btn('Segna come finale',action('/final',{enabled:true},'Segnare questa versione come finale? Il download resterà bloccato.')));
      }
-     if(i.isLatest!==false&&i.state==='final')row.append(btn('Sblocca originale',action('/download',{enabled:true},'Consentire al cliente di scaricare questo file?')));
-     if(i.isLatest!==false&&i.state==='released')row.append(btn('Blocca download',action('/download',{enabled:false},'Bloccare i download futuri di questo file?')));
-     const more=el('details',null,'gg-review-options');more.append(el('summary','Altre azioni'),btn('Ritira revisione',action('/withdraw',{},'Revocare l’accesso Drive assegnato a questo cliente?')));row.append(more);
+     if(i.isLatest!==false&&i.state==='final')controls.append(btn('Sblocca originale',action('/download',{enabled:true},'Consentire al cliente di scaricare questo file?')));
+     if(i.isLatest!==false&&i.state==='released')controls.append(btn('Blocca download',action('/download',{enabled:false},'Bloccare i download futuri di questo file?')));
+     const more=el('details',null,'gg-review-options');more.append(el('summary','Altre azioni'),btn('Ritira revisione',action('/withdraw',{},'Revocare l’accesso Drive assegnato a questo cliente?')));controls.append(more);row.append(controls);
     }
     list.append(row);
    }
