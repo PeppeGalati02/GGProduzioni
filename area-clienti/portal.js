@@ -1,6 +1,6 @@
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=1';
-import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=1';
+import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=2';
 import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-1';
 import {mountNasPicker} from './nas-picker-client.mjs';
@@ -71,6 +71,7 @@ async function exchange(signal){
 }
 
 allowed.get(auth).add('/api/drive/documents/list');
+allowed.get(auth).add('/api/document-workflow/offer');
 function clientOverview(container,signal){
  const grid=el('div',null,'gg-client-overview');
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
@@ -128,7 +129,7 @@ async function render(){
    }
    const register=el('div'),drive=el('section');p.append(register,drive);
    const dTitle=el('h4','PDF su Drive');drive.append(dTitle,frameFor(category==='quote'?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1'));
-   if(caps?.documentWorkflow===true)moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),openDrive:()=>drive.scrollIntoView({block:'start',behavior:'smooth'})});
+   if(caps?.documentWorkflow===true)moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),offerEnabled:caps?.quoteOffer===true,openDrive:()=>drive.scrollIntoView({block:'start',behavior:'smooth'})});
   }else{
    const abort=new AbortController();controller=abort;
    const docs=mountDocuments({container:p,owner:false,target:()=>({category}),signal:abort.signal});

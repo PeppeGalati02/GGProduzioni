@@ -9,7 +9,7 @@ const state={
 const quoteFilters=[['all','Tutti'],['draft','Bozze'],['awaiting_signature','Da firmare'],['signed','Firmati']];
 const invoiceFilters=[['all','Tutte'],['draft','Bozze'],['to_send','Da inviare'],['unpaid','Da saldare'],['paid','Saldate']];
 const root='/api/document-workflow';
-export function mountDocumentWorkflow({container,category,request,role='owner',openDrive}){
+export function mountDocumentWorkflow({container,category,request,role='owner',openDrive,offerEnabled=false}){
  if(role!=='owner'||!['quote','invoice'].includes(category))return null;
  const ctrl=new AbortController(),gone=()=>ctrl.signal.aborted;
  const call=(path,body,query)=>request(path,{body,query,signal:ctrl.signal});
@@ -82,6 +82,17 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
    catch{say('Stato non aggiornato: controlla il PDF collegato o ricarica.');}finally{active=false;}
   };
   const attached=el('p',row.attachment_id?'PDF collegato.':'Nessun PDF collegato.','muted');box.append(attached);
+  if(quotes&&offerEnabled&&['draft','awaiting_signature'].includes(row.lifecycle)){
+   const offer=btn('Consegna per la firma',async()=>{
+    if(active||gone()||chosen!==row.id||!row.attachment_id||!confirm('Rendi visibile questo preventivo da firmare a '+(client(row.client_id)?.label??'questo cliente')+'? Non sarà inviata alcuna email.'))return;
+    active=true;offer.disabled=true;
+    try{const r=await call(root+'/offer',{id:row.id,revision:row.revision});if(r?.ok!==true)throw Error();say('Preventivo consegnato per la firma. Nessuna email inviata.');await refresh(row.id);}
+    catch{say('Impossibile confermare la consegna. Controlla che il PDF associato sia ancora su Drive e che la scheda sia aggiornata.');}
+    finally{active=false;offer.disabled=!row.attachment_id;}
+   },'gg-submit');
+   offer.disabled=!row.attachment_id;control.append(offer);
+   if(!row.attachment_id)box.append(el('p','Prima della consegna, collega il PDF di questo cliente.','muted'));
+  }
   if(row.lifecycle==='draft'){
    control.append(btn(quotes?'Segna da firmare':'Segna da inviare',()=>void update(quotes?'awaiting_signature':'to_send')));
    control.append(btn('Elimina bozza',async()=>{
