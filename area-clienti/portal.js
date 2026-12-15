@@ -1,7 +1,7 @@
 import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=paper1';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
-import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
+import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=compact1';
 import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-3';
 import {mountNasPicker} from './nas-picker-client.mjs';
@@ -55,7 +55,7 @@ function login(msg='',error=false){
 }
 function clear(){
  depth++;controller?.abort();controller=null;moduleMount?.destroy();moduleMount=null;
- document.body.classList.remove('gg-signed-in');delete document.body.dataset.portalRole;delete document.body.dataset.portalTab;account=null;tab='delivery';$('area').hidden=true;$('gestione').hidden=true;$('gestione').replaceChildren();$('dettaglio').replaceChildren();
+ document.body.classList.remove('gg-signed-in');delete document.body.dataset.portalRole;delete document.body.dataset.portalTab;account=null;tab='delivery';$('area').hidden=true;closeAdminPanels();$('strumenti').hidden=true;$('gestione').replaceChildren();$('drive-impostazioni').replaceChildren();$('dettaglio').replaceChildren();
  $('login').reset();$('request-reset').reset();$('save-password').reset();
 }
 function disable(form,flag){for(const x of form.elements)x.disabled=flag;form.setAttribute('aria-busy',String(flag));}
@@ -110,7 +110,7 @@ function clientOverview(container,signal){
  }
 }
 async function render(){
- const p=$('dettaglio');depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
+ const p=$('dettaglio');closeAdminPanels();depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
  for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab));
  if(!account)return;
  document.body.dataset.portalTab=tab;
@@ -136,9 +136,11 @@ async function render(){
     if(editor.open&&!editor.querySelector('iframe'))editor.append(frameFor(category==='quote'?'Compilatore preventivo':'Copia di cortesia da XML',base+'crea-documento/?tipo='+category));
    });
    p.append(editor);
-   if(category==='quote'&&caps?.quoteSignature===true){
+   const compact=category==='quote',extras=el('details',null,'gg-doc-tool gg-doc-extras');
+   if(compact)extras.append(el('summary','Altre opzioni'));
+   if(compact&&caps?.quoteSignature===true){
     const overview=el('details',null,'gg-doc-tool');overview.append(el('summary','Firme dei clienti'));
-    const body=el('div');overview.append(body);p.append(overview);
+    const body=el('div');overview.append(body);extras.append(overview);
     overview.addEventListener('toggle',async()=>{
      if(!overview.open||body.childElementCount)return;
      const status=el('p','Carico i clienti…','muted');body.append(status);
@@ -150,9 +152,17 @@ async function render(){
      }catch{if(!abort.signal.aborted){status.textContent='Elenco clienti non disponibile.';}}
     });
    }
-   const register=el('div'),drive=el('section'),archive=el('details',null,'gg-doc-tool');archive.append(el('summary','Archivio e stato dei documenti'),register,drive);p.append(archive);if(caps?.directPDF!==true)archive.open=true;
-   const dTitle=el('h4','PDF su Drive');drive.append(dTitle,frameFor(category==='quote'?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1'));
-   if(caps?.documentWorkflow===true)moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),offerEnabled:caps?.quoteOffer===true,openDrive:()=>{archive.open=true;drive.scrollIntoView({block:'start',behavior:'smooth'});}});
+   const register=el('div'),drive=el('details',null,'gg-doc-tool');
+   drive.append(el('summary',compact?'Importa PDF da Drive':'PDF su Drive'));
+   const showDrive=()=>{if(!drive.querySelector('iframe'))drive.append(frameFor(compact?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1'));};
+   drive.ontoggle=()=>{if(drive.open)showDrive();};
+   if(compact){p.append(register,extras);extras.append(drive);}
+   else{const archive=el('details',null,'gg-doc-tool');archive.append(el('summary','Archivio e stato dei documenti'),register,drive);p.append(archive);if(caps?.directPDF!==true)archive.open=true;}
+   const openDrive=()=>{if(compact)extras.open=true;else drive.parentElement.open=true;drive.open=true;showDrive();drive.scrollIntoView({block:'start'});};
+   if(caps?.documentWorkflow===true){
+    moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),offerEnabled:caps?.quoteOffer===true,openDrive,compact});
+    if(compact){const makeDraft=el('button','Crea scheda per PDF esistente','ghost');makeDraft.type='button';makeDraft.onclick=()=>moduleMount?.startDraft?.();extras.append(makeDraft);}
+   }
   }else{
    const abort=new AbortController();controller=abort;
    const docs=mountDocuments({container:p,owner:false,target:()=>({category}),signal:abort.signal});
@@ -196,7 +206,7 @@ async function ownerDrivePanel(who,container){
  try{
   const result=await call(auth,'/api/drive/owner/status');if(!current())return;
   if(result?.enabled!==true||typeof result.connected!=='boolean')throw new ApiError(503);
-  if(result.connected){panel.remove();return;}
+  if(result.connected){message.textContent='Collegato al portale.';const link=el('a','Apri Google Drive','gg-admin-link');link.href='https://drive.google.com/drive/my-drive';link.target='_blank';link.rel='noopener noreferrer';panel.append(link);return;}
   message.textContent='Collega l’account Google del titolare per autorizzare l’archivio.';
   const button=el('button','Collega Google Drive');button.type='button';panel.append(button);
   button.onclick=async()=>{
@@ -213,9 +223,8 @@ async function ownerDrivePanel(who,container){
  }catch{if(current())message.textContent='Collegamento a Google Drive non disponibile al momento.';}
 }
 async function ownerTools(){
- const who=account,outer=$('gestione');if(who?.role!=='owner')return;
- const isOpen=outer.querySelector('details')?.open===true,group=el('details',null,'gg-owner-access'),container=el('div');group.open=isOpen;
- group.append(el('summary','Accessi clienti e Google Drive'),container);outer.hidden=false;outer.replaceChildren(group);void ownerDrivePanel(who,container);
+ const who=account,container=$('gestione');if(who?.role!=='owner')return;
+ container.replaceChildren(el('h3','Accessi clienti'));
  try{
   const {clients}=await call(auth,'/api/admin/clients');if(account!==who)return;
   if(!Array.isArray(clients))throw new ApiError(503);
@@ -246,11 +255,27 @@ async function ownerTools(){
   }
  }catch{if(account===who)container.append(el('p','Gestione accessi non disponibile.','muted'));}
 }
+function closeAdminPanels(){
+ for(const [button,panel] of [['toggle-accessi','gestione'],['toggle-drive','drive-impostazioni']]){
+  $(panel).hidden=true;$(button).setAttribute('aria-expanded','false');
+ }
+}
+for(const [button,panel] of [['toggle-accessi','gestione'],['toggle-drive','drive-impostazioni']]){
+ $(button).onclick=()=>{
+  if(account?.role!=='owner')return;
+  const container=$(panel),opening=container.hidden;closeAdminPanels();if(!opening)return;
+  container.hidden=false;$(button).setAttribute('aria-expanded','true');
+  if(!container.childElementCount){
+   if(panel==='gestione')void ownerTools();
+   else void ownerDrivePanel(account,container);
+  }
+ };
+}
 async function enter(me){
  if(!validMe(me))throw new ApiError(403);
  document.body.classList.add('gg-signed-in');document.body.dataset.portalRole=me.role;account=me;tab=me.role==='client'?'summary':url.searchParams.get('revisioni')==='drive'?'revision':'delivery';const summaryTab=document.querySelector('[data-tab="summary"]');if(summaryTab)summaryTab.hidden=me.role!=='client';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
  $('profile').textContent=me.role==='owner'?'Pannello titolare':'Area clienti';
- status('access-status','');status('area-status','');$('profile').focus();void render();void ownerTools();
+ status('access-status','');status('area-status','');$('strumenti').hidden=me.role!=='owner';$('profile').focus();void render();
 }
 $('login').addEventListener('submit',e=>{e.preventDefault();if(caps?.enabled!==true)return;
  const f=e.currentTarget,email=f.elements.email.value.trim(),password=f.elements.password.value;

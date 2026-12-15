@@ -9,7 +9,7 @@ const state={
 const quoteFilters=[['all','Tutti'],['draft','Bozze'],['awaiting_signature','Da firmare'],['signed','Firmati']];
 const invoiceFilters=[['all','Tutte'],['draft','Bozze'],['to_send','Da inviare'],['unpaid','Da saldare'],['paid','Saldate']];
 const root='/api/document-workflow';
-export function mountDocumentWorkflow({container,category,request,role='owner',openDrive,offerEnabled=false}){
+export function mountDocumentWorkflow({container,category,request,role='owner',openDrive,offerEnabled=false,compact=false}){
  if(role!=='owner'||!['quote','invoice'].includes(category))return null;
  const ctrl=new AbortController(),gone=()=>ctrl.signal.aborted;
  const call=(path,body,query)=>request(path,{body,query,signal:ctrl.signal});
@@ -20,7 +20,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
  const intro=el('div');intro.append(el('p','SCRIVANIA TITOLARE','gg-kicker'),el('h3',quotes?'I tuoi preventivi':'Le tue fatture'),el('p',quotes?'Dalla bozza alla firma, per cliente.':'Dalla copia di cortesia al saldo.','muted'));
  const create=btn('Crea scheda di gestione',showNew,'gg-submit');
  tools.append(create,btn('PDF da Drive',()=>openDrive?.()));
- hero.append(intro,tools);host.append(hero,selection,result,details,records);container.prepend(host);
+ hero.append(intro,tools);if(!compact)host.append(hero);else host.classList.add('gg-quote-register');host.append(selection,result,details,records);container.prepend(host);
  let current='all',all=[],clients=[],chosen=null,active=false,detailGeneration=0;
  function say(x){if(!gone())result.textContent=x;}
  const client=id=>clients.find(x=>x.id===id);
@@ -36,7 +36,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
   }catch{say('Impossibile aggiornare il registro.');}
  }
  function drawList(){
-  selection.replaceChildren();
+  selection.replaceChildren();selection.hidden=compact&&all.length===0;
   for(const [key,caption] of quotes?quoteFilters:invoiceFilters){
    const count=key==='all'?all.length:all.filter(x=>status(x)===key).length;
    const b=btn(caption+' · '+count,()=>{current=key;drawList();},'gg-recipient');
@@ -67,7 +67,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
    try{const r=await call(root+'/create',{clientId:target,category,title:name.value.trim()});if(gone())return;say('Bozza salvata solo nella tua area.');await refresh(r.item?.id??r.id);}
    catch{say('Bozza non salvata.');}finally{active=false;save.disabled=false;}
   };
-  details.replaceChildren(box);name.focus();
+  details.replaceChildren(box);name.focus();if(compact)details.scrollIntoView({block:'nearest'});
  }
  async function showDetails(row){
   const turn=++detailGeneration,box=el('section',null,'gg-browser gg-work-detail');
@@ -94,7 +94,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
    if(!row.attachment_id)box.append(el('p','Prima della consegna, collega il PDF di questo cliente.','muted'));
   }
   if(row.lifecycle==='draft'){
-   control.append(btn(quotes?'Segna da firmare':'Segna da inviare',()=>void update(quotes?'awaiting_signature':'to_send')));
+   if(!quotes||!compact||!offerEnabled)control.append(btn(quotes?'Segna da firmare':'Segna da inviare',()=>void update(quotes?'awaiting_signature':'to_send')));
    control.append(btn('Elimina bozza',async()=>{
     if(active||chosen!==row.id||!confirm('Eliminare questa scheda in bozza? Il PDF su Drive, se collegato, non verrà toccato.'))return;
     active=true;
@@ -116,12 +116,13 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
     try{await call(root+'/attach',{id:row.id,revision:row.revision,attachmentId:f.id,digest:f.sha256});say('PDF collegato in privato.');await refresh(row.id);}
     catch{say('PDF non collegato.');}finally{active=false;}
    },'gg-recipient'));
-   if(!files.length)a.append(el('p','Aggiungi prima un PDF da Drive, qui nella stessa scheda.','muted'));
+   if(!files.length&&compact)a.append(btn('Importa PDF da Drive',()=>openDrive?.()));
+   if(!files.length&&!compact)a.append(el('p','Aggiungi prima un PDF da Drive, qui nella stessa scheda.','muted'));
   }catch{if(turn===detailGeneration)say('Non riesco a recuperare i PDF del cliente.');}
  }
  void (async()=>{
   try{const r=await call('/api/admin/clients');if(!gone())clients=(r.clients??[]).filter(c=>c.active&&ident(c.id)&&text(c.label));await refresh();}
   catch{say('Il registro non è disponibile.');}
  })();
- return {refresh,destroy(){ctrl.abort();host.remove();}};
+ return {refresh,startDraft:showNew,destroy(){ctrl.abort();host.remove();}};
 }

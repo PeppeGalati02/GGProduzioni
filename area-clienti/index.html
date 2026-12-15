@@ -11,9 +11,10 @@
   <link rel="stylesheet" href="./reviews.css?v=2"><link rel="stylesheet" href="./gg-private-theme.css?v=2">
   <link rel="stylesheet" href="./drive-video-reviews.css?v=10">
   <link rel="stylesheet" href="./portal-paper.css?v=1">
-  <script type="module" src="./portal.js?v=gg-privata-paper1"></script>
+  <link rel="stylesheet" href="./portal-night.css?v=1">
+  <script type="module" src="./portal.js?v=gg-privata-night1"></script>
 </head>
-<body class="gg-private gg-paper">
+<body class="gg-private gg-paper gg-night">
 <header class="site-header"><a class="gg-brand" href="https://ggproduzioni.it/" rel="noreferrer" aria-label="GG Produzioni, torna al sito"><img src="/public/assets/logo-bianco.png" alt=""><span><b>GG PRODUZIONI</b><small>GIUSEPPE GALATI · VIDEO</small></span></a><strong>AREA RISERVATA</strong></header>
 <main>
 <section class="intro">
@@ -48,7 +49,9 @@
   </section>
 </div>
 <section id="area" class="workspace" hidden aria-labelledby="profile">
-  <div class="topline"><div><small id="role-label">02 / SPAZIO DI LAVORO</small><h2 id="profile" tabindex="-1">Area clienti</h2></div><button id="chiudi" type="button" class="ghost">Esci</button></div>
+  <div class="topline"><div><small id="role-label">02 / SPAZIO DI LAVORO</small><h2 id="profile" tabindex="-1">Area clienti</h2></div><div class="gg-top-actions"><div id="strumenti" class="gg-top-actions" hidden><button id="toggle-accessi" type="button" class="ghost gg-icon-action" aria-controls="gestione" aria-expanded="false" aria-label="Accessi clienti" title="Accessi clienti"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v2 M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-3v6m-3-3h6"/></svg></button><button id="toggle-drive" type="button" class="ghost gg-icon-action" aria-controls="drive-impostazioni" aria-expanded="false" aria-label="Google Drive" title="Google Drive"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l6 10-3 5H6l-3-5Zm0 0 6 10m0-10-6 10m-6 0h18"/></svg></button></div><button id="chiudi" type="button" class="ghost">Esci</button></div></div>
+  <section class="card owner-tools gg-top-panel" id="gestione" aria-label="Accessi clienti" hidden></section>
+  <section class="card owner-tools gg-top-panel" id="drive-impostazioni" aria-label="Google Drive" hidden></section>
   <p id="area-status" class="muted" role="status"></p>
   <div id="selettore" hidden><label>Profilo cliente <select id="cliente"><option value="">Scegli un cliente</option></select></label></div>
   <nav aria-label="Sezioni dell’area clienti">
@@ -59,7 +62,6 @@
     <button type="button" data-tab="invoice" aria-pressed="false" aria-controls="dettaglio">Fatture</button>
   </nav>
   <article class="card result" id="dettaglio" aria-live="polite"></article>
-  <section class="card owner-tools" id="gestione" aria-label="Strumenti del titolare" hidden></section>
 </section>
 </main>
 <footer><span>© GG Produzioni</span><span>Area clienti</span></footer>
