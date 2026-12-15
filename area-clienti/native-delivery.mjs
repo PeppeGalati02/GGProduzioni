@@ -26,7 +26,7 @@ export function nativeDownload(raw,login){
   return u;
  }catch{return null;}
 }
-export function mountNativeDelivery({container,role,request,browseEnabled=false,draftsEnabled=false}){
+export function mountNativeDelivery({container,role,request,browseEnabled=false,draftsEnabled=false,onboardingEnabled=false}){
  const controller=new AbortController(),gone=()=>controller.signal.aborted;
  let version=0,selected='',ownerCursor=null,catalogCursor=null,catalogBusy=false,timer=null,folder='',above=null,hasMoreLoaded=false;
  const load=(path,body,query)=>request(path,{body,query,signal:controller.signal});
@@ -37,12 +37,29 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
  async function clientPage(after='',append=false){
   const turn=++version;msg.textContent='Verifica delle consegne…';if(!append)data.replaceChildren();
   try{
+   let queued=[];
+   if(onboardingEnabled&&!append){
+    const pending=await load('/api/nas/onboarding/mine');
+    if(gone()||turn!==version)return;
+    const queueItems=q=>Array.isArray(q?.items)?q.items.filter(y=>item({id:y.itemId,label:y.label,kind:y.kind})&&['queued','working','check'].includes(y.state)):[];
+    queued=queueItems(pending);const raw=nativeLogin(pending.nativeAccess);
+    if(queued.length){
+     if(!raw||raw.origin!=='https://nx116794.your-storageshare.de'||raw.pathname!=='/apps/user_oidc/login/5')throw Error();
+     try{if(queued.some(i=>i.state==='queued'))queued=queueItems(await load('/api/nas/onboarding/activate',{}));}catch{/* keep provisional indication if archive is unavailable */}
+     if(gone()||turn!==version)return;
+     if(queued.length){
+      const section=make('section',null,'gg-browser gg-grants');section.append(make('h4','Consegne ricevute'));
+      const rows=make('ul');for(const i of queued)rows.append(make('li',i.label+' · '+(i.state==='check'?'Da verificare':'Disponibile dopo il primo accesso all’archivio')));
+      section.append(rows,nav('Apri l’archivio riservato',raw),button('Aggiorna consegne',()=>void clientPage()));data.append(section);
+     }
+    }
+   }
    const x=await load('/api/nas/assignments',undefined,after?{after}:undefined);
    if(gone()||turn!==version)return;
    if(!list(x)||!x.items.every(item))throw Error();
    const native=x.items.length?nativeLogin(x.nativeAccess):null;
    if(x.items.length&&!native)throw Error();
-   msg.textContent=x.items.length?'Apri prima l’archivio con lo stesso accesso GG. Poi puoi aprire i file direttamente.':'Nessuna consegna disponibile.';
+   msg.textContent=x.items.length?'Apri prima l’archivio con lo stesso accesso GG. Poi puoi aprire i file direttamente.':queued.length?'Apri l’archivio per accedere alle consegne ricevute.':'Nessuna consegna disponibile.';
    if(native&&!append)data.append(nav('Apri l’archivio riservato',native));
    if(x.items.length){
     const l=make('ul');for(const row of x.items){const s=make('li',(row.kind==='folder'?'Cartella: ':'File: ')+row.label);
@@ -54,7 +71,7 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
  }
  async function owner(){
   msg.textContent='Caricamento…';
-  let action=false,eligible=false,asset=null,client='',currentFolder=null,trail=[],moreFolder=null,loaded=[];
+  let action=false,eligible=false,registration='',allQueued=[],asset=null,client='',currentFolder=null,trail=[],moreFolder=null,loaded=[];
   let catalogTurn=0,catalogLock=false,customerTurn=0,allDrafts=[],allGrants=[],clients=[];
   const browseSide=make('section',null,'gg-browser'),control=make('aside',null,'gg-delivery-control');
   data.className='gg-delivery-layout';data.replaceChildren(browseSide,control);
@@ -105,7 +122,7 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
   function drawPeople(){
    recipients.replaceChildren();
    for(const c of clients){
-    const b=button(c.label,()=>{if(action)return;client=c.id;eligible=false;allDrafts=[];allGrants=[];drawPeople();drawAction();void customer();});
+    const b=button(c.label,()=>{if(action)return;client=c.id;eligible=false;registration='';allQueued=[];allDrafts=[];allGrants=[];drawPeople();drawAction();void customer();});
     b.className='gg-recipient';b.setAttribute('aria-pressed',String(client===c.id));recipients.append(b);
    }
   }
@@ -114,10 +131,11 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
    if(!asset||!client){box.append(make('p',!asset?'Per aprire una cartella, tocca il nome. Per consegnarla intera, tocca Scegli.':'Scegli il cliente qui sotto.','muted'));return;}
    const person=clients.find(c=>c.id===client)?.label;
    box.append(make('p',person||'','muted'));
-   const submit=button(eligible?'Assegna in sola lettura':'Prepara consegna',()=>void save(asset,eligible));
-   submit.disabled=action||!eligible&&!draftsEnabled;submit.className='gg-submit';
+   const canSend=eligible||onboardingEnabled&&['linked','ready','pending_archive'].includes(registration);
+   const submit=button(canSend?'Consegna':'Prepara consegna',()=>void save(asset,canSend));
+   submit.disabled=action||!canSend&&!draftsEnabled||onboardingEnabled&&!registration;submit.className='gg-submit';
    box.append(submit);
-   if(!eligible&&draftsEnabled)box.append(make('p','Resta una bozza privata: il cliente non ha ancora attivato l’accesso.','muted'));
+   if(!canSend&&draftsEnabled)box.append(make('p','Resta una bozza privata: il cliente non ha ancora attivato l’accesso.','muted'));
   }
   async function save(entry,publish,remove=false){
    if(!entry||!client||action||gone())return;
@@ -126,9 +144,12 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
    if(publish&&!window.confirm('Assegnare «'+entry.label+'» al cliente selezionato?'+warning+' Non sarà inviata alcuna notifica.'))return;
    action=true;drawAction();
    try{
-    await load(publish?'/api/nas/admin/assign':remove?'/api/nas/admin/draft/remove':'/api/nas/admin/draft',{clientId:chosen,itemId:entry.id});
+    const queued=publish&&onboardingEnabled&&!eligible;
+    const result=await load(queued?'/api/nas/onboarding/publish':publish?'/api/nas/admin/assign':remove?'/api/nas/admin/draft/remove':'/api/nas/admin/draft',{clientId:chosen,itemId:entry.id});
+    if(queued&&result?.state!=='queued')throw Error();
+    if(queued&&allDrafts.some(d=>d.id===entry.id))await load('/api/nas/admin/draft/remove',{clientId:chosen,itemId:entry.id}).catch(()=>{});
     if(gone())return;
-    msg.textContent=publish?'Consegna assegnata.':remove?'Bozza rimossa.':'Bozza privata salvata.';
+    msg.textContent=queued?'Consegna pubblicata nel profilo. Il cliente apre l’archivio per scaricarla.':publish?'Consegna assegnata.':remove?'Bozza rimossa.':'Bozza privata salvata.';
     await customer();
    }catch(e){if(!gone())fail(e);}finally{action=false;drawAction();}
   }
@@ -142,14 +163,18 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
   function drawGrants(){
    grants.replaceChildren();
    if(!client)return;
-   const list=make('ul'),total=allDrafts.length+allGrants.length;
+   const list=make('ul'),total=allDrafts.length+allGrants.length+allQueued.length;
    grants.append(make('h4','Consegne del cliente'));
    if(!total){grants.append(make('p','Nessuna consegna preparata.','muted'));return;}
-   for(const draft of allDrafts){
+   for(const draft of allDrafts.filter(d=>!allQueued.some(q=>q.itemId===d.id))){
     const r=make('li');r.append(make('strong',draft.label),make('span','Bozza privata','gg-badge'));
     const q=make('div',null,'gg-inline');
-    if(eligible)q.append(button('Attiva',()=>void save(draft,true)));
+    if(eligible||onboardingEnabled&&['linked','ready','pending_archive'].includes(registration))q.append(button('Consegna',()=>void save(draft,true)));
     q.append(button('Rimuovi bozza',()=>void save(draft,false,true)));r.append(q);list.append(r);
+   }
+   for(const row of allQueued){
+    const r=make('li');r.append(make('strong',row.label),make('span',row.state==='check'?'Da verificare':'Pubblicata nel profilo','gg-badge'));
+    if(row.state==='queued')r.append(button('Annulla consegna',async()=>{if(action||!confirm('Annullare questa consegna prima che venga aperta?'))return;action=true;try{await load('/api/nas/onboarding/cancel',{clientId:client,itemId:row.itemId});await customer();}catch(e){if(!gone())fail(e);}finally{action=false;drawAction();}}));list.append(r);
    }
    for(const row of allGrants){
     const r=make('li');r.append(make('strong',row.label),make('span',status[row.status],'gg-badge'));
@@ -168,6 +193,11 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
     if(gone()||now!==customerTurn)return;
     if(!list(x)||typeof x.eligible!=='boolean'||!x.items.every(y=>item(y)&&Object.hasOwn(status,y.status))||draftsEnabled&&(!Array.isArray(x.drafts)||!x.drafts.every(item)))throw Error();
     eligible=x.eligible;ownerCursor=x.next;
+    if(onboardingEnabled&&!append){
+     const visible=await load('/api/nas/onboarding',undefined,{clientId:chosen});if(gone()||now!==customerTurn)return;
+     registration=visible.state;
+     allQueued=(visible.items??[]).filter(row=>item({id:row.itemId,kind:row.kind,label:row.label})&&['queued','working','check'].includes(row.state));
+    }
     allGrants=append?[...allGrants,...x.items]:x.items;allDrafts=x.drafts??[];
     drawAction();drawGrants();
    }catch(e){if(!gone()&&now===customerTurn)fail(e);}
@@ -181,6 +211,9 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
    if(browseEnabled&&!gone())timer=setInterval(()=>{if(!document.hidden&&!action&&!asset&&!gone())void catalog();},30000);
   }catch(e){if(!gone())fail(e);}
  }
- if(role==='owner')void owner();else if(role==='client')void clientPage();
+ if(role==='owner')void owner();else if(role==='client'){
+  void clientPage();
+  if(onboardingEnabled)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!gone())void clientPage();},{signal:controller.signal});
+ }
  return {destroy(){controller.abort();clearInterval(timer);version++;}};
 }

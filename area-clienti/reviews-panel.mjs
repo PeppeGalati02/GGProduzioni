@@ -13,10 +13,10 @@ export function siblingPreview(original,items){
  const matches=items.filter(x=>x.kind==='file'&&id(x.id)&&x.id!==original.id&&x.label===n);
  return matches.length===1?matches[0]:null;
 }
-export function mountReviews({container,role,request}){
+export function mountReviews({container,role,request,preparationEnabled=false}){
  const controller=new AbortController(),gone=()=>controller.signal.aborted;
  const call=(path,data,query)=>request(path,{body:data,query,signal:controller.signal});
- let running=false,folder=null,trail=[],assets=[],choice=null,recipient='',people=[],more=null,previous=null;
+ let running=false,folder=null,trail=[],assets=[],choice=null,recipient='',people=[],more=null,previous=null,preparationTimer=null,prepared=null;
  const headline=el('h3','Revisioni video'),msg=el('p',null,'muted');
  msg.setAttribute('role','status');
  const cards=el('section',null,'gg-review-cards'),work=el('div',null,'gg-delivery-layout'),inbox=el('section',null,'gg-review-inbox gg-browser');
@@ -118,14 +118,35 @@ export function mountReviews({container,role,request}){
  function drawAction(){
   order.replaceChildren(el('h4',choice?.label??'Scegli un video'));if(previous)order.append(el('p','Nuova versione di '+previous.title,'muted'),button('Annulla nuova versione',()=>{previous=null;drawPeople();drawAction();}));
   if(!choice)return;
-  const proxy=siblingPreview(choice,assets),submit=button('Metti in revisione',async()=>{
+  const pre=prepared?.originalId===choice.id?prepared:null;
+  const proxy=pre?.state==='ready'&&id(pre.previewId)?{id:pre.previewId}:!preparationEnabled?siblingPreview(choice,assets):null;
+  if(preparationEnabled&&!proxy){
+   const prepare=button(pre?.state==='queued'?'Anteprima in preparazione':'Prepara anteprima',async()=>{
+    if(!choice||running)return;const selected=choice.id;running=true;drawAction();
+    try{const r=await call('/api/reviews/preparation',{originalId:selected});if(gone()||choice?.id!==selected)return;prepared=r;drawAction();if(r?.state==='queued')schedulePreparation();say('Preparazione richiesta. Nessun accesso è stato dato al cliente.');}
+    catch{fail();}finally{running=false;drawAction();}
+   },'gg-submit');
+   prepare.disabled=running||pre?.state==='queued';order.append(prepare);
+  }
+  const submit=button('Metti in revisione',async()=>{
    if(!proxy||running||!id(recipient)||!confirm('Rendere l’anteprima visibile al cliente selezionato? L’originale resta bloccato.'))return;
    running=true;drawAction();
    try{await call('/api/reviews/create',{clientId:recipient,originalId:choice.id,previewId:proxy.id,title:(previous?.title??choice.label.replace(/\.mp4$/i,'')).slice(0,140),intro:introDraft.value.trim(),...(previous?{previousId:previous.id}:{})});if(!gone()){previous=null;introDraft.value='';drawPeople();await loadCards();await loadInbox();}say('Anteprima assegnata. Download originale bloccato.');}
    catch{fail();}finally{running=false;drawAction();}
   },'gg-submit');
-  order.append(el('p',proxy?'Pronto: al cliente sarà mostrata solo l’anteprima.':'Questo video è selezionato. Nessun accesso è stato dato. Per mandarlo in revisione serve la sua copia di anteprima.','muted'));
+  order.append(el('p',proxy?'Pronto: al cliente sarà mostrata solo l’anteprima.':pre?.state==='queued'?'Puoi tornare su questa scheda quando l’anteprima è pronta.':preparationEnabled?'L’originale non sarà condiviso.':'Questo video è selezionato. Nessun accesso è stato dato. Per mandarlo in revisione serve la sua copia di anteprima.','muted'));
   submit.disabled=!proxy||!id(recipient)||running;order.append(introDraft,submit);
+ }
+ function schedulePreparation(){
+  clearTimeout(preparationTimer);
+  if(!gone()&&choice&&prepared?.state==='queued')preparationTimer=setTimeout(()=>void refreshPreparation(),20000);
+ }
+ async function refreshPreparation(){
+  if(!preparationEnabled||gone()||!choice)return;
+  const selected=choice.id;
+  try{const r=await call('/api/reviews/preparation');if(gone()||choice?.id!==selected)return;
+   prepared=(r.items??[]).find(x=>x.originalId===selected)??null;drawAction();schedulePreparation();}
+  catch{if(!gone()&&choice?.id===selected)schedulePreparation();}
  }
  async function browse(append=false){
   if(gone()||running)return;running=true;back.disabled=true;drawAction();
@@ -142,7 +163,7 @@ export function mountReviews({container,role,request}){
     const b=button(row.label,()=>{
      if(running)return;
      if(row.kind==='folder'){trail.push(folder);folder=row;choice=null;void browse();}
-     else {choice=row;drawAction();for(const btn of kids.querySelectorAll('button[aria-pressed]'))btn.setAttribute('aria-pressed',String(btn===b));}
+     else {choice=row;drawAction();void refreshPreparation();for(const btn of kids.querySelectorAll('button[aria-pressed]'))btn.setAttribute('aria-pressed',String(btn===b));}
     },'gg-asset-name');
     if(row.kind==='file')b.setAttribute('aria-pressed',String(choice?.id===row.id));
     b.prepend(el('span',row.kind==='folder'?'▰':'▸','gg-file-icon'));li.append(b);kids.append(li);
@@ -157,5 +178,5 @@ export function mountReviews({container,role,request}){
   }else work.remove();
   if(!gone()){await loadCards();await loadInbox();}
  })();
- return {destroy(){controller.abort();}};
+ return {destroy(){controller.abort();clearTimeout(preparationTimer);}};
 }

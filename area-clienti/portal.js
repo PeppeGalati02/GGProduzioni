@@ -1,8 +1,8 @@
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
-import {mountReviews} from './reviews-panel.mjs?v=1';
+import {mountReviews} from './reviews-panel.mjs?v=2';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=2';
 import {mountDocuments} from './documents-panel.mjs?v=1';
-import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-1';
+import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-2';
 import {mountNasPicker} from './nas-picker-client.mjs';
 
 const origin='https://ggproduzioni.it';
@@ -29,11 +29,11 @@ const descriptions={
 class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
 const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
- const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
+ const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|preparation|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
  if(!canUse||(!allowed.get(host)?.has(path)&&!reviewRoute))throw new ApiError(503);
  const target=new URL(path,host);
  if(query!==undefined){
-  const fields={'/api/document-workflow':['category','clientId'],'/api/document-workflow/attachments':['category','clientId'],'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/browse':['after','folder'],'/api/nas/admin/assignments':['clientId','after']}[path];
+  const fields={'/api/document-workflow':['category','clientId'],'/api/document-workflow/attachments':['category','clientId'],'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/browse':['after','folder'],'/api/nas/admin/assignments':['clientId','after'],'/api/nas/onboarding':['clientId']}[path];
   if(!fields||body!==undefined||Object.entries(query).some(([k,v])=>!fields.includes(k)||!goodId(v)))throw new ApiError(400);
   target.search=new URLSearchParams(query).toString();
  }
@@ -72,6 +72,7 @@ async function exchange(signal){
 
 allowed.get(auth).add('/api/drive/documents/list');
 allowed.get(auth).add('/api/document-workflow/offer');
+for(const p of ['/api/nas/onboarding','/api/nas/onboarding/publish','/api/nas/onboarding/cancel','/api/nas/onboarding/mine','/api/nas/onboarding/activate'])allowed.get(auth).add(p);
 function clientOverview(container,signal){
  const grid=el('div',null,'gg-client-overview');
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
@@ -138,9 +139,9 @@ async function render(){
   }
   return;
  }
- if(tab==='revision'&&caps?.reviews===true){moduleMount=mountReviews({container:p,role:account.role,request:(path,opts)=>call(auth,path,opts)});return;}
+ if(tab==='revision'&&caps?.reviews===true){moduleMount=mountReviews({container:p,role:account.role,preparationEnabled:caps?.reviewPreparation===true,request:(path,opts)=>call(auth,path,opts)});return;}
  if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}
- if(caps?.nas===true){moduleMount=mountNativeDelivery({container:p,role:account.role,browseEnabled:caps?.nasBrowse===true,draftsEnabled:caps?.nasDrafts===true,request:(path,opts)=>call(auth,path,opts)});return;}
+ if(caps?.nas===true){moduleMount=mountNativeDelivery({container:p,role:account.role,browseEnabled:caps?.nasBrowse===true,draftsEnabled:caps?.nasDrafts===true,onboardingEnabled:caps?.nasOnboarding===true,request:(path,opts)=>call(auth,path,opts)});return;}
  p.append(el('h3','Consegne NAS'),el('p','Verifica dell’accesso alle cartelle…','muted'));
  const abort=new AbortController();controller=abort;const current=()=>turn===depth&&account&&!abort.signal.aborted;
  try{
