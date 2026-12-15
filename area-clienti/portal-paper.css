@@ -128,3 +128,9 @@ body.gg-paper-embed :is(#pick,.gg-recipient[aria-pressed=true],#editor-content b
 }
 @media(prefers-reduced-motion:reduce){body.gg-paper *,body.gg-paper-embed *{scroll-behavior:auto!important;transition:none!important}}
 }
+
+@media screen {
+body.gg-paper #area .gg-overview-card{display:grid;grid-template-rows:minmax(0,1fr);align-content:stretch}
+body.gg-paper #area .gg-overview-link{align-self:stretch;height:auto}
+@media(max-width:600px){body.gg-paper[data-portal-role=owner] #area nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
