@@ -45,7 +45,7 @@ export function mountDriveVideoReviews({container,role,request}){
  const openPicker=(fileId='')=>{
   if(pick||busy)return;
   pickId=wasId(fileId)?fileId:'';pickerWrap.classList.toggle('gg-drive-picker-compact',!!pickId);
-  pick=el('iframe');pick.title=wasId(fileId)?'Autorizza il video scelto':'Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/?ui=dark'+(wasId(fileId)?'&video='+encodeURIComponent(fileId):'');pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-picker-frame';pick.hidden=true;
+  pick=el('iframe');pick.title=wasId(fileId)?'Autorizza il video scelto':'Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/?ui=mobile'+(wasId(fileId)?'&video='+encodeURIComponent(fileId):'');pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-picker-frame';pick.hidden=true;
   pickerLoading.hidden=false;pickerWrap.replaceChildren(pickerLoading,pick);pickerWrap.hidden=false;choose.hidden=true;close.hidden=!!pickId;
  };
  const choose=btn('Aggiungi da Google Drive',()=>openPicker());
@@ -142,7 +142,7 @@ export function mountDriveVideoReviews({container,role,request}){
   if(gone()||!owner||e.origin!==origin||!pick||e.source!==pick.contentWindow)return;
   if(e.data?.kind==='gg-drive-video-picker-ready'){pick.hidden=false;pickerLoading.hidden=true;return;}
   if(e.data?.kind==='gg-drive-video-picker-dialog'&&typeof e.data.open==='boolean'){
-   pick.classList.toggle('gg-drive-picker-expanded',e.data.open);close.hidden=!!pickId&&!e.data.open;return;
+   pick.classList.toggle('gg-drive-picker-expanded',e.data.open);close.hidden=!!pickId&&!e.data.open;if(e.data.open)pickerWrap.scrollIntoView({block:'start'});return;
   }
   if(e.data?.kind==='gg-drive-video-picker-status'&&pickId&&typeof e.data.text==='string'&&e.data.text.length<160){say(e.data.text);return;}
   if(e.data?.kind!=='gg-drive-video-picker'||!wasId(e.data.fileId)||busy||(pickId&&e.data.fileId!==pickId))return;
