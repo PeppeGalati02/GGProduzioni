@@ -1,3 +1,4 @@
+import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs';
 import {mountNasPicker} from './nas-picker-client.mjs';
 
@@ -68,6 +69,19 @@ async function render(){
  const p=$('dettaglio');depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
  for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab));
  if(!account)return;
+ if(['quote','invoice'].includes(tab)){
+  const category=tab;
+  p.append(el('h3',category==='quote'?'Preventivi':'Fatture'));
+  if(account.role==='owner'){
+   const a=el('a',category==='quote'?'Gestisci preventivi':'Gestisci fatture','ghost');a.href=base+'archivio-drive/?categoria='+category;
+   p.append(el('p','Seleziona il cliente per vedere le bozze o scegliere cosa condividere.','muted'),a);
+  }else{
+   const abort=new AbortController();controller=abort;
+   const docs=mountDocuments({container:p,owner:false,target:()=>({category}),signal:abort.signal});
+   void docs.refresh();
+  }
+  return;
+ }
  if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}
  if(caps?.nas===true){moduleMount=mountNativeDelivery({container:p,role:account.role,request:(path,opts)=>call(auth,path,opts)});return;}
  p.append(el('h3','Consegne NAS'),el('p','Verifica dell’accesso alle cartelle…','muted'));

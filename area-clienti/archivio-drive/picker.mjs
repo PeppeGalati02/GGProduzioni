@@ -1,3 +1,4 @@
+import {mountDocuments} from '../documents-panel.mjs?v=1';
 const portal='https://ggproduzioni.it', auth='https://accesso.ggproduzioni.it';
 const scope='https://www.googleapis.com/auth/drive.file';
 const routes=new Set(['/api/me','/api/admin/clients','/api/drive/owner/picker/config','/api/drive/owner/picker/draft']);
@@ -27,6 +28,7 @@ export async function connectPicker({request,loadGoogle,ui,apiWindow,activeOrigi
    const turn=++current;
    ui.ready(false);config=null;
    const target=ui.target();
+   void ui.documents?.();
    if(!clients.some(c=>c.id===target.clientId)||!['quote','invoice'].includes(target.category))return;
    try{
     const c=await request('/api/drive/owner/picker/config',target);
@@ -63,6 +65,7 @@ export async function connectPicker({request,loadGoogle,ui,apiWindow,activeOrigi
          const result=await request('/api/drive/owner/picker/draft',{clientId:c.clientId,category:c.category,fileId});
          if(result?.state!=='draft')throw Error('Unavailable');
          finish('PDF aggiunto alla bozza. Non è stato condiviso con il cliente.');
+         void ui.documents?.();
         }catch{finish('Il sito non ha potuto verificare il PDF in questa cartella. Nessuna condivisione.');}
        }).build();
       picker.setVisible(true);
@@ -81,6 +84,10 @@ if(typeof document!=='undefined'){
  clients:c=>{for(const t of c){const o=document.createElement('option');o.value=t.id;o.textContent=t.label;client.append(o);}$('controls').hidden=false;},
  target:()=>({clientId:client.value,category:category.value}),
  ready:x=>pick.disabled=!x,isReady:()=>!pick.disabled,change:f=>{client.onchange=f;category.onchange=f;},click:f=>pick.onclick=f};
+ const initial=new URLSearchParams(location.search).get('categoria');
+ if(['quote','invoice'].includes(initial))category.value=initial;
+ const documents=mountDocuments({container:$('controls'),owner:true,target:ui.target});
+ ui.documents=()=>documents.refresh();
  let loading;
  const loadScript=url=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=reject;document.head.append(s);});
  const loadGoogle=()=>loading??=(Promise.all([loadScript('https://apis.google.com/js/api.js'),loadScript('https://accounts.google.com/gsi/client')]).then(()=>new Promise((ok,no)=>window.gapi.load('picker',{callback:ok,onerror:no,timeout:10000,ontimeout:no}))).catch(e=>{loading=null;throw e;}));
