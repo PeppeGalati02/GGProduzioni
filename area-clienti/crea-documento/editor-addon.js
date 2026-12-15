@@ -36,19 +36,23 @@ async function mountDirectPDF({paper,category,container}){
   }catch{note.textContent='Consegna non confermata. La bozza resta nel registro: aprila per verificare lo stato.';}finally{deliver.disabled=false;}
  };
  function extract(){
-  const lines=[];function add(text,heading=false){for(const line of text.split(/\r?\n/)){const value=line.replace(/\s+/gu,' ').trim();if(value)lines.push({text:value,heading});}}
-  function visit(e){
-   if(e.matches('button, input, select, canvas, img, .muted, .gg-doc-banner'))return;
-   if(e.matches('tr')){add(Array.from(e.cells,c=>c.textContent.trim()).join('  |  '),!!e.querySelector('th'));return;}
-   if(e.matches('h1,h2,h3,h4,h5,h6,p,b,strong,li')&&!e.querySelector('tr,p,ul,ol')){add(e.textContent,e.matches('h1,h2,h3,h4,h5,h6,b,strong'));return;}
-   let pending='';const flush=()=>{add(pending);pending='';};
-   for(const c of e.childNodes){if(c.nodeType===3)pending+=c.textContent;else if(c.nodeType===1){flush();visit(c);}}flush();
-  }visit(paper);return lines;
+  function visit(n){
+   if(n.nodeType===3)return n.textContent;
+   if(n.nodeType!==1||n.matches('button,input,select,textarea,canvas'))return null;
+   const tag=n.tagName.toLowerCase(), node={tag};
+   if(n.classList.length)node.cls=Array.from(n.classList).join(' ');
+   if(tag==='img')return node;
+   if(['td','th'].includes(tag)&&n.colSpan>1)node.colSpan=n.colSpan;
+   const children=Array.from(n.childNodes,visit).filter(v=>v!==null);
+   if(children.length)node.children=children;
+   return node;
+  }
+  return visit(paper);
  }
  submit.onclick=async()=>{
   if(!selection()||submit.disabled)return; const clientId=select.value;
   select.disabled=true;submit.disabled=true;note.textContent='Creo il PDF e lo salvo come bozza privata…';
-  try{const lines=extract();const r=await call('/api/drive/owner/generated-pdf',{category,clientId,operation:await operation(clientId,lines),lines});if(r.state!=='draft')throw Error('Salvataggio non confermato.');if(!form.isConnected)return;if(!/^[A-Za-z0-9_-]{1,128}$/.test(r.fileId)||!/^[A-Za-z0-9_-]{1,100}$/.test(r.workflowId))throw Error('Bozza non confermata.');
+  try{const layout=extract();const r=await call('/api/drive/owner/generated-pdf',{category,clientId,operation:await operation(clientId,layout),layout});if(r.state!=='draft')throw Error('Salvataggio non confermato.');if(!form.isConnected)return;if(!/^[A-Za-z0-9_-]{1,128}$/.test(r.fileId)||!/^[A-Za-z0-9_-]{1,100}$/.test(r.workflowId))throw Error('Bozza non confermata.');
    last={clientId,fileId:r.fileId,workflowId:r.workflowId};deliver.hidden=false;note.textContent='Salvato su Drive: '+r.name+'. Non visibile al cliente.';window.parent.postMessage({type:'gg-docs-saved'},location.origin);}
   catch(e){note.textContent=e.message;}finally{select.disabled=false;submit.disabled=!selection();}
  };
