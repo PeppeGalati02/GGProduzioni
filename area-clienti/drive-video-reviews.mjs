@@ -135,7 +135,7 @@ export function mountDriveVideoReviews({container,role,request}){
   busy=true;update();
   try{
    await call('/assign',{fileId:file.id,clientId:recipient.value,title:(previous?.title||file.name.replace(/\.[^.]{1,8}$/,'')).slice(0,140),intro:draft.value.trim(),confirm:true,...(previous?{previousId:previous.id}:{})});
-   file=null;previous=null;draft.value='';recipient.disabled=false;recipient.value='';say('Video assegnato. Download bloccato su Drive.');await refresh();
+   file=null;previous=null;draft.value='';recipient.disabled=false;recipient.value='';say('Video disponibile nell’area cliente. Nessuna email inviata; download bloccato.');await refresh();
   }catch(e){fail(e);}finally{busy=false;update();}
  },'gg-submit');
  function update(){

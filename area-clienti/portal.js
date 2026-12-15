@@ -1,4 +1,4 @@
-import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=9';
+import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=10';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
@@ -75,20 +75,38 @@ async function exchange(signal){
 allowed.get(auth).add('/api/drive/documents/list');
 allowed.get(auth).add('/api/document-workflow/offer');
 for(const p of ['/api/nas/folder','/api/nas/onboarding','/api/nas/onboarding/publish','/api/nas/onboarding/cancel','/api/nas/onboarding/mine','/api/nas/onboarding/activate'])allowed.get(auth).add(p);
+const clientIcons={
+ delivery:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+ revision:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm6 4 5 3-5 3Z',
+ quote:'M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5m-9 7 2 2 4-4',
+ invoice:'M6 3h12v18l-3-2-3 2-3-2-3 2Zm3 5h6m-6 4h6m-6 4h3'
+};
+function overviewIcon(kind){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.55','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
+ path.setAttribute('d',clientIcons[kind]);svg.append(path);return svg;
+}
 function clientOverview(container,signal){
  const grid=el('div',null,'gg-client-overview');
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
  const cards=[
-  ['delivery','Consegne NAS','Scarica file e cartelle condivisi con te.',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna condivisa','consegna condivisa','consegne condivise'],
-  ['revision','Revisioni','Guarda le anteprime e lascia note sul video.',()=>caps?.reviewsDrive?Promise.all([call(auth,'/api/reviews-drive',{signal}),caps?.reviews?call(auth,'/api/reviews',{signal}):null]).then(([a,b])=>({items:[...(a?.items??[]),...(b?.items??[])]})):caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video assegnato','video assegnato','video assegnati'],
-  ['quote','Preventivi','Scarica i PDF o firma quelli in attesa.',()=>docs('quote'),'Nessun preventivo condiviso','preventivo condiviso','preventivi condivisi'],
-  ['invoice','Fatture','Trova e scarica le copie di cortesia.',()=>docs('invoice'),'Nessuna fattura condivisa','fattura condivisa','fatture condivise']
+  ['delivery','Consegne','File e cartelle',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna','consegna','consegne'],
+  ['revision','Revisioni','Video e richieste di modifica',()=>caps?.reviewsDrive?call(auth,'/api/reviews-drive',{signal}):caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video','video','video'],
+  ['quote','Preventivi','Da consultare o firmare',()=>docs('quote'),'Nessun preventivo','preventivo','preventivi'],
+  ['invoice','Fatture','Copie di cortesia',()=>docs('invoice'),'Nessuna fattura','fattura','fatture']
  ];
- container.append(el('h3','Da vedere'),grid);
+ container.append(el('h3','I tuoi progetti'),grid);
  for(const [id,title,copy,load,zero,one,many] of cards){
-  const card=el('article'), count=el('span','Caricamento…','gg-client-count'), b=el('button',null,'gg-overview-link');
-  count.setAttribute('role','status');b.type='button';b.onclick=()=>{if(account?.role!=='client')return;tab=id;void render();};b.append(el('strong',title),count);card.append(b);grid.append(card);
-  void Promise.resolve().then(load).then(r=>{if(signal.aborted||!card.isConnected)return;if(!Array.isArray(r?.items)){count.textContent='Temporaneamente non disponibile';return;}const n=r.items.length;const more=r.next||id==='revision'&&n===40||['quote','invoice'].includes(id)&&n===200;count.textContent=n===0?zero:(more?'Almeno ':'')+n+' '+(n===1?one:many);}).catch(()=>{if(!signal.aborted&&card.isConnected)count.textContent='Impossibile aggiornare il riepilogo';});
+  const card=el('article',null,'gg-overview-card gg-overview-'+id),head=el('span',null,'gg-overview-top'),symbol=el('span',null,'gg-overview-icon'),count=el('span','Caricamento…','gg-client-count'),b=el('button',null,'gg-overview-link');
+  symbol.append(overviewIcon(id));const arrow=el('span','→','gg-overview-arrow');arrow.setAttribute('aria-hidden','true');head.append(symbol,arrow);
+  count.setAttribute('role','status');b.type='button';
+  b.onclick=()=>{if(account?.role!=='client')return;tab=id;void render();};
+  b.append(head,el('strong',title),el('span',copy,'gg-overview-copy'),count);card.append(b);grid.append(card);
+  void Promise.resolve().then(load).then(r=>{
+   if(signal.aborted||!card.isConnected)return;if(!Array.isArray(r?.items)){count.textContent='Non disponibile';return;}
+   const n=r.items.length,open=id==='revision'?r.items.filter(x=>x?.state==='review'&&x?.isLatest!==false).length:0,more=r.next||['quote','invoice','revision'].includes(id)&&n===200;
+   card.classList.toggle('has-review',open>0);count.textContent=open?open+' da rivedere':n===0?zero:(more?'Almeno ':'')+n+' '+(n===1?one:many);
+  }).catch(()=>{if(!signal.aborted&&card.isConnected)count.textContent='Riprova più tardi';});
  }
 }
 async function render(){
@@ -145,12 +163,7 @@ async function render(){
  if(tab==='revision'&&caps?.reviewsDrive===true){
   const fresh=el('section');p.append(fresh);
   const closeNew=mountDriveVideoReviews({container:fresh,role:account.role,request:(path,opts)=>call(auth,path,opts)});
-  let closeOld;
-  if(caps?.reviews===true){
-   const old=el('details',null,'gg-browser'),label=el('summary','Revisioni NAS già avviate'),area=el('section');old.append(label,area);p.append(old);
-   old.ontoggle=()=>{if(old.open&&!closeOld)closeOld=mountReviews({container:area,role:account.role,preparationEnabled:false,existingOnly:true,request:(path,opts)=>call(auth,path,opts)});};
-  }
-  moduleMount={destroy(){closeOld?.destroy();closeNew?.();}};return;
+  moduleMount={destroy(){closeNew?.();}};return;
  }
  if(tab==='revision'&&caps?.reviews===true){moduleMount=mountReviews({container:p,role:account.role,preparationEnabled:caps?.reviewPreparation===true,request:(path,opts)=>call(auth,path,opts)});return;}
  if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}
