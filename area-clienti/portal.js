@@ -22,7 +22,7 @@ const descriptions={
  invoice:['Fatture','L’archivio delle fatture non è ancora collegato a quest’area.']
 };
 class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
-const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
+const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal}={}){
  if(!canUse||!allowed.get(host)?.has(path))throw new ApiError(503);
  const r=await fetch(new URL(path,host),{credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,
@@ -71,9 +71,43 @@ async function render(){
  }catch(e){if(!current())return;const retry=el('button','Riprova','ghost');retry.type='button';retry.onclick=render;
   p.replaceChildren(el('h3','Consegne NAS'),el('p','Il servizio consegne non è disponibile al momento. Nessun file è mostrato.','muted'),retry);}
 }
+function driveAuthorizationURL(input){
+ if(typeof input!=='string'||input.length>4096)return null;
+ try{
+  const u=new URL(input);
+  if(u.origin!=='https://accounts.google.com'||u.pathname!=='/o/oauth2/v2/auth'||u.username||u.password||u.hash)return null;
+  if(u.searchParams.getAll('redirect_uri').length!==1||u.searchParams.get('redirect_uri')!==auth+'/api/drive/owner/callback')return null;
+  return u.href;
+ }catch{return null;}
+}
+async function ownerDrivePanel(who,container){
+ if(who?.role!=='owner'||account!==who)return;
+ const panel=el('section'),message=el('p','Verifica del collegamento a Google Drive…','muted');
+ message.setAttribute('role','status');
+ panel.append(el('h3','Google Drive'),message);container.append(panel);
+ const current=()=>account===who&&panel.isConnected;
+ try{
+  const result=await call(auth,'/api/drive/owner/status');if(!current())return;
+  if(result?.enabled!==true||typeof result.connected!=='boolean')throw new ApiError(503);
+  if(result.connected){message.textContent='Account Google collegato. La disponibilità dei documenti dipende dalle autorizzazioni dell’archivio.';return;}
+  message.textContent='Collega l’account Google del titolare per autorizzare l’archivio.';
+  const button=el('button','Collega Google Drive');button.type='button';panel.append(button);
+  button.onclick=async()=>{
+   if(!current()||button.disabled)return;
+   button.disabled=true;message.textContent='Apertura dell’autorizzazione Google…';
+   try{
+    const x=await send('/api/drive/owner/start',{});
+    if(!current())return;
+    const target=driveAuthorizationURL(x?.url);
+    if(!target)throw new ApiError(503);
+    window.location.assign(target);
+   }catch{if(current()){message.textContent='Non riesco ad aprire l’autorizzazione Google. Riprova.';button.disabled=false;}}
+  };
+ }catch{if(current())message.textContent='Collegamento a Google Drive non disponibile al momento.';}
+}
 async function ownerTools(){
  const who=account,container=$('gestione');if(who?.role!=='owner')return;
- container.hidden=false;container.replaceChildren(el('h3','Accessi clienti'));
+ container.hidden=false;container.replaceChildren(el('h3','Accessi clienti'));void ownerDrivePanel(who,container);
  try{
   const {clients}=await call(auth,'/api/admin/clients');if(account!==who)return;
   if(!Array.isArray(clients))throw new ApiError(503);
