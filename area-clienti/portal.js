@@ -1,3 +1,4 @@
+import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=1';
 import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-1';
 import {mountNasPicker} from './nas-picker-client.mjs';
@@ -24,12 +25,12 @@ const descriptions={
  invoice:['Fatture','L’archivio delle fatture non è ancora collegato a quest’area.']
 };
 class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
-const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
+const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
  if(!canUse||!allowed.get(host)?.has(path))throw new ApiError(503);
  const target=new URL(path,host);
  if(query!==undefined){
-  const fields={'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/browse':['after','folder'],'/api/nas/admin/assignments':['clientId','after']}[path];
+  const fields={'/api/document-workflow':['category','clientId'],'/api/document-workflow/attachments':['category','clientId'],'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/browse':['after','folder'],'/api/nas/admin/assignments':['clientId','after']}[path];
   if(!fields||body!==undefined||Object.entries(query).some(([k,v])=>!fields.includes(k)||!goodId(v)))throw new ApiError(400);
   target.search=new URLSearchParams(query).toString();
  }
@@ -75,16 +76,23 @@ async function render(){
   if(account.role==='owner'){
    p.append(el('p',category==='quote'?'Scegli il cliente e gestisci i suoi preventivi da questa sezione.':'Scegli il cliente e gestisci le sue fatture da questa sezione.','muted'));
    const abort=new AbortController();controller=abort;
-   const frame=el('iframe',null,'gg-drive-frame');
-   frame.title=category==='quote'?'Documenti Drive · Preventivi':'Documenti Drive · Fatture';
-   frame.src=base+'archivio-drive/?categoria='+category+'&pannello=1';
-   frame.referrerPolicy='strict-origin-when-cross-origin';
-   const message=e=>{
-    if(e.origin!==origin||e.source!==frame.contentWindow||e.data?.type!=='gg-docs-height'||!Number.isInteger(e.data.height))return;
-    frame.height=String(Math.max(320,Math.min(7500,e.data.height)));
+   const frameFor=(title,src)=>{
+    const f=el('iframe',null,'gg-drive-frame');f.title=title;f.src=src;f.referrerPolicy='strict-origin-when-cross-origin';
+    window.addEventListener('message',e=>{
+     if(e.origin!==origin||e.source!==f.contentWindow||e.data?.type!=='gg-docs-height'||!Number.isInteger(e.data.height))return;
+     f.height=String(Math.max(320,Math.min(7500,e.data.height)));
+    },{signal:abort.signal});
+    return f;
    };
-   window.addEventListener('message',message,{signal:abort.signal});
-   p.append(frame);
+   const editor=el('details',null,'gg-doc-tool'),summary=el('summary',category==='quote'?'Nuovo preventivo':'Importa XML e crea copia di cortesia');
+   editor.append(summary);
+   editor.addEventListener('toggle',()=>{
+    if(editor.open&&!editor.querySelector('iframe'))editor.append(frameFor(category==='quote'?'Compilatore preventivo':'Copia di cortesia da XML',base+'crea-documento/?tipo='+category));
+   });
+   p.append(editor);
+   const register=el('div'),drive=el('section');p.append(register,drive);
+   const dTitle=el('h4','PDF su Drive');drive.append(dTitle,frameFor(category==='quote'?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1'));
+   if(caps?.documentWorkflow===true)moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),openDrive:()=>drive.scrollIntoView({block:'start',behavior:'smooth'})});
   }else{
    const abort=new AbortController();controller=abort;
    const docs=mountDocuments({container:p,owner:false,target:()=>({category}),signal:abort.signal});
