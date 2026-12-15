@@ -69,3 +69,13 @@ body.gg-night.gg-paper #area .gg-note-done .gg-badge{color:#d4efd9}
 body.gg-night.gg-paper #area :is(.gg-prep-meter,.gg-asset-selected,.gg-review-selected){color:#ffddbe}
 body.gg-night.gg-paper-embed #editor-content button:not(.ghost):not([aria-pressed=false]){background:var(--rust);color:var(--action-ink);border-color:var(--rust)}
 }
+
+@media screen{
+/* Original public-site orange; lighter copper remains text-only on dark surfaces. */
+body.gg-night.gg-paper,body.gg-night.gg-paper-embed{--site-orange:#a9340b;--site-orange-hover:#8f2d0a;--site-orange-text:#fffdfa}
+body.gg-night.gg-paper>header.site-header{background:radial-gradient(ellipse at 78% 83%,rgba(247,116,38,.22),transparent 42%),linear-gradient(120deg,#a9340b 0%,#8f2d0a 48%,#b6400d 100%)}
+body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area .gg-review-card .gg-drive-watch-link,body.gg-night.gg-paper #area nav button[data-tab][aria-pressed=true],body.gg-night.gg-paper #area button.gg-icon-action[aria-expanded=true],body.gg-night.gg-paper-embed #editor-content button[type=submit],body.gg-night.gg-paper-embed #editor-output button:not(.ghost),body.gg-night.gg-paper-embed #pick{background:var(--site-orange);color:var(--site-orange-text);border-color:#de693b}
+body.gg-night.gg-paper-embed .gg-quote-choices{display:flex;flex-wrap:wrap;gap:.45rem}
+body.gg-night.gg-paper-embed .gg-quote-choices[hidden]{display:none}
+body.gg-night.gg-paper-embed #editor-output .gg-editor-delivery button.ghost{color:#ffdcbb;border-color:#826657;background:#322622}
+}

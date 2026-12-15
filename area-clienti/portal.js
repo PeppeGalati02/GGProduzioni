@@ -1,7 +1,7 @@
 import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=paper1';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
-import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=compact1';
+import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=quote-flow1';
 import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-3';
 import {mountNasPicker} from './nas-picker-client.mjs';
@@ -124,6 +124,9 @@ async function render(){
     const f=el('iframe',null,'gg-drive-frame');f.title=title;f.src=src;f.referrerPolicy='strict-origin-when-cross-origin';
     window.addEventListener('message',e=>{
      if(e.origin!==origin||e.source!==f.contentWindow)return;
+     if(e.data?.type==='gg-quote-choice'&&category==='quote'&&src.includes('/crea-documento/')&&goodId(e.data.workflowId)&&['draft','awaiting_signature'].includes(e.data.state)){
+      editor.open=false;void moduleMount?.refresh?.(e.data.workflowId);return;
+     }
      if(e.data?.type==='gg-docs-saved'&&src.includes('/crea-documento/')){void moduleMount?.refresh?.();return;}
      if(e.data?.type!=='gg-docs-height'||!Number.isInteger(e.data.height))return;
      f.height=String(Math.max(320,Math.min(7500,e.data.height)));

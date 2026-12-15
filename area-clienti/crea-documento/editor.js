@@ -122,7 +122,7 @@ function buildQuote(panel,name,onReady){
   const net=gross-dis,total=net+fees+bollo;
   tot.textContent='Totale con fattura: '+eur(total);return {rows,dis,fees,bollo,gross,net,total};
  }
- form.addEventListener('input',calculate);form.append(button('+ Aggiungi voce',()=>{addRow();calculate();},'ghost'),tot,el('p','Genera l’anteprima, scegli il cliente e salva il PDF su Drive. La consegna è un’azione separata.','muted'));
+ form.addEventListener('input',calculate);form.append(button('+ Aggiungi voce',()=>{addRow();calculate();},'ghost'),tot,el('p','Genera l’anteprima e scegli il cliente. Poi decidi se tenere la bozza o inviarla per la firma.','muted'));
  const submit=el('button','Genera anteprima');submit.type='submit';form.append(submit,note);calculate();
  form.onsubmit=e=>{
   e.preventDefault();const math=calculate();if(!math||math.rows.some(x=>!x.desc)||!who.value.trim()||!job.value.trim()){note.textContent='Completa i dati del cliente e le voci prima di continuare.';return;}
@@ -166,7 +166,7 @@ function signedQuotePaper(x){
  if(x.signed)box.append(pngPreview(x.signed.second,'Firma per approvazione specifica delle clausole'),el('p','Firmato per prova da '+x.signed.name+' · '+new Date(x.signed.at).toLocaleString('it-IT')));
  else box.append(el('p','Firma del cliente per approvazione specifica'));
  const foot=el('div','','foot');for(const line of m.footer)foot.append(el('p',line));box.append(foot);
- box.append(el('p','Anteprima non firmata. Salva su Drive prima di consegnare al cliente.','muted'));
+ box.append(el('p','Anteprima del preventivo non firmato.','muted'));
  box.append(button(x.signed?'Salva PDF firmato (demo)':'Stampa / salva PDF',()=>printPaper(box,'Preventivo-'+r.no+(x.signed?'-firmato-demo':'-anteprima')),'ghost'));return box;
 }
 function ggBanner(main,em,line){const b=el('header','','gg-doc-banner'),img=el('img',''),tx=el('div','','gg-doc-heading'),h=el('h3',main);img.src=GG_LOGO;img.alt='Logo GG Produzioni';h.append(document.createTextNode(' '),el('em',em));tx.append(el('div','GG PRODUZIONI / STUDIO','gg-doc-brand'),h,el('p',line));b.append(img,tx);return b;}

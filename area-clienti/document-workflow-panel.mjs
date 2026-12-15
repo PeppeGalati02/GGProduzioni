@@ -83,7 +83,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
   };
   const attached=el('p',row.attachment_id?'PDF collegato.':'Nessun PDF collegato.','muted');box.append(attached);
   if(quotes&&offerEnabled&&['draft','awaiting_signature'].includes(row.lifecycle)){
-   const offer=btn('Consegna per la firma',async()=>{
+   const offer=btn(compact?'Invia per la firma':'Consegna per la firma',async()=>{
     if(active||gone()||chosen!==row.id||!row.attachment_id||!confirm('Rendi visibile questo preventivo da firmare a '+(client(row.client_id)?.label??'questo cliente')+'? Non sarà inviata alcuna email.'))return;
     active=true;offer.disabled=true;
     try{const r=await call(root+'/offer',{id:row.id,revision:row.revision});if(r?.ok!==true)throw Error();say('Preventivo consegnato per la firma. Nessuna email inviata.');await refresh(row.id);}
