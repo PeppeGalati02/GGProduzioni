@@ -292,6 +292,6 @@
       }
       try {const me=await api('/api/me');await enter(me,false);}
       catch(e){clearPrivate();if(e.status===401)showLogin();else showLogin('Non riesco a verificare l’accesso al momento.',true);}
-    }catch{config=null;clearPrivate();showLogin('L’area clienti non è disponibile al momento.',true);}
+    }catch{config=null;clearPrivate();showLogin('L’area clienti è in fase di attivazione. L’accesso non è ancora disponibile.',true);}
   })();
 })();
