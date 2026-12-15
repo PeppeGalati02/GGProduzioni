@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; media-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>Area clienti · GG Produzioni</title>
+  <link rel="stylesheet" href="./portal.css">
+  <script defer src="./portal.js"></script>
+</head>
+<body>
+<header class="site-header"><a href="https://ggproduzioni.it/" rel="noreferrer">GG<span>.</span> PRODUZIONI</a><strong>AREA RISERVATA</strong></header>
+<main>
+<section class="intro">
+  <small>GG PRODUZIONI / AREA RISERVATA</small>
+  <h1>Il tuo progetto.<br><em>Tutto qui.</em></h1>
+  <p>Un posto solo per rivedere il montaggio, scaricare le consegne e ritrovare preventivi e fatture.</p>
+</section>
+<div class="access-column">
+  <p id="access-status" class="muted" role="status">Controllo disponibilità…</p>
+  <noscript><p class="muted">Per entrare nell’area riservata, attiva JavaScript nel browser.</p></noscript>
+  <section id="entra" class="card accesso" hidden aria-labelledby="access-title">
+    <small>01 / ACCESSO CLIENTE</small><h2 id="access-title">Accedi al tuo profilo</h2>
+    <form id="login" method="post">
+      <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+      <button type="submit">Accedi →</button>
+    </form>
+    <details id="recovery" hidden><summary>Password dimenticata?</summary>
+      <form id="request-reset" method="post">
+        <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+        <button type="submit" class="ghost">Invia istruzioni</button>
+      </form>
+    </details>
+  </section>
+  <section id="set-password" class="card accesso" hidden aria-labelledby="password-title">
+    <small>01 / ACCESSO CLIENTE</small><h2 id="password-title">Imposta la password</h2>
+    <form id="save-password" method="post">
+      <label>Nuova password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+      <label>Conferma password<input type="password" name="confirm" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+      <button type="submit">Salva password</button>
+    </form>
+  </section>
+</div>
+<section id="area" class="workspace" hidden aria-labelledby="profile">
+  <div class="topline"><div><small id="role-label">02 / SPAZIO DI LAVORO</small><h2 id="profile" tabindex="-1">Area clienti</h2></div><button id="chiudi" type="button" class="ghost">Esci</button></div>
+  <p id="area-status" class="muted" role="status"></p>
+  <div id="selettore" hidden><label>Profilo cliente <select id="cliente"><option value="">Scegli un cliente</option></select></label></div>
+  <nav aria-label="Sezioni dell’area clienti">
+    <button type="button" data-tab="delivery" aria-pressed="true" aria-controls="dettaglio">Consegne NAS</button>
+    <button type="button" data-tab="revision" aria-pressed="false" aria-controls="dettaglio">Revisioni</button>
+    <button type="button" data-tab="quote" aria-pressed="false" aria-controls="dettaglio">Preventivi</button>
+    <button type="button" data-tab="invoice" aria-pressed="false" aria-controls="dettaglio">Fatture</button>
+  </nav>
+  <article class="card result" id="dettaglio" aria-live="polite"></article>
+  <section class="card owner-tools" id="gestione" aria-label="Strumenti del titolare" hidden></section>
+</section>
+</main>
+<footer><span>© GG Produzioni</span><span>Area clienti</span></footer>
+</body>
+</html>
