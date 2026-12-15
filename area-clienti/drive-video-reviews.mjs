@@ -29,7 +29,7 @@ const problems={
 export function mountDriveVideoReviews({container,role,request}){
  const owner=role==='owner',ac=new AbortController(),gone=()=>ac.signal.aborted;
  let file=null,clients=[],pick=null,previous=null,busy=false;
- let folders=[],all=false,next=null,navTurn=0,listing=false,rows=[];
+ let folders=[],all=false,folderIndex=false,next=null,navTurn=0,listing=false,rows=[],pendingFile='',hasCatalog=false;
  const msg=el('p',null,'muted'),list=el('section',null,'gg-review-cards'),work=el('div',null,'gg-delivery-layout');
  msg.setAttribute('role','status');
  container.replaceChildren(el('h3','Revisioni video'),msg,work,list);
@@ -40,11 +40,13 @@ export function mountDriveVideoReviews({container,role,request}){
  const recipient=el('select');recipient.setAttribute('aria-label','Seleziona il cliente');
  const summary=el('h4','Scegli un video'),context=el('p',null,'muted');
  const draft=el('textarea');draft.maxLength=1000;draft.rows=3;draft.placeholder='Messaggio per il cliente (facoltativo)';draft.setAttribute('aria-label','Messaggio per il cliente');
- const choose=btn('Aggiungi da Google Drive',()=>{
+ const openPicker=(fileId='')=>{
   if(pick||busy)return;
-  pick=el('iframe');pick.title='Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/';pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-video-frame';
+  pick=el('iframe');pick.title='Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/'+(wasId(fileId)?'?video='+encodeURIComponent(fileId):'');pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-video-frame';
   pickerBox.append(pick);choose.hidden=true;close.hidden=false;
- });
+ };
+ const choose=btn('Aggiungi da Google Drive',()=>openPicker());
+ const grantOne=btn('Autorizza solo il video scelto',()=>openPicker(pendingFile));grantOne.hidden=true;
  const close=btn('Chiudi selettore',()=>{
   pick?.remove();pick=null;choose.hidden=false;close.hidden=true;
  });
@@ -55,16 +57,32 @@ export function mountDriveVideoReviews({container,role,request}){
  const files=el('ul',null,'gg-assets'),toolbar=el('div',null,'gg-drive-toolbar');
  const back=btn('← Indietro',()=>{if(!folders.length)return;folders.pop();void browse();});
  const reload=btn('Aggiorna elenco',()=>void browse());
- const allFiles=btn('Video già autorizzati',()=>{folders=[];all=!all;allFiles.textContent=all?'Torna alle cartelle':'Video già autorizzati';void browse();});
+ const allFiles=btn('Video già autorizzati',()=>{folders=[];folderIndex=false;all=!all;allFiles.textContent=all?'Torna alle cartelle':'Video già autorizzati';void browse();});
  const more=btn('Altri file',()=>void browse(true));more.hidden=true;
- toolbar.append(back,reload,allFiles);back.disabled=true;
+ const everyFolder=btn('Tutte le cartelle',()=>{folders=[];all=false;folderIndex=!folderIndex;everyFolder.textContent=folderIndex?'Torna alla radice':'Tutte le cartelle';allFiles.textContent='Video già autorizzati';void browse();});everyFolder.hidden=true;
+ const linkCatalog=btn('Mostra tutte le cartelle di Drive',async()=>{
+  if(linkCatalog.disabled)return;linkCatalog.disabled=true;
+  try{
+   const r=await request('/api/drive/owner/catalog-start',{body:{},signal:ac.signal}),u=new URL(r.url);
+   const scopes=new Set((u.searchParams.get('scope')||'').split(' '));
+   if(u.origin!=='https://accounts.google.com'||u.pathname!=='/o/oauth2/v2/auth'||u.searchParams.get('redirect_uri')!=='https://accesso.ggproduzioni.it/api/drive/owner/callback'||!scopes.has('https://www.googleapis.com/auth/drive.metadata.readonly')||[...scopes].some(x=>!['openid','email','https://www.googleapis.com/auth/userinfo.email','https://www.googleapis.com/auth/drive.metadata.readonly'].includes(x)))throw Error('catalog');
+   location.assign(u.href);
+  }catch(e){fail(e);linkCatalog.disabled=false;}
+ });linkCatalog.hidden=true;
+ const disconnect=btn('Scollega elenco completo',async()=>{
+  if(disconnect.disabled||!confirm('Tornare alla vista dei soli file già autorizzati? Non modifica i video condivisi.'))return;
+  disconnect.disabled=true;
+  try{await request('/api/drive/owner/catalog-disconnect',{body:{},signal:ac.signal});hasCatalog=false;folders=[];folderIndex=false;all=false;await browse();}
+  catch(e){fail(e);}finally{disconnect.disabled=false;}
+ });disconnect.hidden=true;
+ toolbar.append(back,reload,everyFolder,allFiles,linkCatalog,disconnect);back.disabled=true;
  async function chooseFile(id){
-  if(gone()||busy)return;busy=true;update();
+  if(gone()||busy)return;busy=true;pendingFile='';grantOne.hidden=true;update();
   try{
    const r=await call('/inspect',{fileId:id});
    if(r?.file?.id!==id||typeof r.file.name!=='string')throw Error('inspect');
    file=r.file;say('Video selezionato. Nessun accesso ancora assegnato.');
-  }catch(e){file=null;fail(e);}finally{busy=false;update();if(!gone())drawFiles();}
+  }catch(e){file=null;if(hasCatalog&&e?.reason==='drive-denied'){pendingFile=id;grantOne.hidden=false;say('Questo video è visibile nell’elenco. Autorizzalo una volta per poterlo mettere in revisione.');}else fail(e);}finally{busy=false;update();if(!gone())drawFiles();}
  }
  function drawFiles(){
   files.replaceChildren();back.disabled=listing||!folders.length;more.hidden=!next;more.disabled=listing;
@@ -72,13 +90,13 @@ export function mountDriveVideoReviews({container,role,request}){
    const li=el('li',null,'gg-asset');
    const b=btn(x.label,()=>{
     if(listing||busy)return;
-    if(x.kind==='folder'){folders.push(x);void browse();}
+    if(x.kind==='folder'){folderIndex=false;folders.push(x);void browse();}
     else void chooseFile(x.id);
    },'gg-asset-name');
    if(x.kind==='file')b.setAttribute('aria-pressed',String(file?.id===x.id));
    b.prepend(el('span',x.kind==='folder'?'▰':'▸','gg-file-icon'));li.append(b);files.append(li);
   }
-  path.textContent=all?'Video già autorizzati':currentFolder()?.label??'Il mio Drive';
+  path.textContent=all?'Video già autorizzati':folderIndex?'Tutte le cartelle':currentFolder()?.label??'Il mio Drive';
  }
  async function browse(append=false){
   if(gone()||!owner||append&&!next)return;
@@ -87,8 +105,9 @@ export function mountDriveVideoReviews({container,role,request}){
   if(!append){rows=[];next=null;drawFiles();}
   browseInfo.textContent='Caricamento…';
   try{
-   const r=await call('/browse',{...(curr?{folder:curr.id}:{}),...(all?{all:true}:{}),...(after?{after}:{})});
+   const r=await call('/browse',{...(curr?{folder:curr.id}:{}),...(all?{all:true}:{}),...(after?{after}:{}),...(folderIndex?{folderIndex:true}:{})});
    if(gone()||my!==navTurn)return;
+   hasCatalog=r.catalog===true;linkCatalog.hidden=hasCatalog||r.catalogAvailable!==true;disconnect.hidden=!hasCatalog;everyFolder.hidden=!hasCatalog;
    const safe=(Array.isArray(r?.items)?r.items:[]).filter(x=>wasId(x?.id)&&typeof x.label==='string'&&['folder','file'].includes(x.kind));
    rows=[...new Map([...rows,...safe].map(x=>[x.id,x])).values()];
    next=typeof r.next==='string'&&/^[!-~]{1,1024}$/.test(r.next)?r.next:null;
@@ -112,14 +131,14 @@ export function mountDriveVideoReviews({container,role,request}){
  }
  recipient.onchange=update;
  if(owner){
-  pickerBox.append(path,toolbar,browseInfo,files,more,choose,close);
+  pickerBox.append(path,toolbar,browseInfo,files,more,choose,grantOne,close);
   side.append(el('p','NUOVA REVISIONE','gg-kicker'),summary,context,cancelVersion,el('h4','Cliente'),recipient,draft,send);
   work.append(pickerBox,side);update();
  }
  const handle=async(e)=>{
   if(gone()||!owner||e.origin!==origin||!pick||e.source!==pick.contentWindow||e.data?.kind!=='gg-drive-video-picker'||!wasId(e.data.fileId)||busy)return;
   close.click();await chooseFile(e.data.fileId);
-  folders=[];all=true;allFiles.textContent='Torna alle cartelle';void browse();
+  if(!hasCatalog){folders=[];all=true;allFiles.textContent='Torna alle cartelle';void browse();}
  };
  window.addEventListener('message',handle,{signal:ac.signal});
  async function refresh(){

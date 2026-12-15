@@ -1,4 +1,5 @@
 const portal='https://ggproduzioni.it',auth='https://accesso.ggproduzioni.it',scope='https://www.googleapis.com/auth/drive.file';
+const fileParam=new URL(location.href).searchParams.get('video'),only=/^[a-zA-Z0-9_-]{1,128}$/.test(fileParam||'')?fileParam:null;
 const b=document.getElementById('choose'),status=document.getElementById('status');
 const say=x=>status.textContent=x;
 const load=u=>new Promise((yes,no)=>{const s=document.createElement('script');s.src=u;s.onload=yes;s.onerror=no;document.head.append(s);});
@@ -25,12 +26,13 @@ b.onclick=()=>{
     const mime='video/mp4,video/quicktime,video/x-m4v,video/webm';
     let selected=false;
     const view=new p.DocsView(p.ViewId.DOCS).setMode(p.DocsViewMode.LIST).setIncludeFolders(true).setSelectFolderEnabled(false).setMimeTypes(mime);
+    if(only)view.setFileIds(only);
     const picker=new p.PickerBuilder().addView(view).setAppId(cfg.projectNumber).setDeveloperKey(cfg.apiKey).setOAuthToken(r.access_token).setOrigin(portal).setSelectableMimeTypes(mime).setCallback(j=>{
      if(selected||![p.Action.PICKED,p.Action.CANCEL].includes(j.action))return;
      selected=true;picker.setVisible(false);picker.dispose?.();
      if(j.action===p.Action.CANCEL){done('Nessun video selezionato.');return;}
      const item=j.docs?.length===1?j.docs[0]:null;
-     if(!/^[a-zA-Z0-9_-]{1,128}$/.test(item?.id||'')||!mime.split(',').includes(item?.mimeType)){done('Scegli un solo file video.');return;}
+     if(!/^[a-zA-Z0-9_-]{1,128}$/.test(item?.id||'')||!mime.split(',').includes(item?.mimeType)||only&&item.id!==only){done('Scegli un solo file video.');return;}
      window.parent.postMessage({kind:'gg-drive-video-picker',fileId:item.id},portal);
     }).build();
     picker.setVisible(true);
