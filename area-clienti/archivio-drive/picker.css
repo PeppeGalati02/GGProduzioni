@@ -1,0 +1,4 @@
+body{font-family:system-ui,sans-serif;background:#f6f7fa;color:#192034;margin:0}
+main{max-width:42rem;margin:6vh auto;padding:2rem;background:white;border-radius:1rem}
+section:not([hidden]){display:grid;gap:1rem;padding:1rem 0}label{display:grid;gap:.4rem}
+button,select{font:inherit;padding:.6rem .8rem}button{background:#243a5a;color:white;border:0;border-radius:.5rem}button:disabled{opacity:.5}
