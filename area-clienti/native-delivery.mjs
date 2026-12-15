@@ -26,7 +26,7 @@ export function nativeDownload(raw,login){
   return u;
  }catch{return null;}
 }
-export function mountNativeDelivery({container,role,request,browseEnabled=false}){
+export function mountNativeDelivery({container,role,request,browseEnabled=false,draftsEnabled=false}){
  const controller=new AbortController(),gone=()=>controller.signal.aborted;
  let version=0,selected='',ownerCursor=null,catalogCursor=null,catalogBusy=false,timer=null,folder='',above=null,hasMoreLoaded=false;
  const load=(path,body,query)=>request(path,{body,query,signal:controller.signal});
@@ -71,7 +71,7 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false}
    openFolder.disabled=true;goBack.disabled=true;
    form.append(target,pathLabel,resource,catalogMore,updateCatalog,openFolder,goBack,assign);data.append(form,grants);
    let action=false,eligible=false;
-   const update=()=>{assign.disabled=action||!eligible||!id(target.value)||!id(resource.value);openFolder.disabled=catalogBusy||resource.selectedOptions[0]?.dataset.kind!=='folder';goBack.disabled=catalogBusy||!folder;};
+   const update=()=>{assign.textContent=eligible?'Assegna in sola lettura':draftsEnabled?'Prepara consegna':'Assegna in sola lettura';assign.disabled=action||(!eligible&&!draftsEnabled)||!id(target.value)||!id(resource.value);openFolder.disabled=catalogBusy||resource.selectedOptions[0]?.dataset.kind!=='folder';goBack.disabled=catalogBusy||!folder;};
    resource.addEventListener('change',update);
    async function catalog(append=false){
     if(catalogBusy)return;
@@ -84,7 +84,7 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false}
      if(!append)ph(resource,c.items.length?'Seleziona file o cartella':'Questa cartella è vuota');
      for(const r of c.items){const o=make('option',(r.kind==='folder'?'Cartella: ':'File: ')+r.label);o.value=r.id;o.dataset.kind=r.kind;resource.append(o);}
      if(!append&&Array.from(resource.options).some(o=>o.value===choice))resource.value=choice;
-     if(browseEnabled){above=c.parent;pathLabel.textContent=folder?'Cartella: '+c.label:'NAS · cartelle e file';}
+     if(browseEnabled){above=c.parent;pathLabel.textContent=folder?'Cartella: '+c.label:c.label;}
      hasMoreLoaded=append;catalogCursor=c.next;catalogMore.hidden=!catalogCursor;
     }finally{catalogBusy=false;catalogMore.disabled=false;updateCatalog.disabled=false;update();}
    }
@@ -95,10 +95,25 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false}
     try{
      const x=await load('/api/nas/admin/assignments',undefined,{clientId:chosen,...(ownerCursor&&append?{after:ownerCursor}:{})});
      if(gone()||version!==turn)return;
-     if(!list(x)||typeof x.eligible!=='boolean'||!x.items.every(y=>item(y)&&Object.hasOwn(status,y.status)))throw Error();
+     if(!list(x)||typeof x.eligible!=='boolean'||!x.items.every(y=>item(y)&&Object.hasOwn(status,y.status))||draftsEnabled&&(!Array.isArray(x.drafts)||!x.drafts.every(item)))throw Error();
      eligible=x.eligible;ownerCursor=x.next;update();
-     msg.textContent=eligible?(x.items.length?'Consegne del cliente.':'Nessuna consegna per questo cliente.'):'Questo profilo non è abilitato all’archivio riservato.';
+     msg.textContent=eligible?(x.items.length?'Consegne del cliente.':'Nessuna consegna per questo cliente.'):draftsEnabled?'Puoi preparare le consegne. Il cliente non ha ancora attivato l’accesso.':'Questo profilo non è abilitato all’archivio riservato.';
      const l=make('ul');
+     for(const d of x.drafts??[]){
+      const row=make('li',d.label+' · Bozza privata');
+      if(eligible)row.append(' ',button('Attiva consegna',async()=>{
+       if(action||selected!==chosen||!window.confirm('Attivare questa consegna in sola lettura? Il cliente non riceverà notifiche.'))return;
+       action=true;target.disabled=true;update();
+       try{await load('/api/nas/admin/assign',{clientId:chosen,itemId:d.id});if(!gone())await assignments();}
+       catch(e){if(!gone())fail(e);}finally{action=false;target.disabled=false;update();}
+      }));
+      row.append(' ',button('Rimuovi bozza',async()=>{
+       if(action||selected!==chosen)return;action=true;target.disabled=true;update();
+       try{await load('/api/nas/admin/draft/remove',{clientId:chosen,itemId:d.id});if(!gone())await assignments();}
+       catch(e){if(!gone())fail(e);}finally{action=false;target.disabled=false;update();}
+      }));
+      l.append(row);
+     }
      for(const r of x.items){
       const row=make('li',r.label+' · '+status[r.status]);
       if(r.status!=='revoked'){const revoke=r.status==='active',label=revoke?'Revoca':'Verifica',path=revoke?'revoke':'reconcile';
@@ -119,11 +134,12 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false}
    }
    target.addEventListener('change',()=>void assignments());
    form.addEventListener('submit',async e=>{
-    e.preventDefault();const clientId=target.value,itemId=resource.value;if(action||!eligible||!id(clientId)||!id(itemId))return;
+    e.preventDefault();const clientId=target.value,itemId=resource.value;if(action||(!eligible&&!draftsEnabled)||!id(clientId)||!id(itemId))return;
     const entry=resource.selectedOptions[0]?.textContent,clientName=target.selectedOptions[0]?.textContent;
-    if(!entry||!clientName||!window.confirm('Assegnare «'+entry+'» in sola lettura a '+clientName+'? Nessuna notifica verrà inviata.'))return;
+    const folderNotice=resource.selectedOptions[0]?.dataset.kind==='folder'?' Il cliente vedrà anche i file che aggiungerai dentro questa cartella.':'';
+    if(!entry||!clientName||eligible&&!window.confirm('Assegnare «'+entry+'» in sola lettura a '+clientName+'?'+folderNotice+' Nessuna notifica verrà inviata.'))return;
     action=true;target.disabled=true;update();
-    try{await load('/api/nas/admin/assign',{clientId,itemId});if(!gone())await assignments();}
+    try{await load(eligible?'/api/nas/admin/assign':'/api/nas/admin/draft',{clientId,itemId});if(!gone())await assignments();}
     catch(e){if(!gone()){await assignments();fail(e);}}
     finally{action=false;target.disabled=false;update();}
    });
