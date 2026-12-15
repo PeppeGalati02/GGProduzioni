@@ -1,297 +1,170 @@
-'use strict';
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const defs = {
-    delivery: ['Consegne NAS', 'File e consegne condivise con questo profilo.'],
-    revision: ['Revisioni', 'Anteprime disponibili per questo profilo.'],
-    quote: ['Preventivi', 'Preventivi condivisi con questo profilo.'],
-    invoice: ['Fatture', 'Documenti di fatturazione condivisi con questo profilo.']
-  };
-  const idOk = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(v);
-  const textOk = (v) => typeof v === 'string' && v.trim().length && v.length <= 160;
-  const on = (v) => v === 1 || v === true;
-  const node = (tag, text, cls) => {
-    const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n;
-  };
-  const portalBase=location.pathname.startsWith('/area-clienti/')?'/area-clienti':'';
-  const where = /^\/imposta-password\/?$/.test(location.pathname.slice(portalBase.length));
-  const resetDetected = where ? new URLSearchParams(location.search).get('token') : null;
-  let resetToken = resetDetected && /^[A-Za-z0-9._~-]{16,4096}$/.test(resetDetected) ? resetDetected : null;
-  const fragment = where ? new URLSearchParams(location.hash.slice(1)).get('invito') : null;
-  let inviteToken = fragment && /^[A-Za-z0-9_-]{16,256}$/.test(fragment) ? fragment : null;
-  if (where && (location.hash || location.search)) history.replaceState(null, '', location.pathname);
-  const allowedOrigin = location.protocol === 'https:' || (location.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
-  let config = null, account = null, clients = [], resources = [], selected = '', tab = 'delivery';
-  let generation = 0, pendingVisit = false, resourceStatus = 'idle', resourceAbort = null, checking = false, signingOut = false;
-  const secure = {credentials:'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'};
-  class ApiError extends Error { constructor(status){super('API unavailable');this.status=status;} }
-  async function api(path, {body, signal} = {}) {
-    if (!allowedOrigin || !path.startsWith('/api/') || path.startsWith('//')) throw new ApiError(503);
-    const init = {...secure, signal};
-    if (body !== undefined) {init.method='POST';init.headers={'content-type':'application/json'};init.body=JSON.stringify(body);}
-    const res = await fetch(path,init);
-    if (!res.ok) throw new ApiError(res.status);
-    if (!res.headers.get('content-type')?.toLowerCase().includes('application/json')) throw new ApiError(503);
-    return res.json();
-  }
-  function accessStatus(msg, error = false) { $('access-status').textContent=msg; $('access-status').classList.toggle('error',error); }
-  function areaStatus(msg, error = false) { $('area-status').textContent=msg; $('area-status').classList.toggle('error',error); }
-  function busy(form, state) { for(const el of form.elements) el.disabled=state; form.setAttribute('aria-busy',String(state)); }
-  function clearPrivate() {
-    generation++; resourceAbort?.abort(); resourceAbort=null;
-    account=null; clients=[]; resources=[]; pendingVisit=false; resourceStatus='idle'; selected=''; tab='delivery';
-    $('area').hidden=true; $('selettore').hidden=true;
-    $('cliente').replaceChildren(); $('gestione').replaceChildren(); $('gestione').hidden=true;
-    $('dettaglio').replaceChildren(); $('profile').textContent='Area clienti'; areaStatus('');
-    $('login').reset(); $('request-reset').reset(); $('save-password').reset();
-  }
-  function showLogin(msg='', error=false) {
-    $('entra').hidden = !config?.enabled;
-    $('set-password').hidden = true;
-    $('recovery').hidden = !config?.reset;
-    accessStatus(msg,error);
-  }
-  function deny(msg) { clearPrivate(); showLogin(msg,true); }
-  function owner() { return account?.role === 'owner'; }
-  function maySeeFiles() { return config?.delivery === true; }
-  function validAccount(v) { return v && (v.role==='owner'||(v.role==='client'&&idOk(v.clientId))); }
-  function itemUrl(r, type) {
-    const search=owner() ? '?client='+encodeURIComponent(selected) : '';
-    return '/api/resources/'+encodeURIComponent(r.id)+'/'+type+search;
-  }
-  function openLink(text, href) {
-    const a=node('a',text);a.href=href;a.rel='noopener noreferrer';a.target='_blank';return a;
-  }
-  function detailResource(parent,r) {
-    const entry=node('section',null,'record');
-    entry.append(node('h4',r.label));
-    if (owner()) entry.append(node('span',r.state==='shared'?'Condiviso':'Bozza', 'tag'));
-    if (maySeeFiles() && on(r.preview_available)) {
-      if (r.preview_kind==='video') {
-        const play=node('button','Guarda l’anteprima','ghost'); play.type='button';
-        play.addEventListener('click',() => {
-          if (!account || !entry.isConnected) return;
-          const v=node('video');v.controls=true;v.playsInline=true;v.preload='metadata';
-          v.setAttribute('aria-label','Anteprima di '+r.label);v.src=itemUrl(r,'preview');
-          v.addEventListener('error',()=>entry.append(node('p','Anteprima non disponibile.','muted')),{once:true});
-          play.remove();entry.append(v);
-        },{once:true});
-        entry.append(play);
-      } else {
-        entry.append(openLink(r.preview_kind==='pdf'?'Apri PDF':'Apri anteprima',itemUrl(r,'preview')));
-      }
-    }
-    if (maySeeFiles() && on(r.original_available) && (owner() || on(r.original_allowed))) {
-      const a=node('a','Scarica file');a.href=itemUrl(r,'original');a.download='';a.rel='noreferrer';entry.append(a);
-    } else if (r.kind==='delivery' && r.state==='shared' && !owner() && !on(r.original_allowed)) {
-      entry.append(node('p','Il download non è abilitato per questa consegna.','muted'));
-    }
-    if (owner() && idOk(selected) && config?.share!==false) {
-      const controls=node('details');
-      controls.append(node('summary','Visibilità e download'));
-      const f=node('form'); f.method='post';
-      const share=check(f,'Condividi con il cliente',r.state==='shared');
-      const original=check(f,'Consenti download del file originale',on(r.original_allowed));
-      original.disabled=!share.checked || !on(r.original_available);
-      share.addEventListener('change',()=> { original.disabled=!share.checked || !on(r.original_available); if(!share.checked) original.checked=false; });
-      f.append(submit('Salva permessi'));
-      f.addEventListener('submit',async ev=>{
-        ev.preventDefault();const clientId=selected;
-        await mutate(f,'/api/admin/share',{resourceId:r.id,clientId,shared:share.checked,originalAllowed:share.checked&&!original.disabled&&original.checked},'Permessi aggiornati.',async()=>{if(selected===clientId)await loadResources();});
-        if(f.isConnected) original.disabled=!share.checked||!on(r.original_available);
-      });
-      controls.append(f);entry.append(controls);
-    }
-    parent.append(entry);
-  }
-  function renderTab() {
-    const p=$('dettaglio');p.replaceChildren();
-    for(const button of document.querySelectorAll('nav [data-tab]'))button.setAttribute('aria-pressed',String(button.dataset.tab===tab));
-    p.append(node('h3',defs[tab][0]),node('p',defs[tab][1],'muted'));
-    p.setAttribute('aria-busy',String(resourceStatus==='loading'));
-    if (!account) return;
-    if (owner()&&!selected) {p.append(node('p','Scegli un profilo cliente per vedere i documenti.','muted'));return;}
-    if (resourceStatus==='loading') {p.append(node('p','Caricamento…','muted'));return;}
-    if (resourceStatus==='error') {p.append(node('p','Non riesco a caricare questa sezione.','error'));const b=node('button','Riprova','ghost');b.type='button';b.onclick=loadResources;p.append(b);return;}
-    const seen=resources.filter((r)=>r.kind===tab);
-    if (!seen.length) p.append(node('p',owner()?'Nessun documento in questa sezione.':'Non ci sono ancora elementi condivisi.','muted'));
-    else for(const r of seen) detailResource(p,r);
-  }
-  function cleanResources(data) {
-    if(!Array.isArray(data?.resources)) throw new ApiError(503);
-    return data.resources.slice(0,500).filter(r=>r&&idOk(r.id)&&Object.hasOwn(defs,r.kind)&&textOk(r.label)&&['draft','shared'].includes(r.state)&&(owner()||r.state==='shared'));
-  }
-  async function loadResources() {
-    generation++;const turn=generation,client=selected;
-    resourceAbort?.abort();const ctrl=new AbortController();resourceAbort=ctrl;
-    resources=[];resourceStatus=(!account||(owner()&&!client))?'idle':'loading';renderTab();
-    if(resourceStatus==='idle')return;
-    try {
-      const r=await api('/api/resources'+(owner()?'?client='+encodeURIComponent(client):''),{signal:ctrl.signal});
-      if(turn!==generation || !account)return;
-      resources=cleanResources(r);resourceStatus='ready';renderTab();
-    } catch (e) {
-      if(turn!==generation||!account)return;
-      if(e.status===401||e.status===403){deny('La sessione non è più attiva. Accedi di nuovo.');return;}
-      resources=[];resourceStatus='error';renderTab();
-    }
-  }
-  function resetClientPicker() {
-    const select=$('cliente');select.replaceChildren();
-    const p=node('option','Scegli un cliente');p.value='';select.append(p);
-    for(const v of clients) { const opt=node('option',v.label);opt.value=v.id;select.append(opt);}
-    select.value=selected;
-  }
-  async function loadClients() {
-    const who=account;
-    const r=await api('/api/admin/clients');
-    if(account!==who||!owner())return;
-    if(!Array.isArray(r?.clients))throw new ApiError(503);
-    clients=r.clients.slice(0,500).filter(v=>v&&idOk(v.id)&&textOk(v.label)&&on(v.active));
-    if(!clients.some(v=>v.id===selected)){selected='';loadResources();}
-    resetClientPicker();renderOwner();
-  }
-  function input(f,label,type,opts={}) {
-    const l=node('label',label);const i=node('input');i.type=type;
-    Object.assign(i,{required:true,maxLength:160,autocomplete:'off'},opts);l.append(i);f.append(l);return i;
-  }
-  function check(f,label,value) {
-    const l=node('label',null,'check'),i=node('input');i.type='checkbox';i.checked=value;
-    l.append(i,document.createTextNode(label));f.append(l);return i;
-  }
-  function submit(text){const b=node('button',text);b.type='submit';return b;}
-  function disclosure(parent,title) {const d=node('details'), f=node('form'); f.method='post';d.append(node('summary',title),f); parent.append(d);return f;}
-  async function mutate(form,path,body,msg,after) {
-    if (!account || !owner()||!form.isConnected) return;
-    const who=account;
-    busy(form,true);areaStatus('');
-    try {
-      const r=await api(path,{body});
-      if(account!==who)return;
-      if(after)await after(r);
-      if(account===who)areaStatus(msg);
-    } catch(e) {
-      if(account!==who)return;
-      if(e.status===401||e.status===403){deny('La sessione non è più attiva. Accedi di nuovo.');return;}
-      areaStatus('Operazione non completata. Controlla i dati e riprova.',true);
-    } finally { if(form.isConnected)busy(form,false); }
-  }
-  function renderOwner() {
-    const section=$('gestione');section.replaceChildren();section.hidden=!owner();if(!owner())return;
-    section.append(node('small','03 / STRUMENTI TITOLARE'),node('h3','Gestione clienti'));
-    const f=disclosure(section,'Nuovo profilo');
-    const label=input(f,'Nome cliente','text');
-    f.append(submit('Crea profilo'));
-    f.addEventListener('submit',ev=>{ev.preventDefault();if(!textOk(label.value))return;mutate(f,'/api/admin/clients',{id:crypto.randomUUID(),label:label.value.trim()},'Profilo creato.',loadClients);});
-    if (config?.invites===true && selected) {
-      const f=disclosure(section,'Prepara invito per il profilo selezionato');
-      const email=input(f,'Email cliente','email',{maxLength:254}), name=input(f,'Nome','text');
-      f.append(submit('Genera link di invito'));
-      f.addEventListener('submit',ev=>{
-        ev.preventDefault();const clientId=selected;
-        mutate(f,'/api/admin/invites',{clientId,email:email.value.trim(),name:name.value.trim()},'Link creato. Non è stato inviato.',(r)=>{
-          if(selected!==clientId||!f.isConnected||typeof r?.token!=='string'||!/^[A-Za-z0-9_-]{16,256}$/.test(r.token))return;
-          f.parentElement.querySelector('.invite-result')?.remove();
-          const block=node('div',null,'invite-result');
-          const panel=node('label','Link personale da copiare');
-          const safe=node('input');safe.readOnly=true;
-          safe.value=location.origin+portalBase+'/imposta-password/#invito='+encodeURIComponent(r.token);
-          safe.addEventListener('focus',()=>safe.select());
-          panel.append(safe);block.append(panel,node('p','Condividilo solo con la persona invitata. Il link è utilizzabile una sola volta.','muted'));f.parentElement.append(block);f.reset();
-        });
-      });
-    }
-    if (selected) {
-      const f=disclosure(section,'Collega un account già attivato');
-      const subject=input(f,'ID account','text',{maxLength:100,pattern:'[A-Za-z0-9_\\-]{1,100}'});
-      f.append(submit('Collega account'));
-      f.addEventListener('submit',ev=>{ev.preventDefault();const clientId=selected;if(!clientId||!idOk(subject.value))return;mutate(f,'/api/admin/memberships',{clientId,subject:subject.value},'Account collegato.',()=>f.reset());});
-    }
-    const rev=disclosure(section,'Revoca accesso');
-    const subj=input(rev,'ID account da disattivare','text',{maxLength:100,pattern:'[A-Za-z0-9_\\-]{1,100}'});
-    const confirm=check(rev,'Confermo di voler disattivare questo account',false);confirm.required=true;
-    rev.append(submit('Revoca accesso'));
-    rev.addEventListener('submit',ev=>{ev.preventDefault();if(!confirm.checked||!idOk(subj.value))return;mutate(rev,'/api/admin/revoke',{subject:subj.value},'Accesso revocato.',()=>rev.reset());});
-  }
-  async function enter(me, fromLogin) {
-    if(!validAccount(me))throw new ApiError(401);
-    account=me;tab='delivery';$('area').hidden=false;$('entra').hidden=true;$('set-password').hidden=true;
-    $('selettore').hidden=!owner();$('profile').textContent=owner()?'Pannello titolare':(textOk(me.clientLabel)?me.clientLabel:'Il tuo profilo');
-    $('role-label').textContent=owner()?'02 / TITOLARE':'02 / SPAZIO DI LAVORO';
-    areaStatus('');accessStatus('');
-    if(fromLogin)$('profile').focus();
-    renderTab();
-    if(owner()){await loadClients();}else{await loadResources();}
-  }
-  $('cliente').addEventListener('change',()=>{
-    if(!owner())return;
-    selected=clients.some(v=>v.id===$('cliente').value)?$('cliente').value:'';
-    $('profile').textContent=clients.find(v=>v.id===selected)?.label||'Pannello titolare';
-    areaStatus('');renderOwner();loadResources();
-  });
-  for (const b of document.querySelectorAll('nav [data-tab]')) b.addEventListener('click',()=> {if(!account)return;tab=b.dataset.tab;renderTab();});
-  $('chiudi').addEventListener('click',async()=>{
-    if(signingOut)return;signingOut=true;clearPrivate();showLogin('Disconnessione…');
-    busy($('login'),true);
-    try {await api('/api/auth/sign-out',{body:{}});showLogin('Sei uscito dall’area clienti.');}
-    catch {showLogin('Ho chiuso la vista riservata, ma non ho potuto confermare la disconnessione. Chiudi il browser se condividi il dispositivo.',true);}
-    finally{busy($('login'),false);signingOut=false;}
-  });
-  $('login').addEventListener('submit',async(ev)=>{
-    ev.preventDefault();const f=ev.currentTarget;if(!config?.enabled||pendingVisit||signingOut)return;
-    pendingVisit=true;
-    const email=f.elements.email.value.trim(),password=f.elements.password.value;
-    busy(f,true);accessStatus('Accesso in corso…');
-    try {
-      await api('/api/auth/sign-in/email',{body:{email,password}});
-      f.reset();const me=await api('/api/me');await enter(me,true);
-    } catch(e) {
-      clearPrivate();
-      if([400,401,403].includes(e.status))showLogin('Non riesco ad accedere. Controlla le credenziali o chiedi a GG Produzioni di verificare il profilo.',true);
-      else showLogin('L’accesso non è disponibile al momento. Riprova tra poco.',true);
-    } finally{busy(f,false);pendingVisit=false;}
-  });
-  $('request-reset').addEventListener('submit', async(ev)=>{
-    ev.preventDefault();if(!config?.reset)return;
-    const f=ev.currentTarget;const email=f.elements.email.value.trim();busy(f,true);
-    try {await api('/api/auth/request-password-reset',{body:{email,redirectTo:location.origin+portalBase+'/imposta-password/'}});accessStatus('Se l’indirizzo è associato a un profilo, riceverai le istruzioni.');f.reset();}
-    catch{accessStatus('Non riesco a richiedere il recupero al momento.',true);}
-    finally{busy(f,false);}
-  });
-  $('save-password').addEventListener('submit', async(ev)=>{
-    ev.preventDefault();
-    if ((!inviteToken||config?.invites!==true)&&(!resetToken||config?.reset!==true))return;
-    const f=ev.currentTarget,pw=f.elements.password.value;
-    if(pw!==f.elements.confirm.value){accessStatus('Le due password non coincidono.',true);return;}
-    busy(f,true);
+import {mountNasPicker} from './nas-picker-client.mjs';
+
+const origin='https://ggproduzioni.it';
+const auth='https://accesso.ggproduzioni.it';
+const gateway='https://consegne.ggproduzioni.it';
+const base='/area-clienti/';
+const invitePage=base+'imposta-password/';
+const $=id=>document.getElementById(id);
+const el=(tag,text,klass)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(klass)a.className=klass;return a;};
+const goodId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x);
+const canUse=location.origin===origin&&location.pathname.startsWith(base);
+const passwordPage=location.pathname===invitePage||location.pathname===invitePage.slice(0,-1);
+const url=new URL(location.href);
+const one=(source,key,re)=>{const v=source.get(key);return v&&re.test(v)?v:null;};
+let invite=passwordPage?one(new URLSearchParams(url.hash.slice(1)),'invito',/^[a-f0-9]{64}$/):null;
+let reset=passwordPage?one(url.searchParams,'token',/^[A-Za-z0-9._~-]{16,512}$/):null;
+if(passwordPage&&(url.hash||url.search))history.replaceState(null,'',location.pathname);
+let caps,account,tab='delivery',moduleMount,depth=0,controller,pending=false,liveCheck=false;
+const descriptions={
+ revision:['Revisioni','Le revisioni non sono ancora collegate a quest’area.'],
+ quote:['Preventivi','L’archivio dei preventivi non è ancora collegato a quest’area.'],
+ invoice:['Fatture','L’archivio delle fatture non è ancora collegato a quest’area.']
+};
+class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
+const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
+async function call(host,path,{body,signal}={}){
+ if(!canUse||!allowed.get(host)?.has(path))throw new ApiError(503);
+ const r=await fetch(new URL(path,host),{credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,
+   ...(body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})});
+ if(!r.ok)throw new ApiError(r.status);
+ if(r.status===204)return null;
+ if(!r.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new ApiError(503);
+ return r.json();
+}
+const send=(path,body)=>call(auth,path,{body});
+const validMe=x=>x&&(x.role==='owner'&&x.clientId===null||x.role==='client'&&goodId(x.clientId));
+const status=(id,msg,error=false)=>{$(id).textContent=msg;$(id).classList.toggle('error',error);};
+function login(msg='',error=false){
+ $('entra').hidden=caps?.enabled!==true;$('set-password').hidden=true;$('recovery').hidden=caps?.reset!==true;
+ status('access-status',msg,error);
+}
+function clear(){
+ depth++;controller?.abort();controller=null;moduleMount?.destroy();moduleMount=null;
+ account=null;tab='delivery';$('area').hidden=true;$('gestione').hidden=true;$('gestione').replaceChildren();$('dettaglio').replaceChildren();
+ $('login').reset();$('request-reset').reset();$('save-password').reset();
+}
+function disable(form,flag){for(const x of form.elements)x.disabled=flag;form.setAttribute('aria-busy',String(flag));}
+async function withForm(f,work){
+ if(pending)return;pending=true;disable(f,true);
+ try{await work();}finally{pending=false;disable(f,false);}
+}
+async function exchange(signal){
+ const {nonce}=await call(gateway,'/api/session/challenge',{body:{},signal});
+ if(typeof nonce!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(nonce))throw new ApiError(503);
+ const {assertion}=await call(auth,'/api/gateway/assertion',{body:{nonce},signal});
+ if(typeof assertion!=='string'||assertion.length>2400||!/^[A-Za-z0-9_.-]+$/.test(assertion))throw new ApiError(503);
+ const x=await call(gateway,'/api/session/exchange',{body:{assertion},signal});
+ if(x?.ok!==true)throw new ApiError(503);
+}
+async function render(){
+ const p=$('dettaglio');depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
+ for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab));
+ if(!account)return;
+ if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}
+ p.append(el('h3','Consegne NAS'),el('p','Verifica dell’accesso alle cartelle…','muted'));
+ const abort=new AbortController();controller=abort;const current=()=>turn===depth&&account&&!abort.signal.aborted;
+ try{
+  try{const x=await call(gateway,'/api/session',{signal:abort.signal});if(x?.ok!==true)throw new ApiError(503);}
+  catch(e){if(e.status!==401)throw e;await exchange(abort.signal);}
+  if(current())moduleMount=mountNasPicker({container:p,gatewayOrigin:gateway,role:account.role});
+ }catch(e){if(!current())return;const retry=el('button','Riprova','ghost');retry.type='button';retry.onclick=render;
+  p.replaceChildren(el('h3','Consegne NAS'),el('p','Il servizio consegne non è disponibile al momento. Nessun file è mostrato.','muted'),retry);}
+}
+async function ownerTools(){
+ const who=account,container=$('gestione');if(who?.role!=='owner')return;
+ container.hidden=false;container.replaceChildren(el('h3','Accessi clienti'));
+ try{
+  const {clients}=await call(auth,'/api/admin/clients');if(account!==who)return;
+  if(!Array.isArray(clients))throw new ApiError(503);
+  const picker=el('select');picker.name='client';picker.required=true;
+  const empty=el('option','Seleziona un cliente');empty.value='';picker.append(empty);
+  for(const x of clients.slice(0,200)){if(!x||!goodId(x.id)||typeof x.label!=='string'||!x.active)continue;const option=el('option',x.label);option.value=x.id;picker.append(option);}
+  function field(f,name,label,type='text'){const l=el('label',label),i=el('input');i.name=name;i.maxLength=160;i.type=type;i.required=true;l.append(i);f.append(l);return i;}
+  function form(title){const f=el('form');f.method='post';const d=el('details');d.append(el('summary',title),f);container.append(d);return f;}
+  function submit(f,text){const b=el('button',text);b.type='submit';f.append(b);}
+  const create=form('Aggiungi un profilo cliente');const label=field(create,'label','Nome del cliente');submit(create,'Crea profilo');
+  create.onsubmit=(e)=>{e.preventDefault();const title=label.value.trim();if(!title)return;void withForm(create,async()=>{
+   try{await send('/api/admin/clients',{id:crypto.randomUUID(),label:title});if(account===who)await ownerTools();}
+   catch{if(account===who)status('area-status','Non riesco a creare il profilo.',true);}
+  });};
+  if(caps?.invites===true){
+   const f=form('Prepara invito di accesso'),l=el('label','Cliente ');l.append(picker);f.append(l);
+   const name=field(f,'name','Nome'),email=field(f,'email','Email','email');email.maxLength=254;submit(f,'Genera link di invito');
+   const result=el('div');f.append(result);
+   f.onsubmit=(e)=>{e.preventDefault();const clientId=picker.value,v=email.value.trim(),n=name.value.trim();if(!goodId(clientId))return;void withForm(f,async()=>{
+    result.replaceChildren();
     try{
-      if(inviteToken&&config?.invites===true)await api('/api/invites/redeem',{body:{token:inviteToken,password:pw}});
-      else await api('/api/auth/reset-password',{body:{token:resetToken,newPassword:pw}});
-      resetToken=null;inviteToken=null;f.reset();history.replaceState(null,'','/');showLogin('Password impostata. Ora puoi accedere.');
-    }catch{accessStatus('Il link non è utilizzabile o la password non è stata accettata. Richiedi un nuovo link a GG Produzioni.',true);}
-    finally{busy(f,false);}
-  });
-  async function checkSession() {
-    if(!account||checking||signingOut)return;checking=true;const who=account;
-    try{const me=await api('/api/me');if(account===who&&(!validAccount(me)||me.role!==who.role||me.clientId!==who.clientId))deny('Il profilo è cambiato. Accedi di nuovo.');}
-    catch{if(account===who)deny('Non riesco a verificare la sessione. Accedi di nuovo.');}
-    finally{checking=false;}
+     const r=await send('/api/admin/invites',{clientId,email:v,name:n});if(account!==who)return;
+     if(!/^[a-f0-9]{64}$/.test(r?.token||''))throw new ApiError(503);
+     const link=el('input');link.type='text';link.readOnly=true;link.value=origin+invitePage+'#invito='+r.token;link.setAttribute('aria-label','Link di invito riservato');
+     result.append(el('p','Condividi il link privatamente con il cliente. Nessun invito è stato inviato.'),link);
+    }catch{if(account===who)result.append(el('p','Non riesco a generare un invito.','error'));}
+   });};
   }
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkSession();});
-  window.addEventListener('pagehide',clearPrivate);
-  window.addEventListener('pageshow',ev=>{if(ev.persisted){clearPrivate();showLogin('Accedi di nuovo per continuare.');}});
-  setInterval(checkSession,60000);
-  (async()=>{
-    try {
-      if(!allowedOrigin)throw new ApiError(503);
-      config=await api('/api/config');
-      if(config?.enabled!==true)throw new ApiError(503);
-      if(where) {
-        if((inviteToken&&config.invites===true)||(resetToken&&config.reset===true)){$('set-password').hidden=false;accessStatus('');return;}
-        showLogin('Link non disponibile. Chiedi un nuovo invito a GG Produzioni.',true);return;
-      }
-      try {const me=await api('/api/me');await enter(me,false);}
-      catch(e){clearPrivate();if(e.status===401)showLogin();else showLogin('Non riesco a verificare l’accesso al momento.',true);}
-    }catch{config=null;clearPrivate();showLogin('L’area clienti è in fase di attivazione. L’accesso non è ancora disponibile.',true);}
-  })();
+ }catch{if(account===who)container.append(el('p','Gestione accessi non disponibile.','muted'));}
+}
+async function enter(me){
+ if(!validMe(me))throw new ApiError(403);
+ account=me;tab='delivery';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
+ $('profile').textContent=me.role==='owner'?'Pannello titolare':'Area clienti';
+ status('access-status','');status('area-status','');$('profile').focus();void render();void ownerTools();
+}
+$('login').addEventListener('submit',e=>{e.preventDefault();if(caps?.enabled!==true)return;
+ const f=e.currentTarget,email=f.elements.email.value.trim(),password=f.elements.password.value;
+ void withForm(f,async()=>{status('access-status','Accesso in corso…');
+  try{await send('/api/auth/sign-in/email',{email,password});f.reset();await enter(await call(auth,'/api/me'));}
+  catch(e){clear();login([400,401,403].includes(e.status)?'Accesso non riuscito. Controlla le credenziali o chiedi a GG Produzioni.':'L’accesso non è disponibile al momento.',true);}
+ });
+});
+$('save-password').addEventListener('submit',e=>{e.preventDefault();
+ const f=e.currentTarget,password=f.elements.password.value;if(password!==f.elements.confirm.value){status('access-status','Le due password non coincidono.',true);return;}
+ const route=invite&&caps?.invites===true?['/api/invites/redeem',{token:invite,password}]:reset&&caps?.reset===true?['/api/auth/reset-password',{token:reset,newPassword:password}]:null;if(!route)return;
+ void withForm(f,async()=>{try{await send(...route);invite=null;reset=null;f.reset();history.replaceState(null,'',base);login('Password impostata. Ora puoi accedere.');}
+ catch{status('access-status','Il link non è utilizzabile o la password non è stata accettata.',true);}});
+});
+$('request-reset').addEventListener('submit',e=>{e.preventDefault();if(caps?.reset!==true)return;
+ const f=e.currentTarget,email=f.elements.email.value.trim();void withForm(f,async()=>{
+  try{await send('/api/auth/request-password-reset',{email,redirectTo:origin+invitePage});f.reset();status('access-status','Se il profilo esiste, riceverai le istruzioni.');}
+  catch{status('access-status','Recupero non disponibile al momento.',true);}
+ });
+});
+$('chiudi').addEventListener('click',async()=>{
+ if(!account)return;clear();login('Disconnessione in corso…');$('login').hidden=true;
+ const [a]=await Promise.allSettled([send('/api/auth/sign-out',{}),call(gateway,'/api/session/logout',{body:{}})]);
+ $('login').hidden=false;
+ if(a.status==='fulfilled')login('Sei uscito dall’area clienti.');
+ else {caps=null;login('Non ho potuto confermare la disconnessione. Chiudi il browser se condividi il dispositivo.',true);}
+});
+for(const button of document.querySelectorAll('nav [data-tab]'))button.addEventListener('click',()=>{if(!account)return;tab=button.dataset.tab;void render();});
+async function check(){
+ if(!account||liveCheck)return;
+ const who=account;liveCheck=true;
+ try{const m=await call(auth,'/api/me');if(account===who&&(!validMe(m)||m.role!==who.role||m.clientId!==who.clientId))throw new ApiError(401);}
+ catch{if(account===who){clear();login('Non riesco a verificare la sessione. Accedi di nuovo.',true);}}
+ finally{liveCheck=false;}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void check();});
+window.addEventListener('pagehide',clear);
+window.addEventListener('pageshow',e=>{if(e.persisted){clear();login('Accedi di nuovo per continuare.');}});
+setInterval(check,60000);
+(async()=>{
+ if(location.origin==='https://www.ggproduzioni.it'){
+  caps=null;clear();login();
+  const link=el('a','Apri l’area clienti su ggproduzioni.it');link.href=origin+base;
+  $('access-status').replaceChildren(document.createTextNode('Per accedere, apri il sito principale. '),link);
+  return;
+ }
+ try{
+  caps=await call(auth,'/api/config');
+  if(caps?.enabled!==true)throw new ApiError(503);
+  if(passwordPage){
+   if((invite&&caps.invites===true)||(reset&&caps.reset===true)){
+    $('entra').hidden=true;$('set-password').hidden=false;status('access-status','');return;
+   }
+   login('Link non disponibile. Chiedi un nuovo invito a GG Produzioni.',true);return;
+  }
+  try{await enter(await call(auth,'/api/me'));}
+  catch(e){if(e.status!==401)throw e;login();}
+ }catch{caps=null;clear();login('L’area clienti non è ancora attiva. Le consegne e i documenti non sono disponibili.',true);}
 })();
