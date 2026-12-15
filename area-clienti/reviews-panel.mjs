@@ -115,13 +115,33 @@ export function mountReviews({container,role,request,preparationEnabled=false}){
    b.setAttribute('aria-pressed',String(recipient===p.id));pills.append(b);
   }
  }
+ function preparationMeter(pre){
+  const phase=pre?.phase??(pre?.state==='stale'?'stale':'queued');
+  const copy={queued:'In coda: attendo che il Mac prenda in carico il video.','waiting-backup':'In coda: il backup Drive ha la precedenza.','waiting-storage':'In attesa: NAS, disco esterno o spazio non disponibili.','worker-offline':'In attesa: il Mac non ha risposto di recente.','preflight':'Controllo il file originale.','encoding':'Creo l’anteprima video.','uploading':'Carico l’anteprima sul NAS.','verifying':'Verifico l’anteprima sul NAS.','interrupted':'Il Mac non ha inviato aggiornamenti di recente.','error':'Preparazione non riuscita.','stale':'L’originale è cambiato: prepara una nuova anteprima.','ready':'Anteprima pronta.'}[phase];
+  const box=el('section',null,'gg-prep-meter');box.setAttribute('role','status');
+  box.append(el('strong',copy??'In coda: verifico lo stato.'));
+  if(['preflight','encoding','uploading','verifying'].includes(phase)){
+   const bar=el('progress');bar.max=100;bar.setAttribute('aria-label','Avanzamento della fase corrente');
+   const pct=pre?.percent;
+   if(typeof pct==='number'&&Number.isFinite(pct)&&pct>=0&&pct<=100){bar.value=pct;box.append(el('span',Math.round(pct)+'% di questa fase'));}
+   box.append(bar);
+   const eta=pre?.etaSeconds;
+   if(typeof eta==='number'&&Number.isFinite(eta)&&eta>0){
+    const sec=Math.ceil(eta),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;
+    const label=h?h+' h '+m+' min':m?m+' min '+r+' s':r+' s';
+    box.append(el('small','Tempo stimato per questa fase: '+label));
+   }else if(phase==='encoding'||phase==='uploading')box.append(el('small','Tempo stimato: in calcolo.'));
+  }
+  return box;
+ }
  function drawAction(){
   order.replaceChildren(el('h4',choice?.label??'Scegli un video'));if(previous)order.append(el('p','Nuova versione di '+previous.title,'muted'),button('Annulla nuova versione',()=>{previous=null;drawPeople();drawAction();}));
   if(!choice)return;
   const pre=prepared?.originalId===choice.id?prepared:null;
   const proxy=pre?.state==='ready'&&id(pre.previewId)?{id:pre.previewId}:!preparationEnabled?siblingPreview(choice,assets):null;
   if(preparationEnabled&&!proxy){
-   const prepare=button(pre?.state==='queued'?'Anteprima in preparazione':'Prepara anteprima',async()=>{
+   if(pre)order.append(preparationMeter(pre));
+   const prepare=button(pre?.state==='queued'?(pre.phase==='error'?'Preparazione non riuscita':'Anteprima richiesta'):'Prepara anteprima',async()=>{
     if(!choice||running)return;const selected=choice.id;running=true;drawAction();
     try{const r=await call('/api/reviews/preparation',{originalId:selected});if(gone()||choice?.id!==selected)return;prepared=r;drawAction();if(r?.state==='queued')schedulePreparation();say('Preparazione richiesta. Nessun accesso è stato dato al cliente.');}
     catch{fail();}finally{running=false;drawAction();}
@@ -134,12 +154,12 @@ export function mountReviews({container,role,request,preparationEnabled=false}){
    try{await call('/api/reviews/create',{clientId:recipient,originalId:choice.id,previewId:proxy.id,title:(previous?.title??choice.label.replace(/\.mp4$/i,'')).slice(0,140),intro:introDraft.value.trim(),...(previous?{previousId:previous.id}:{})});if(!gone()){previous=null;introDraft.value='';drawPeople();await loadCards();await loadInbox();}say('Anteprima assegnata. Download originale bloccato.');}
    catch{fail();}finally{running=false;drawAction();}
   },'gg-submit');
-  order.append(el('p',proxy?'Pronto: al cliente sarà mostrata solo l’anteprima.':pre?.state==='queued'?'Puoi tornare su questa scheda quando l’anteprima è pronta.':preparationEnabled?'L’originale non sarà condiviso.':'Questo video è selezionato. Nessun accesso è stato dato. Per mandarlo in revisione serve la sua copia di anteprima.','muted'));
+  order.append(el('p',proxy?'Pronto: al cliente sarà mostrata solo l’anteprima.':pre?.state==='queued'?'Quando è pronta, puoi metterla in revisione.':preparationEnabled?'L’originale non sarà condiviso.':'Questo video è selezionato. Nessun accesso è stato dato. Per mandarlo in revisione serve la sua copia di anteprima.','muted'));
   submit.disabled=!proxy||!id(recipient)||running;order.append(introDraft,submit);
  }
  function schedulePreparation(){
   clearTimeout(preparationTimer);
-  if(!gone()&&choice&&prepared?.state==='queued')preparationTimer=setTimeout(()=>void refreshPreparation(),20000);
+  if(!gone()&&choice&&prepared?.state==='queued')preparationTimer=setTimeout(()=>void refreshPreparation(),['preflight','encoding','uploading','verifying'].includes(prepared?.phase)?9000:20000);
  }
  async function refreshPreparation(){
   if(!preparationEnabled||gone()||!choice)return;

@@ -15,6 +15,18 @@ export function nativeLogin(raw){
     u.searchParams.size!==1||u.searchParams.get('redirectUrl')!=='/apps/files/')return null;
  return u;
 }
+export function nativeFolderLink(raw){
+ const u=allowedNextcloud(raw);
+ if(!u||u.origin!=='https://nx116794.your-storageshare.de'||u.pathname!=='/apps/user_oidc/login/5'||u.searchParams.size!==1)return null;
+ const redirect=u.searchParams.get('redirectUrl');
+ if(typeof redirect!=='string'||!redirect.startsWith('/apps/files/files?dir='))return null;
+ const inner=new URL(redirect,u.origin),dir=inner.searchParams.get('dir');
+ if(inner.origin!==u.origin||inner.pathname!=='/apps/files/files'||inner.searchParams.size!==1||inner.hash||!dir?.startsWith('/'))return null;
+ const name=dir.slice(1);
+ if(!/^[^.%\\/\u0000-\u001F\u007F][^%\\/\u0000-\u001F\u007F]{0,179}$/.test(name)||
+    name.trim()!==name||name.normalize('NFC')!==name||redirect!=='/apps/files/files?dir='+encodeURIComponent(dir))return null;
+ return u;
+}
 export function nativeDownload(raw,login){
  const u=allowedNextcloud(raw);if(!u||!login||u.origin!==login.origin||u.search)return null;
  const seg=u.pathname.split('/');
@@ -50,7 +62,7 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
      if(queued.length){
       const section=make('section',null,'gg-browser gg-grants');section.append(make('h4','Consegne ricevute'));
       const rows=make('ul');for(const i of queued)rows.append(make('li',i.label+' · '+(i.state==='check'?'Da verificare':'Disponibile dopo il primo accesso all’archivio')));
-      section.append(rows,nav('Apri l’archivio riservato',raw),button('Aggiorna consegne',()=>void clientPage()));data.append(section);
+      section.append(rows,nav('Accedi una volta all’archivio',raw),button('Aggiorna consegne',()=>void clientPage()));data.append(section);
      }
     }
    }
@@ -59,11 +71,18 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
    if(!list(x)||!x.items.every(item))throw Error();
    const native=x.items.length?nativeLogin(x.nativeAccess):null;
    if(x.items.length&&!native)throw Error();
-   msg.textContent=x.items.length?'Apri prima l’archivio con lo stesso accesso GG. Poi puoi aprire i file direttamente.':queued.length?'Apri l’archivio per accedere alle consegne ricevute.':'Nessuna consegna disponibile.';
-   if(native&&!append)data.append(nav('Apri l’archivio riservato',native));
+   msg.textContent=x.items.length?'Apri il file o la cartella che ti è stata consegnata.':queued.length?'Apri l’archivio per accedere alle consegne ricevute.':'Nessuna consegna disponibile.';
    if(x.items.length){
     const l=make('ul');for(const row of x.items){const s=make('li',(row.kind==='folder'?'Cartella: ':'File: ')+row.label);
      const d=nativeDownload(row.download,native);if(d)s.append(' ',nav('Apri file',d));
+     if(row.kind==='folder'){
+      const open=button('Apri cartella',async()=>{if(open.disabled)return;open.disabled=true;
+       try{const r=await load('/api/nas/folder',{assignmentId:row.id});const link=nativeFolderLink(r?.href);
+        if(!link)throw Error();if(!gone()&&turn===version)window.location.assign(link.href);
+       }catch{if(!gone()&&turn===version)msg.textContent='Questa cartella non è disponibile. Aggiorna le consegne e riprova.';}
+       finally{if(!gone())open.disabled=false;}
+      });s.append(' ',open);
+     }
      l.append(s);}data.append(l);
    }
    if(x.next){const more=button('Altre consegne',()=>{more.remove();void clientPage(x.next,true);});data.append(more);}
@@ -217,3 +236,4 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
  }
  return {destroy(){controller.abort();clearInterval(timer);version++;}};
 }
+

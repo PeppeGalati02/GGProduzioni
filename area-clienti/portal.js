@@ -1,8 +1,8 @@
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
-import {mountReviews} from './reviews-panel.mjs?v=2';
+import {mountReviews} from './reviews-panel.mjs?v=3';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
 import {mountDocuments} from './documents-panel.mjs?v=1';
-import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-2';
+import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-3';
 import {mountNasPicker} from './nas-picker-client.mjs';
 
 const origin='https://ggproduzioni.it';
@@ -72,7 +72,7 @@ async function exchange(signal){
 
 allowed.get(auth).add('/api/drive/documents/list');
 allowed.get(auth).add('/api/document-workflow/offer');
-for(const p of ['/api/nas/onboarding','/api/nas/onboarding/publish','/api/nas/onboarding/cancel','/api/nas/onboarding/mine','/api/nas/onboarding/activate'])allowed.get(auth).add(p);
+for(const p of ['/api/nas/folder','/api/nas/onboarding','/api/nas/onboarding/publish','/api/nas/onboarding/cancel','/api/nas/onboarding/mine','/api/nas/onboarding/activate'])allowed.get(auth).add(p);
 function clientOverview(container,signal){
  const grid=el('div',null,'gg-client-overview');
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
