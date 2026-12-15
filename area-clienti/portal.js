@@ -69,10 +69,29 @@ async function exchange(signal){
  const x=await call(gateway,'/api/session/exchange',{body:{assertion},signal});
  if(x?.ok!==true)throw new ApiError(503);
 }
+
+allowed.get(auth).add('/api/drive/documents/list');
+function clientOverview(container,signal){
+ const grid=el('div',null,'gg-client-overview');
+ const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
+ const cards=[
+  ['delivery','Consegne NAS','Scarica file e cartelle condivisi con te.',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna condivisa','consegna condivisa','consegne condivise'],
+  ['revision','Revisioni','Guarda le anteprime e lascia note sul video.',()=>caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video assegnato','video assegnato','video assegnati'],
+  ['quote','Preventivi','Scarica i PDF o firma quelli in attesa.',()=>docs('quote'),'Nessun preventivo condiviso','preventivo condiviso','preventivi condivisi'],
+  ['invoice','Fatture','Trova e scarica le copie di cortesia.',()=>docs('invoice'),'Nessuna fattura condivisa','fattura condivisa','fatture condivise']
+ ];
+ container.append(el('h3','Il tuo spazio di lavoro'),el('p','Qui trovi il materiale che GG Produzioni ha condiviso con te. Bozze e altri progetti non sono visibili.','muted'),grid);
+ for(const [id,title,copy,load,zero,one,many] of cards){
+  const card=el('article'), count=el('p','Caricamento…','gg-client-count'), b=el('button','Apri '+title,'ghost');
+  count.setAttribute('role','status');b.type='button';b.onclick=()=>{if(account?.role!=='client')return;tab=id;void render();};card.append(el('h4',title),el('p',copy,'muted'),count,b);grid.append(card);
+  void Promise.resolve().then(load).then(r=>{if(signal.aborted||!card.isConnected)return;if(!Array.isArray(r?.items)){count.textContent='Temporaneamente non disponibile';return;}const n=r.items.length;const more=r.next||id==='revision'&&n===40||['quote','invoice'].includes(id)&&n===200;count.textContent=n===0?zero:(more?'Almeno ':'')+n+' '+(n===1?one:many);}).catch(()=>{if(!signal.aborted&&card.isConnected)count.textContent='Impossibile aggiornare il riepilogo';});
+ }
+}
 async function render(){
  const p=$('dettaglio');depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
  for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab));
  if(!account)return;
+ if(tab==='summary'&&account.role==='client'){const a=new AbortController();controller=a;clientOverview(p,a.signal);return;}
  if(['quote','invoice'].includes(tab)){
   const category=tab;
   p.append(el('h3',category==='quote'?'Preventivi':'Fatture'));
@@ -199,9 +218,9 @@ async function ownerTools(){
 }
 async function enter(me){
  if(!validMe(me))throw new ApiError(403);
- account=me;tab='delivery';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
+ account=me;tab=me.role==='client'?'summary':'delivery';const summaryTab=document.querySelector('[data-tab="summary"]');if(summaryTab)summaryTab.hidden=me.role!=='client';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
  $('profile').textContent=me.role==='owner'?'Pannello titolare':'Area clienti';
- status('access-status','');status('area-status','');$('profile').focus();void render();void ownerTools();
+ status('access-status','');status('area-status',me.role==='owner'?'Un nuovo profilo non vede alcun materiale finché non glielo assegni.':'');$('profile').focus();void render();void ownerTools();
 }
 $('login').addEventListener('submit',e=>{e.preventDefault();if(caps?.enabled!==true)return;
  const f=e.currentTarget,email=f.elements.email.value.trim(),password=f.elements.password.value;

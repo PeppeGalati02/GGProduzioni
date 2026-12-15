@@ -35,3 +35,13 @@ body.gg-drive-skin{background:#2c211d;color:var(--gg-cream)}
 .gg-drive-skin :is(#pick,.gg-recipient[aria-pressed=true]){background:#ffbd75;color:#2e190e;border-color:#ffbd75}
 @media screen{body.gg-editor-skin{background:#2c211d;color:var(--gg-cream)}.gg-editor-skin :is(#editor-content .gg-editor-card,#editor-content fieldset){border-color:var(--gg-line)}.gg-editor-skin #editor-content button{border-radius:999px}}
 @media(max-width:680px){body.gg-private>header.site-header{min-height:60px}.gg-private .intro{border-radius:20px}.gg-private .topline{border-radius:15px}.gg-private nav[aria-label="Sezioni dell’area clienti"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gg-private nav[aria-label="Sezioni dell’area clienti"] button{margin:0;min-height:44px}}
+
+body.gg-private .intro{padding:clamp(20px,3vw,37px)}
+body.gg-private .intro h1{font-size:clamp(2rem,4.7vw,4.25rem);line-height:1.04;margin:.26em 0 .28em;letter-spacing:-.063em}
+.gg-client-overview{margin-top:1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gg-client-overview article{background:#ffcb9c0b;border:1px solid var(--gg-line);border-radius:16px;min-width:0;padding:clamp(.85rem,2.1vw,1.35rem);display:grid;align-content:start}
+.gg-client-overview h4{margin:0 0 .4rem;color:var(--gg-cream);font-size:1.04rem;letter-spacing:-.025em}
+.gg-client-overview p{margin:0 0 .45rem}
+.gg-client-overview .gg-client-count{font-size:.77rem;min-height:1.2em;margin-bottom:.6rem;color:var(--gg-coral);font-weight:750}
+.gg-client-overview button{justify-self:start}
+@media(max-width:500px){body.gg-private .intro h1{font-size:clamp(2rem,8vw,2.9rem)}.gg-client-overview{grid-template-columns:1fr}}
