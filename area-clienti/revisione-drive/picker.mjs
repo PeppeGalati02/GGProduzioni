@@ -1,9 +1,9 @@
 const portal='https://ggproduzioni.it',auth='https://accesso.ggproduzioni.it',scope='https://www.googleapis.com/auth/drive.file';
 const fileParam=new URL(location.href).searchParams.get('video'),only=/^[a-zA-Z0-9_-]{1,128}$/.test(fileParam||'')?fileParam:null;
 const b=document.getElementById('choose'),status=document.getElementById('status');
-const say=x=>status.textContent=x;
-const title=document.getElementById('picker-title');
-if(only)title.textContent='Autorizza il video scelto';
+const notify=(kind,data={})=>window.parent.postMessage({kind,...data},portal);
+const say=x=>{if(only)notify('gg-drive-video-picker-status',{text:x});else status.textContent=x;};
+if(only){document.body.classList.add('single-file');document.getElementById('picker-title').hidden=true;status.hidden=true;b.textContent='Autorizza video';}
 const load=u=>new Promise((yes,no)=>{const s=document.createElement('script');s.src=u;s.onload=yes;s.onerror=no;document.head.append(s);});
 let cfg;
 async function setup(){
@@ -14,12 +14,12 @@ async function setup(){
   cfg=await res.json();
   await Promise.all([load('https://apis.google.com/js/api.js'),load('https://accounts.google.com/gsi/client')]);
   await new Promise((ok,no)=>window.gapi.load('picker',{callback:ok,onerror:no,timeout:10000,ontimeout:no}));
-  b.disabled=false;say(only?'Google ti chiederà il permesso solo per questo file.':'Scegli un video dal tuo Drive.');
+  b.disabled=false;say(only?'':'Scegli un video dal tuo Drive.');
  }catch(e){say(e.message==='link-drive'?'Collega prima Google Drive dal pannello titolare.':'Selettore Drive non disponibile.');}
 }
 b.onclick=()=>{
  if(!cfg||b.disabled)return;b.disabled=true;
- function done(s){b.disabled=false;say(s);}
+ function done(s){b.disabled=false;notify('gg-drive-video-picker-dialog',{open:false});say(s);}
  try{
   const p=google.picker;
   const token=google.accounts.oauth2.initTokenClient({client_id:cfg.clientIdOAuth,scope,include_granted_scopes:false,error_callback:()=>done('Accesso Google non completato.'),callback:r=>{
@@ -28,7 +28,7 @@ b.onclick=()=>{
     const mime='video/mp4,video/quicktime,video/x-m4v,video/webm';
     let selected=false;
     const view=new p.DocsView(p.ViewId.DOCS).setMode(p.DocsViewMode.LIST).setIncludeFolders(true).setSelectFolderEnabled(false).setMimeTypes(mime);
-    if(only)view.setFileIds(only);
+    if(only)view.setIncludeFolders(false).setFileIds(only);
     const picker=new p.PickerBuilder().addView(view).setAppId(cfg.projectNumber).setDeveloperKey(cfg.apiKey).setOAuthToken(r.access_token).setOrigin(portal).setSelectableMimeTypes(mime).setCallback(j=>{
      if(selected||![p.Action.PICKED,p.Action.CANCEL].includes(j.action))return;
      selected=true;picker.setVisible(false);picker.dispose?.();
@@ -37,10 +37,11 @@ b.onclick=()=>{
      if(!/^[a-zA-Z0-9_-]{1,128}$/.test(item?.id||'')||!mime.split(',').includes(item?.mimeType)||only&&item.id!==only){done('Scegli un solo file video.');return;}
      window.parent.postMessage({kind:'gg-drive-video-picker',fileId:item.id},portal);
     }).build();
+    notify('gg-drive-video-picker-dialog',{open:true});
     picker.setVisible(true);
    }catch{done('Selettore Google non disponibile.');}
   }});
-  token.requestAccessToken({prompt:'select_account'});
+  token.requestAccessToken({prompt:''});
  }catch{done('Accesso Google non disponibile.');}
 };
 if(location.origin===portal&&window.parent!==window){
