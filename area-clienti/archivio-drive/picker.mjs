@@ -94,7 +94,15 @@ if(typeof document!=='undefined'){
   for(const b of $('drive-clients').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.value===client.value));
   for(const b of $('drive-kind').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.value===category.value));
  };
- const initial=new URLSearchParams(location.search).get('categoria');
+ const params=new URLSearchParams(location.search);
+ const initial=params.get('categoria');
+ if(params.get('pannello')==='1'&&window.parent!==window&&location.origin===portal){
+  document.documentElement.classList.add('gg-embedded');
+  const main=document.querySelector('main');
+  const suggestHeight=()=>window.parent.postMessage({type:'gg-docs-height',height:Math.ceil(main.getBoundingClientRect().height+5)},portal);
+  new ResizeObserver(suggestHeight).observe(main);
+  suggestHeight();
+ }
  if(['quote','invoice'].includes(initial))category.value=initial;
  for(const b of $('drive-kind').querySelectorAll('button'))b.onclick=()=>{category.value=b.dataset.value;mark();category.onchange?.();};
  const documents=mountDocuments({container:$('controls'),owner:true,target:ui.target});

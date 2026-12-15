@@ -73,8 +73,18 @@ async function render(){
   const category=tab;
   p.append(el('h3',category==='quote'?'Preventivi':'Fatture'));
   if(account.role==='owner'){
-   const a=el('a',category==='quote'?'Gestisci preventivi':'Gestisci fatture','ghost');a.href=base+'archivio-drive/?categoria='+category;
-   p.append(el('p','Seleziona il cliente per vedere le bozze o scegliere cosa condividere.','muted'),a);
+   p.append(el('p',category==='quote'?'Scegli il cliente e gestisci i suoi preventivi da questa sezione.':'Scegli il cliente e gestisci le sue fatture da questa sezione.','muted'));
+   const abort=new AbortController();controller=abort;
+   const frame=el('iframe',null,'gg-drive-frame');
+   frame.title=category==='quote'?'Documenti Drive · Preventivi':'Documenti Drive · Fatture';
+   frame.src=base+'archivio-drive/?categoria='+category+'&pannello=1';
+   frame.referrerPolicy='strict-origin-when-cross-origin';
+   const message=e=>{
+    if(e.origin!==origin||e.source!==frame.contentWindow||e.data?.type!=='gg-docs-height'||!Number.isInteger(e.data.height))return;
+    frame.height=String(Math.max(320,Math.min(7500,e.data.height)));
+   };
+   window.addEventListener('message',message,{signal:abort.signal});
+   p.append(frame);
   }else{
    const abort=new AbortController();controller=abort;
    const docs=mountDocuments({container:p,owner:false,target:()=>({category}),signal:abort.signal});
@@ -111,7 +121,7 @@ async function ownerDrivePanel(who,container){
  try{
   const result=await call(auth,'/api/drive/owner/status');if(!current())return;
   if(result?.enabled!==true||typeof result.connected!=='boolean')throw new ApiError(503);
-  if(result.connected){message.textContent='Account Google collegato. La disponibilità dei documenti dipende dalle autorizzazioni dell’archivio.';if(caps?.drivePicker===true){const link=el('a','Apri archivio Drive');link.href=base+'archivio-drive/';panel.append(link);}return;}
+  if(result.connected){panel.remove();return;}
   message.textContent='Collega l’account Google del titolare per autorizzare l’archivio.';
   const button=el('button','Collega Google Drive');button.type='button';panel.append(button);
   button.onclick=async()=>{
