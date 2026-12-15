@@ -1,5 +1,5 @@
 import {mountDocuments} from './documents-panel.mjs?v=1';
-import {mountNativeDelivery} from './native-delivery.mjs';
+import {mountNativeDelivery} from './native-delivery.mjs?v=gg-live-nas-1';
 import {mountNasPicker} from './nas-picker-client.mjs';
 
 const origin='https://ggproduzioni.it';
@@ -24,12 +24,12 @@ const descriptions={
  invoice:['Fatture','L’archivio delle fatture non è ancora collegato a quest’area.']
 };
 class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
-const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
+const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
  if(!canUse||!allowed.get(host)?.has(path))throw new ApiError(503);
  const target=new URL(path,host);
  if(query!==undefined){
-  const fields={'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/assignments':['clientId','after']}[path];
+  const fields={'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/browse':['after','folder'],'/api/nas/admin/assignments':['clientId','after']}[path];
   if(!fields||body!==undefined||Object.entries(query).some(([k,v])=>!fields.includes(k)||!goodId(v)))throw new ApiError(400);
   target.search=new URLSearchParams(query).toString();
  }
@@ -83,7 +83,7 @@ async function render(){
   return;
  }
  if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}
- if(caps?.nas===true){moduleMount=mountNativeDelivery({container:p,role:account.role,request:(path,opts)=>call(auth,path,opts)});return;}
+ if(caps?.nas===true){moduleMount=mountNativeDelivery({container:p,role:account.role,browseEnabled:caps?.nasBrowse===true,request:(path,opts)=>call(auth,path,opts)});return;}
  p.append(el('h3','Consegne NAS'),el('p','Verifica dell’accesso alle cartelle…','muted'));
  const abort=new AbortController();controller=abort;const current=()=>turn===depth&&account&&!abort.signal.aborted;
  try{

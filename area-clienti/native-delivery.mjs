@@ -26,9 +26,9 @@ export function nativeDownload(raw,login){
   return u;
  }catch{return null;}
 }
-export function mountNativeDelivery({container,role,request}){
+export function mountNativeDelivery({container,role,request,browseEnabled=false}){
  const controller=new AbortController(),gone=()=>controller.signal.aborted;
- let version=0,selected='',ownerCursor=null,catalogCursor=null,catalogBusy=false;
+ let version=0,selected='',ownerCursor=null,catalogCursor=null,catalogBusy=false,timer=null,folder='',above=null,hasMoreLoaded=false;
  const load=(path,body,query)=>request(path,{body,query,signal:controller.signal});
  const heading=make('h3','Consegne NAS'),msg=make('p','','muted'),data=make('div');
  msg.setAttribute('role','status');
@@ -63,21 +63,30 @@ export function mountNativeDelivery({container,role,request}){
    ph(target,'Seleziona un cliente');ph(resource,'Seleziona file o cartella');
    for(const c of clients){if(!id(c?.id)||!label(c.label)||!c.active)continue;const a=make('option',c.label);a.value=c.id;target.append(a);}
    const grants=make('div'),catalogMore=button('Altri elementi',()=>void catalog(true).catch(fail));catalogMore.hidden=true;
-   form.append(target,resource,catalogMore,assign);data.append(form,grants);
+   const pathLabel=make('p','Cartella NAS','muted');pathLabel.hidden=!browseEnabled;
+   const updateCatalog=button('Aggiorna elenco',()=>void catalog().catch(fail));
+   const openFolder=button('Apri cartella selezionata',()=>{if(catalogBusy||resource.selectedOptions[0]?.dataset.kind!=='folder')return;folder=resource.value;hasMoreLoaded=false;void catalog().catch(fail);});
+   const goBack=button('Cartella precedente',()=>{if(catalogBusy||!folder)return;folder=above??'';hasMoreLoaded=false;void catalog().catch(fail);});
+   for(const action of [updateCatalog,openFolder,goBack])action.hidden=!browseEnabled;
+   openFolder.disabled=true;goBack.disabled=true;
+   form.append(target,pathLabel,resource,catalogMore,updateCatalog,openFolder,goBack,assign);data.append(form,grants);
    let action=false,eligible=false;
-   const update=()=>{assign.disabled=action||!eligible||!id(target.value)||!id(resource.value);};
+   const update=()=>{assign.disabled=action||!eligible||!id(target.value)||!id(resource.value);openFolder.disabled=catalogBusy||resource.selectedOptions[0]?.dataset.kind!=='folder';goBack.disabled=catalogBusy||!folder;};
    resource.addEventListener('change',update);
    async function catalog(append=false){
     if(catalogBusy)return;
-    catalogBusy=true;catalogMore.disabled=true;
+    catalogBusy=true;catalogMore.disabled=true;update();updateCatalog.disabled=true;
     try{
-     const q=append&&catalogCursor?{after:catalogCursor}:undefined;
-     const c=await load('/api/nas/admin/catalog',undefined,q);if(gone())return;
-     if(!list(c)||!c.items.every(item))throw Error();
-     if(!append)ph(resource,'Seleziona file o cartella');
-     for(const r of c.items){const o=make('option',(r.kind==='folder'?'Cartella: ':'File: ')+r.label);o.value=r.id;resource.append(o);}
-     catalogCursor=c.next;catalogMore.hidden=!catalogCursor;
-    }finally{catalogBusy=false;catalogMore.disabled=false;}
+     const q={...(folder&&browseEnabled?{folder}:{}),...(append&&catalogCursor?{after:catalogCursor}:{})};
+     const c=await load(browseEnabled?'/api/nas/admin/browse':'/api/nas/admin/catalog',undefined,Object.keys(q).length?q:undefined);if(gone())return;
+     if(!list(c)||!c.items.every(item)||browseEnabled&&(!label(c.label)||c.parent!==null&&!id(c.parent)))throw Error();
+     const choice=resource.value;
+     if(!append)ph(resource,c.items.length?'Seleziona file o cartella':'Questa cartella è vuota');
+     for(const r of c.items){const o=make('option',(r.kind==='folder'?'Cartella: ':'File: ')+r.label);o.value=r.id;o.dataset.kind=r.kind;resource.append(o);}
+     if(!append&&Array.from(resource.options).some(o=>o.value===choice))resource.value=choice;
+     if(browseEnabled){above=c.parent;pathLabel.textContent=folder?'Cartella: '+c.label:'NAS · cartelle e file';}
+     hasMoreLoaded=append;catalogCursor=c.next;catalogMore.hidden=!catalogCursor;
+    }finally{catalogBusy=false;catalogMore.disabled=false;updateCatalog.disabled=false;update();}
    }
    async function assignments(append=false){
     const turn=++version,chosen=target.value;selected=chosen;
@@ -111,14 +120,17 @@ export function mountNativeDelivery({container,role,request}){
    target.addEventListener('change',()=>void assignments());
    form.addEventListener('submit',async e=>{
     e.preventDefault();const clientId=target.value,itemId=resource.value;if(action||!eligible||!id(clientId)||!id(itemId))return;
+    const entry=resource.selectedOptions[0]?.textContent,clientName=target.selectedOptions[0]?.textContent;
+    if(!entry||!clientName||!window.confirm('Assegnare «'+entry+'» in sola lettura a '+clientName+'? Nessuna notifica verrà inviata.'))return;
     action=true;target.disabled=true;update();
     try{await load('/api/nas/admin/assign',{clientId,itemId});if(!gone())await assignments();}
     catch(e){if(!gone()){await assignments();fail(e);}}
     finally{action=false;target.disabled=false;update();}
    });
    await catalog();if(!gone())await assignments();
+   if(browseEnabled&&!gone())timer=setInterval(()=>{if(!document.hidden&&!action&&!hasMoreLoaded&&!gone())void catalog().catch(()=>{});},30000);
   }catch(e){if(!gone())fail(e);}
  }
  if(role==='owner')void owner();else if(role==='client')void clientPage();
- return {destroy(){controller.abort();version++;}};
+ return {destroy(){controller.abort();clearInterval(timer);version++;}};
 }
