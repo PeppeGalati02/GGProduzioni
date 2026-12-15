@@ -29,6 +29,7 @@ const problems={
 export function mountDriveVideoReviews({container,role,request}){
  const owner=role==='owner',ac=new AbortController(),gone=()=>ac.signal.aborted;
  let file=null,clients=[],pick=null,previous=null,busy=false;
+ let folders=[],all=false,next=null,navTurn=0,listing=false,rows=[];
  const msg=el('p',null,'muted'),list=el('section',null,'gg-review-cards'),work=el('div',null,'gg-delivery-layout');
  msg.setAttribute('role','status');
  container.replaceChildren(el('h3','Revisioni video'),msg,work,list);
@@ -39,7 +40,7 @@ export function mountDriveVideoReviews({container,role,request}){
  const recipient=el('select');recipient.setAttribute('aria-label','Seleziona il cliente');
  const summary=el('h4','Scegli un video'),context=el('p',null,'muted');
  const draft=el('textarea');draft.maxLength=1000;draft.rows=3;draft.placeholder='Messaggio per il cliente (facoltativo)';draft.setAttribute('aria-label','Messaggio per il cliente');
- const choose=btn('Sfoglia Google Drive',()=>{
+ const choose=btn('Aggiungi da Google Drive',()=>{
   if(pick||busy)return;
   pick=el('iframe');pick.title='Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/';pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-video-frame';
   pickerBox.append(pick);choose.hidden=true;close.hidden=false;
@@ -48,6 +49,54 @@ export function mountDriveVideoReviews({container,role,request}){
   pick?.remove();pick=null;choose.hidden=false;close.hidden=true;
  });
  close.hidden=true;
+ const currentFolder=()=>folders.at(-1)??null;
+ const path=el('h4','Il mio Drive'),browseInfo=el('p',null,'muted');
+ browseInfo.setAttribute('role','status');
+ const files=el('ul',null,'gg-assets'),toolbar=el('div',null,'gg-drive-toolbar');
+ const back=btn('← Indietro',()=>{if(!folders.length)return;folders.pop();void browse();});
+ const reload=btn('Aggiorna elenco',()=>void browse());
+ const allFiles=btn('Video già autorizzati',()=>{folders=[];all=!all;allFiles.textContent=all?'Torna alle cartelle':'Video già autorizzati';void browse();});
+ const more=btn('Altri file',()=>void browse(true));more.hidden=true;
+ toolbar.append(back,reload,allFiles);back.disabled=true;
+ async function chooseFile(id){
+  if(gone()||busy)return;busy=true;update();
+  try{
+   const r=await call('/inspect',{fileId:id});
+   if(r?.file?.id!==id||typeof r.file.name!=='string')throw Error('inspect');
+   file=r.file;say('Video selezionato. Nessun accesso ancora assegnato.');
+  }catch(e){file=null;fail(e);}finally{busy=false;update();if(!gone())drawFiles();}
+ }
+ function drawFiles(){
+  files.replaceChildren();back.disabled=listing||!folders.length;more.hidden=!next;more.disabled=listing;
+  for(const x of rows){
+   const li=el('li',null,'gg-asset');
+   const b=btn(x.label,()=>{
+    if(listing||busy)return;
+    if(x.kind==='folder'){folders.push(x);void browse();}
+    else void chooseFile(x.id);
+   },'gg-asset-name');
+   if(x.kind==='file')b.setAttribute('aria-pressed',String(file?.id===x.id));
+   b.prepend(el('span',x.kind==='folder'?'▰':'▸','gg-file-icon'));li.append(b);files.append(li);
+  }
+  path.textContent=all?'Video già autorizzati':currentFolder()?.label??'Il mio Drive';
+ }
+ async function browse(append=false){
+  if(gone()||!owner||append&&!next)return;
+  const my=++navTurn;listing=true;more.disabled=true;back.disabled=true;
+  const curr=currentFolder(),after=append?next:null;
+  if(!append){rows=[];next=null;drawFiles();}
+  browseInfo.textContent='Caricamento…';
+  try{
+   const r=await call('/browse',{...(curr?{folder:curr.id}:{}),...(all?{all:true}:{}),...(after?{after}:{})});
+   if(gone()||my!==navTurn)return;
+   const safe=(Array.isArray(r?.items)?r.items:[]).filter(x=>wasId(x?.id)&&typeof x.label==='string'&&['folder','file'].includes(x.kind));
+   rows=[...new Map([...rows,...safe].map(x=>[x.id,x])).values()];
+   next=typeof r.next==='string'&&/^[!-~]{1,1024}$/.test(r.next)?r.next:null;
+   browseInfo.textContent=rows.length?'Scegli una cartella o un video.':'Nessun video o cartella autorizzato qui. Usa «Aggiungi da Google Drive» per un file nuovo.';
+  }catch(e){if(!gone()&&my===navTurn)browseInfo.textContent=e?.reason==='link-drive'?'Collega Google Drive dal pannello del titolare.':'Elenco non disponibile. Puoi scegliere un video con «Aggiungi da Google Drive».';}
+  finally{if(!gone()&&my===navTurn){listing=false;drawFiles();}}
+ }
+
  const cancelVersion=btn('Annulla nuova versione',()=>{previous=null;recipient.disabled=false;update();});cancelVersion.hidden=true;
  const send=btn('Metti in revisione',async()=>{
   if(!file||!wasId(recipient.value)||busy||!confirm('Assegnare questo video al cliente selezionato? Su Drive il download resterà bloccato.'))return;
@@ -63,15 +112,14 @@ export function mountDriveVideoReviews({container,role,request}){
  }
  recipient.onchange=update;
  if(owner){
-  pickerBox.append(el('h4','Video da Google Drive'),el('p','Scegli un solo video dalle tue cartelle. Non dare accesso alla cartella intera.','muted'),choose,close);
+  pickerBox.append(path,toolbar,browseInfo,files,more,choose,close);
   side.append(el('p','NUOVA REVISIONE','gg-kicker'),summary,context,cancelVersion,el('h4','Cliente'),recipient,draft,send);
   work.append(pickerBox,side);update();
  }
  const handle=async(e)=>{
   if(gone()||!owner||e.origin!==origin||!pick||e.source!==pick.contentWindow||e.data?.kind!=='gg-drive-video-picker'||!wasId(e.data.fileId)||busy)return;
-  close.click();busy=true;update();
-  try{const r=await call('/inspect',{fileId:e.data.fileId});if(r?.file?.id!==e.data.fileId||typeof r.file.name!=='string')throw Error('inspect');file=r.file;say('Video selezionato. Nessun accesso ancora assegnato.');}
-  catch(e){file=null;fail(e);}finally{busy=false;update();}
+  close.click();await chooseFile(e.data.fileId);
+  folders=[];all=true;allFiles.textContent='Torna alle cartelle';void browse();
  };
  window.addEventListener('message',handle,{signal:ac.signal});
  async function refresh(){
@@ -151,6 +199,7 @@ export function mountDriveVideoReviews({container,role,request}){
     for(const c of clients){const opt=el('option',c.label);opt.value=c.id;recipient.append(opt);}
    }catch(e){fail(e);}
   }
+  if(owner)void browse();
   await refresh();
  })();
  return ()=>{ac.abort();pick?.remove();container.replaceChildren();};

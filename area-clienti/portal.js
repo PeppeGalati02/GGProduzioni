@@ -1,4 +1,4 @@
-import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=1';
+import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=2';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
@@ -31,7 +31,7 @@ class ApiError extends Error{constructor(status){super('Servizio non disponibile
 const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
  const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|preparation|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
- const driveReviewRoute=host===auth&&/^\/api\/reviews-drive(?:\/(?:inspect|assign|play|note|notes|final|download|withdraw))?$/.test(path);
+ const driveReviewRoute=host===auth&&/^\/api\/reviews-drive(?:\/(?:browse|inspect|assign|play|note|notes|final|download|withdraw))?$/.test(path);
  if(!canUse||(!allowed.get(host)?.has(path)&&!reviewRoute&&!driveReviewRoute))throw new ApiError(503);
  const target=new URL(path,host);
  if(query!==undefined){
