@@ -165,16 +165,29 @@ export function mountDriveVideoReviews({container,role,request}){
     row.append(info);
     const viewer=el('section');
     if(['review','final','released'].includes(i.state)){
-     const see=btn('Guarda anteprima',async()=>{
-      if(see.disabled)return;see.disabled=true;
+     viewer.className='gg-drive-watch';
+     const loading=el('p','Verifica accesso al video…','muted');loading.setAttribute('role','status');
+     viewer.append(loading);
+     let requesting=false;
+     const loadLink=async()=>{
+      if(requesting||gone()||!viewer.isConnected)return;
+      requesting=true;viewer.replaceChildren(loading);
       try{
-       const r=await call('/play',{id:i.id}),u=videoUrl(r?.url),embedded=videoUrl(r?.url,'embed');
-       if(!u||!embedded)throw Error('bad-url');
-       const frame=el('iframe');frame.title='Anteprima di '+i.title;frame.src=embedded;frame.className='gg-drive-video-frame';frame.referrerPolicy='no-referrer';frame.setAttribute('allowfullscreen','');
-       viewer.replaceChildren(frame,aLink('Apri in Google Drive',u),el('p','Accedi a Google con l’email autorizzata se il video non si apre.','muted'));
+       const r=await call('/play',{id:i.id}),u=videoUrl(r?.url);
+       if(gone()||!viewer.isConnected)return;
+       if(!u)throw Error('bad-url');
+       const open=aLink('▶ Guarda su Google Drive',u);open.classList.add('gg-drive-watch-link');
+       const hint=el('p','Si apre in una nuova scheda. Se richiesto, accedi con l’email autorizzata.','muted');
+       viewer.replaceChildren(open,hint);
        if(!owner&&i.originalEnabled&&r.downloadEnabled)viewer.append(aLink('Scarica originale su Drive',u));
-      }catch(e){fail(e);see.disabled=false;}
-     });viewer.append(see);
+      }catch(e){if(!gone()&&viewer.isConnected){fail(e);viewer.replaceChildren(btn('Riprova accesso al video',loadLink));}}
+      finally{requesting=false;}
+     };
+     if(typeof IntersectionObserver==='function'){
+      const ob=new IntersectionObserver(events=>{if(events.some(e=>e.isIntersecting)){ob.disconnect();void loadLink();}},{rootMargin:'240px'});
+      ac.signal.addEventListener('abort',()=>ob.disconnect(),{once:true});
+      ob.observe(viewer);
+     }else queueMicrotask(()=>void loadLink());
      row.append(viewer);
     }
     const notes=el('section',null,'gg-review-notes'),entries=el('ul',null,'gg-assets');notes.hidden=true;
