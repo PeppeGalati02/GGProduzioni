@@ -1,4 +1,4 @@
-import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=3';
+import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=4';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';

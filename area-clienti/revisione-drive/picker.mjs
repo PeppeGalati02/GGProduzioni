@@ -2,6 +2,8 @@ const portal='https://ggproduzioni.it',auth='https://accesso.ggproduzioni.it',sc
 const fileParam=new URL(location.href).searchParams.get('video'),only=/^[a-zA-Z0-9_-]{1,128}$/.test(fileParam||'')?fileParam:null;
 const b=document.getElementById('choose'),status=document.getElementById('status');
 const say=x=>status.textContent=x;
+const title=document.getElementById('picker-title');
+if(only)title.textContent='Autorizza il video scelto';
 const load=u=>new Promise((yes,no)=>{const s=document.createElement('script');s.src=u;s.onload=yes;s.onerror=no;document.head.append(s);});
 let cfg;
 async function setup(){
@@ -12,7 +14,7 @@ async function setup(){
   cfg=await res.json();
   await Promise.all([load('https://apis.google.com/js/api.js'),load('https://accounts.google.com/gsi/client')]);
   await new Promise((ok,no)=>window.gapi.load('picker',{callback:ok,onerror:no,timeout:10000,ontimeout:no}));
-  b.disabled=false;say('Sfoglia il tuo Drive e scegli un video.');
+  b.disabled=false;say(only?'Google ti chiederà il permesso solo per questo file.':'Scegli un video dal tuo Drive.');
  }catch(e){say(e.message==='link-drive'?'Collega prima Google Drive dal pannello titolare.':'Selettore Drive non disponibile.');}
 }
 b.onclick=()=>{
@@ -30,7 +32,7 @@ b.onclick=()=>{
     const picker=new p.PickerBuilder().addView(view).setAppId(cfg.projectNumber).setDeveloperKey(cfg.apiKey).setOAuthToken(r.access_token).setOrigin(portal).setSelectableMimeTypes(mime).setCallback(j=>{
      if(selected||![p.Action.PICKED,p.Action.CANCEL].includes(j.action))return;
      selected=true;picker.setVisible(false);picker.dispose?.();
-     if(j.action===p.Action.CANCEL){done('Nessun video selezionato.');return;}
+     if(j.action===p.Action.CANCEL){done(only?'Nessun permesso concesso. Puoi riprovare.':'Nessun video selezionato.');return;}
      const item=j.docs?.length===1?j.docs[0]:null;
      if(!/^[a-zA-Z0-9_-]{1,128}$/.test(item?.id||'')||!mime.split(',').includes(item?.mimeType)||only&&item.id!==only){done('Scegli un solo file video.');return;}
      window.parent.postMessage({kind:'gg-drive-video-picker',fileId:item.id},portal);
@@ -41,4 +43,7 @@ b.onclick=()=>{
   token.requestAccessToken({prompt:'select_account'});
  }catch{done('Accesso Google non disponibile.');}
 };
-void setup();
+if(location.origin===portal&&window.parent!==window){
+ window.parent.postMessage({kind:'gg-drive-video-picker-ready'},portal);
+ void setup();
+}

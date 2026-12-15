@@ -40,15 +40,17 @@ export function mountDriveVideoReviews({container,role,request}){
  const recipient=el('select');recipient.setAttribute('aria-label','Seleziona il cliente');
  const summary=el('h4','Scegli un video'),context=el('p',null,'muted');
  const draft=el('textarea');draft.maxLength=1000;draft.rows=3;draft.placeholder='Messaggio per il cliente (facoltativo)';draft.setAttribute('aria-label','Messaggio per il cliente');
+ const pickerWrap=el('section',null,'gg-drive-picker-wrap');pickerWrap.hidden=true;
+ const pickerLoading=el('p','Apertura del selettore…','gg-drive-picker-loading');pickerLoading.setAttribute('role','status');
  const openPicker=(fileId='')=>{
   if(pick||busy)return;
-  pick=el('iframe');pick.title='Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/'+(wasId(fileId)?'?video='+encodeURIComponent(fileId):'');pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-video-frame';
-  pickerBox.append(pick);choose.hidden=true;close.hidden=false;
+  pick=el('iframe');pick.title=wasId(fileId)?'Autorizza il video scelto':'Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/?ui=dark'+(wasId(fileId)?'&video='+encodeURIComponent(fileId):'');pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-picker-frame';pick.hidden=true;
+  pickerLoading.hidden=false;pickerWrap.replaceChildren(pickerLoading,pick);pickerWrap.hidden=false;choose.hidden=true;grantOne.hidden=true;close.hidden=false;
  };
  const choose=btn('Aggiungi da Google Drive',()=>openPicker());
  const grantOne=btn('Autorizza solo il video scelto',()=>openPicker(pendingFile));grantOne.hidden=true;
  const close=btn('Chiudi selettore',()=>{
-  pick?.remove();pick=null;choose.hidden=false;close.hidden=true;
+  pick?.remove();pick=null;pickerWrap.hidden=true;choose.hidden=false;grantOne.hidden=!pendingFile;close.hidden=true;
  });
  close.hidden=true;
  const currentFolder=()=>folders.at(-1)??null;
@@ -131,12 +133,14 @@ export function mountDriveVideoReviews({container,role,request}){
  }
  recipient.onchange=update;
  if(owner){
-  pickerBox.append(path,toolbar,browseInfo,files,more,choose,grantOne,close);
+  pickerBox.append(path,toolbar,browseInfo,files,more,choose,grantOne,close,pickerWrap);
   side.append(el('p','NUOVA REVISIONE','gg-kicker'),summary,context,cancelVersion,el('h4','Cliente'),recipient,draft,send);
   work.append(pickerBox,side);update();
  }
  const handle=async(e)=>{
-  if(gone()||!owner||e.origin!==origin||!pick||e.source!==pick.contentWindow||e.data?.kind!=='gg-drive-video-picker'||!wasId(e.data.fileId)||busy)return;
+  if(gone()||!owner||e.origin!==origin||!pick||e.source!==pick.contentWindow)return;
+  if(e.data?.kind==='gg-drive-video-picker-ready'){pick.hidden=false;pickerLoading.hidden=true;return;}
+  if(e.data?.kind!=='gg-drive-video-picker'||!wasId(e.data.fileId)||busy)return;
   close.click();await chooseFile(e.data.fileId);
   if(!hasCatalog){folders=[];all=true;allFiles.textContent='Torna alle cartelle';void browse();}
  };
