@@ -1,3 +1,5 @@
+import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
+import {mountReviews} from './reviews-panel.mjs?v=1';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=1';
 import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-1';
@@ -27,7 +29,8 @@ const descriptions={
 class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
 const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
- if(!canUse||!allowed.get(host)?.has(path))throw new ApiError(503);
+ const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
+ if(!canUse||(!allowed.get(host)?.has(path)&&!reviewRoute))throw new ApiError(503);
  const target=new URL(path,host);
  if(query!==undefined){
   const fields={'/api/document-workflow':['category','clientId'],'/api/document-workflow/attachments':['category','clientId'],'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/browse':['after','folder'],'/api/nas/admin/assignments':['clientId','after']}[path];
@@ -90,6 +93,20 @@ async function render(){
     if(editor.open&&!editor.querySelector('iframe'))editor.append(frameFor(category==='quote'?'Compilatore preventivo':'Copia di cortesia da XML',base+'crea-documento/?tipo='+category));
    });
    p.append(editor);
+   if(category==='quote'&&caps?.quoteSignature===true){
+    const overview=el('details',null,'gg-doc-tool');overview.append(el('summary','Firme dei clienti'));
+    const body=el('div');overview.append(body);p.append(overview);
+    overview.addEventListener('toggle',async()=>{
+     if(!overview.open||body.childElementCount)return;
+     const status=el('p','Carico i clienti…','muted');body.append(status);
+     try{const r=await call(auth,'/api/admin/clients',{signal:abort.signal});if(abort.signal.aborted)return;
+      const label=el('label','Cliente');const choose=el('select');const empty=el('option','Scegli un cliente');empty.value='';choose.append(empty);
+      for(const row of r.clients??[])if(row.active&&goodId(row.id)&&typeof row.label==='string'){const o=el('option',row.label);o.value=row.id;choose.append(o);}
+      const signatures=el('section');label.append(choose);body.replaceChildren(label,signatures);
+      choose.onchange=()=>{signatures.replaceChildren();if(goodId(choose.value)){const view=el('div');signatures.append(view);void renderQuoteSignatures(view,{apiOrigin:auth,clientId:choose.value});}};
+     }catch{if(!abort.signal.aborted){status.textContent='Elenco clienti non disponibile.';}}
+    });
+   }
    const register=el('div'),drive=el('section');p.append(register,drive);
    const dTitle=el('h4','PDF su Drive');drive.append(dTitle,frameFor(category==='quote'?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1'));
    if(caps?.documentWorkflow===true)moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),openDrive:()=>drive.scrollIntoView({block:'start',behavior:'smooth'})});
@@ -97,9 +114,11 @@ async function render(){
    const abort=new AbortController();controller=abort;
    const docs=mountDocuments({container:p,owner:false,target:()=>({category}),signal:abort.signal});
    void docs.refresh();
+   if(category==='quote'&&caps?.quoteSignature===true){const signing=el('section');p.append(signing);void renderQuoteSignatures(signing,{apiOrigin:auth});}
   }
   return;
  }
+ if(tab==='revision'&&caps?.reviews===true){moduleMount=mountReviews({container:p,role:account.role,request:(path,opts)=>call(auth,path,opts)});return;}
  if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}
  if(caps?.nas===true){moduleMount=mountNativeDelivery({container:p,role:account.role,browseEnabled:caps?.nasBrowse===true,draftsEnabled:caps?.nasDrafts===true,request:(path,opts)=>call(auth,path,opts)});return;}
  p.append(el('h3','Consegne NAS'),el('p','Verifica dell’accesso alle cartelle…','muted'));
@@ -242,3 +261,4 @@ setInterval(check,60000);
   catch(e){if(e.status!==401)throw e;login();}
  }catch{caps=null;clear();login('L’area clienti non è ancora attiva. Le consegne e i documenti non sono disponibili.',true);}
 })();
+
