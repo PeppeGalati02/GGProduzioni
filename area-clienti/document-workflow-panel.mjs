@@ -123,5 +123,5 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
   try{const r=await call('/api/admin/clients');if(!gone())clients=(r.clients??[]).filter(c=>c.active&&ident(c.id)&&text(c.label));await refresh();}
   catch{say('Il registro non è disponibile.');}
  })();
- return {destroy(){ctrl.abort();host.remove();}};
+ return {refresh,destroy(){ctrl.abort();host.remove();}};
 }

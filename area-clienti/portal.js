@@ -1,6 +1,6 @@
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=2';
-import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=2';
+import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
 import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-2';
 import {mountNasPicker} from './nas-picker-client.mjs';
@@ -103,7 +103,9 @@ async function render(){
    const frameFor=(title,src)=>{
     const f=el('iframe',null,'gg-drive-frame');f.title=title;f.src=src;f.referrerPolicy='strict-origin-when-cross-origin';
     window.addEventListener('message',e=>{
-     if(e.origin!==origin||e.source!==f.contentWindow||e.data?.type!=='gg-docs-height'||!Number.isInteger(e.data.height))return;
+     if(e.origin!==origin||e.source!==f.contentWindow)return;
+     if(e.data?.type==='gg-docs-saved'&&src.includes('/crea-documento/')){void moduleMount?.refresh?.();return;}
+     if(e.data?.type!=='gg-docs-height'||!Number.isInteger(e.data.height))return;
      f.height=String(Math.max(320,Math.min(7500,e.data.height)));
     },{signal:abort.signal});
     return f;
@@ -113,7 +115,7 @@ async function render(){
    editor.addEventListener('toggle',()=>{
     if(editor.open&&!editor.querySelector('iframe'))editor.append(frameFor(category==='quote'?'Compilatore preventivo':'Copia di cortesia da XML',base+'crea-documento/?tipo='+category));
    });
-   p.append(editor);
+   p.append(editor);if(caps?.directPDF===true)editor.open=true;
    if(category==='quote'&&caps?.quoteSignature===true){
     const overview=el('details',null,'gg-doc-tool');overview.append(el('summary','Firme dei clienti'));
     const body=el('div');overview.append(body);p.append(overview);
@@ -128,9 +130,9 @@ async function render(){
      }catch{if(!abort.signal.aborted){status.textContent='Elenco clienti non disponibile.';}}
     });
    }
-   const register=el('div'),drive=el('section');p.append(register,drive);
+   const register=el('div'),drive=el('section'),archive=el('details',null,'gg-doc-tool');archive.append(el('summary','Archivio e stato dei documenti'),register,drive);p.append(archive);if(caps?.directPDF!==true)archive.open=true;
    const dTitle=el('h4','PDF su Drive');drive.append(dTitle,frameFor(category==='quote'?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1'));
-   if(caps?.documentWorkflow===true)moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),offerEnabled:caps?.quoteOffer===true,openDrive:()=>drive.scrollIntoView({block:'start',behavior:'smooth'})});
+   if(caps?.documentWorkflow===true)moduleMount=mountDocumentWorkflow({container:register,category,role:'owner',request:(path,opts)=>call(auth,path,opts),offerEnabled:caps?.quoteOffer===true,openDrive:()=>{archive.open=true;drive.scrollIntoView({block:'start',behavior:'smooth'});}});
   }else{
    const abort=new AbortController();controller=abort;
    const docs=mountDocuments({container:p,owner:false,target:()=>({category}),signal:abort.signal});

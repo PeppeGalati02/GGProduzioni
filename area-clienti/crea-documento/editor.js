@@ -186,7 +186,7 @@ async function boot(){
   if(!x.ok||((await x.json()).role)!=='owner'){status.textContent='Questa sezione è riservata al titolare.';return;}
   status.textContent='';
   if(category==='quote'){
-   buildQuote(content,'',quote=>{out.replaceChildren(signedQuotePaper({quote,signed:null}));out.tabIndex=-1;out.focus();height();});
+   buildQuote(content,'',quote=>{out.replaceChildren(signedQuotePaper({quote,signed:null}));if(typeof mountDirectPDF==='function')void mountDirectPDF({paper:out.firstElementChild,category,container:out});out.tabIndex=-1;out.focus();height();});
   }else{
    content.append(el('h3','Copia di cortesia da XML'),el('p','L’XML viene letto solo nel browser. Questa funzione non emette né invia la fattura allo SdI.','muted'));
    const up=input('file','');up.accept='.xml,text/xml,application/xml';field(content,'Carica XML FatturaPA',up);
@@ -194,7 +194,7 @@ async function boot(){
     out.replaceChildren();status.textContent='';
     const x=up.files?.[0];if(!x)return;
     if(x.size>1500000||!x.name.toLowerCase().endsWith('.xml')){status.textContent='Scegli un file XML fino a 1,5 MB.';return;}
-    try{const parsed=invoiceData(await x.text());out.replaceChildren(makeInvoice(parsed));out.tabIndex=-1;out.focus();height();}
+    try{const parsed=invoiceData(await x.text());out.replaceChildren(makeInvoice(parsed));if(typeof mountDirectPDF==='function')void mountDirectPDF({paper:out.firstElementChild,category,container:out});out.tabIndex=-1;out.focus();height();}
     catch(e){status.textContent=e.message||'Il file non è leggibile.';}
    };
   }
