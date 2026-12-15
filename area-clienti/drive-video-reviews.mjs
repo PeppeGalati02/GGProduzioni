@@ -45,7 +45,7 @@ export function mountDriveVideoReviews({container,role,request}){
  const openPicker=(fileId='')=>{
   if(pick||busy)return;
   pickId=wasId(fileId)?fileId:'';pickerWrap.classList.toggle('gg-drive-picker-compact',!!pickId);
-  pick=el('iframe');pick.title=wasId(fileId)?'Autorizza il video scelto':'Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/?ui=mobile'+(wasId(fileId)?'&video='+encodeURIComponent(fileId):'');pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-picker-frame';pick.hidden=true;
+  pick=el('iframe');pick.title=wasId(fileId)?'Autorizza il video scelto':'Scegli un video in Google Drive';pick.src='/area-clienti/revisione-drive/?ui=mobile-fit'+(wasId(fileId)?'&video='+encodeURIComponent(fileId):'');pick.referrerPolicy='strict-origin-when-cross-origin';pick.className='gg-drive-picker-frame';pick.hidden=true;
   pickerLoading.hidden=false;pickerWrap.replaceChildren(pickerLoading,pick);pickerWrap.hidden=false;choose.hidden=true;close.hidden=!!pickId;
  };
  const choose=btn('Aggiungi da Google Drive',()=>openPicker());

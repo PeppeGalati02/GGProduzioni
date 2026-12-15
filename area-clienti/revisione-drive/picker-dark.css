@@ -2,3 +2,5 @@
 .single-file, .single-file main{background:transparent}.single-file main{padding:.35rem .2rem}.single-file button{margin:0}.single-file [hidden]{display:none}
 
 html,body{height:100%}main[hidden]{display:none}.google-video-confirm{display:block;width:100%;height:100%;border:0;background:#251b16}
+
+.picker-open{overflow:hidden}.picker-open main{visibility:hidden}.picker-open .picker-dialog-bg{position:fixed!important;inset:0!important;width:100%!important;height:100%!important}.picker-open .picker-dialog{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;border:0!important}.picker-open .picker-dialog-content,.picker-open .picker-dialog iframe{display:block!important;width:100%!important;height:100%!important;min-width:0!important;max-width:100%!important;border:0!important;margin:0!important;padding:0!important}
