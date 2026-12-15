@@ -1,5 +1,6 @@
+import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=1';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
-import {mountReviews} from './reviews-panel.mjs?v=3';
+import {mountReviews} from './reviews-panel.mjs?v=4';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
 import {mountDocuments} from './documents-panel.mjs?v=1';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-3';
@@ -30,7 +31,8 @@ class ApiError extends Error{constructor(status){super('Servizio non disponibile
 const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
  const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|preparation|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
- if(!canUse||(!allowed.get(host)?.has(path)&&!reviewRoute))throw new ApiError(503);
+ const driveReviewRoute=host===auth&&/^\/api\/reviews-drive(?:\/(?:inspect|assign|play|note|notes|final|download|withdraw))?$/.test(path);
+ if(!canUse||(!allowed.get(host)?.has(path)&&!reviewRoute&&!driveReviewRoute))throw new ApiError(503);
  const target=new URL(path,host);
  if(query!==undefined){
   const fields={'/api/document-workflow':['category','clientId'],'/api/document-workflow/attachments':['category','clientId'],'/api/nas/assignments':['after'],'/api/nas/admin/catalog':['after'],'/api/nas/admin/browse':['after','folder'],'/api/nas/admin/assignments':['clientId','after'],'/api/nas/onboarding':['clientId']}[path];
@@ -39,7 +41,7 @@ async function call(host,path,{body,signal,query}={}){
  }
  const r=await fetch(target,{credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,
    ...(body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})});
- if(!r.ok)throw new ApiError(r.status);
+ if(!r.ok){const e=new ApiError(r.status);if(driveReviewRoute&&r.headers.get('content-type')?.includes('application/json'))try{e.reason=(await r.json()).reason;}catch{}throw e;}
  if(r.status===204)return null;
  if(!r.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new ApiError(503);
  return r.json();
@@ -78,7 +80,7 @@ function clientOverview(container,signal){
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
  const cards=[
   ['delivery','Consegne NAS','Scarica file e cartelle condivisi con te.',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna condivisa','consegna condivisa','consegne condivise'],
-  ['revision','Revisioni','Guarda le anteprime e lascia note sul video.',()=>caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video assegnato','video assegnato','video assegnati'],
+  ['revision','Revisioni','Guarda le anteprime e lascia note sul video.',()=>caps?.reviewsDrive?Promise.all([call(auth,'/api/reviews-drive',{signal}),caps?.reviews?call(auth,'/api/reviews',{signal}):null]).then(([a,b])=>({items:[...(a?.items??[]),...(b?.items??[])]})):caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video assegnato','video assegnato','video assegnati'],
   ['quote','Preventivi','Scarica i PDF o firma quelli in attesa.',()=>docs('quote'),'Nessun preventivo condiviso','preventivo condiviso','preventivi condivisi'],
   ['invoice','Fatture','Trova e scarica le copie di cortesia.',()=>docs('invoice'),'Nessuna fattura condivisa','fattura condivisa','fatture condivise']
  ];
@@ -140,6 +142,16 @@ async function render(){
    if(category==='quote'&&caps?.quoteSignature===true){const signing=el('section');p.append(signing);void renderQuoteSignatures(signing,{apiOrigin:auth});}
   }
   return;
+ }
+ if(tab==='revision'&&caps?.reviewsDrive===true){
+  const fresh=el('section');p.append(fresh);
+  const closeNew=mountDriveVideoReviews({container:fresh,role:account.role,request:(path,opts)=>call(auth,path,opts)});
+  let closeOld;
+  if(caps?.reviews===true){
+   const old=el('details',null,'gg-browser'),label=el('summary','Revisioni NAS già avviate'),area=el('section');old.append(label,area);p.append(old);
+   old.ontoggle=()=>{if(old.open&&!closeOld)closeOld=mountReviews({container:area,role:account.role,preparationEnabled:false,existingOnly:true,request:(path,opts)=>call(auth,path,opts)});};
+  }
+  moduleMount={destroy(){closeOld?.destroy();closeNew?.();}};return;
  }
  if(tab==='revision'&&caps?.reviews===true){moduleMount=mountReviews({container:p,role:account.role,preparationEnabled:caps?.reviewPreparation===true,request:(path,opts)=>call(auth,path,opts)});return;}
  if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}

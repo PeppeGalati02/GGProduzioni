@@ -13,7 +13,7 @@ export function siblingPreview(original,items){
  const matches=items.filter(x=>x.kind==='file'&&id(x.id)&&x.id!==original.id&&x.label===n);
  return matches.length===1?matches[0]:null;
 }
-export function mountReviews({container,role,request,preparationEnabled=false}){
+export function mountReviews({container,role,request,preparationEnabled=false,existingOnly=false}){
  const controller=new AbortController(),gone=()=>controller.signal.aborted;
  const call=(path,data,query)=>request(path,{body:data,query,signal:controller.signal});
  let running=false,folder=null,trail=[],assets=[],choice=null,recipient='',people=[],more=null,previous=null,preparationTimer=null,prepared=null;
@@ -91,7 +91,7 @@ export function mountReviews({container,role,request,preparationEnabled=false}){
      };
      row.append(button(i.previewDownloadEnabled?'Rimuovi download anteprima':'Consenti download anteprima',()=>void set('/api/reviews/preview-download',{id:i.id,enabled:!i.previewDownloadEnabled})));
      if(i.isLatest!==false){
-      if(!i.final)row.append(button('Aggiungi versione',()=>{previous=i;recipient=i.clientId;choice=null;drawPeople();drawAction();look.scrollIntoView({block:'start'});}));
+      if(!i.final&&!existingOnly)row.append(button('Aggiungi versione',()=>{previous=i;recipient=i.clientId;choice=null;drawPeople();drawAction();look.scrollIntoView({block:'start'});}));
       row.append(button(i.final?'Riapri revisione':'Segna come finale',()=>void set('/api/reviews/final',{id:i.id,enabled:!i.final})));
       if(i.final)row.append(button(i.originalEnabled?'Blocca download originale':'Sblocca originale',()=>{if(!i.originalEnabled&&!confirm('Consenti al cliente di scaricare il file originale?'))return;void set('/api/reviews/approve',{id:i.id,enabled:!i.originalEnabled});}));
      }
@@ -192,8 +192,8 @@ export function mountReviews({container,role,request,preparationEnabled=false}){
  }
  (async()=>{
   if(role==='owner'){
-   work.append(look,side);drawAction();
-   try{const r=await call('/api/admin/clients');if(gone())return;people=(r.clients??[]).filter(c=>c.active&&id(c?.id)&&valid(c.label));drawPeople();await browse();}
+   if(!existingOnly){work.append(look,side);drawAction();}else work.remove();
+   try{const r=await call('/api/admin/clients');if(gone())return;people=(r.clients??[]).filter(c=>c.active&&id(c?.id)&&valid(c.label));drawPeople();if(!existingOnly)await browse();}
    catch{fail();}
   }else work.remove();
   if(!gone()){await loadCards();await loadInbox();}

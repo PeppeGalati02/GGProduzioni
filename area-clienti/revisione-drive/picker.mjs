@@ -1,0 +1,42 @@
+const portal='https://ggproduzioni.it',auth='https://accesso.ggproduzioni.it',scope='https://www.googleapis.com/auth/drive.file';
+const b=document.getElementById('choose'),status=document.getElementById('status');
+const say=x=>status.textContent=x;
+const load=u=>new Promise((yes,no)=>{const s=document.createElement('script');s.src=u;s.onload=yes;s.onerror=no;document.head.append(s);});
+let cfg;
+async function setup(){
+ if(location.origin!==portal||window.parent===window)return;
+ try{
+  const res=await fetch(auth+'/api/reviews-drive/picker',{credentials:'include',cache:'no-store',mode:'cors',redirect:'error'});
+  if(!res.ok){const j=await res.json();throw Error(j.reason);}
+  cfg=await res.json();
+  await Promise.all([load('https://apis.google.com/js/api.js'),load('https://accounts.google.com/gsi/client')]);
+  await new Promise((ok,no)=>window.gapi.load('picker',{callback:ok,onerror:no,timeout:10000,ontimeout:no}));
+  b.disabled=false;say('Sfoglia il tuo Drive e scegli un video.');
+ }catch(e){say(e.message==='link-drive'?'Collega prima Google Drive dal pannello titolare.':'Selettore Drive non disponibile.');}
+}
+b.onclick=()=>{
+ if(!cfg||b.disabled)return;b.disabled=true;
+ function done(s){b.disabled=false;say(s);}
+ try{
+  const p=google.picker;
+  const token=google.accounts.oauth2.initTokenClient({client_id:cfg.clientIdOAuth,scope,include_granted_scopes:false,error_callback:()=>done('Accesso Google non completato.'),callback:r=>{
+   if(r.error||!r.access_token||r.scope!==scope){done('Google non ha concesso l’accesso al file selezionato.');return;}
+   try{
+    const mime='video/mp4,video/quicktime,video/x-m4v,video/webm';
+    let selected=false;
+    const view=new p.DocsView(p.ViewId.DOCS).setMode(p.DocsViewMode.LIST).setIncludeFolders(true).setSelectFolderEnabled(false).setMimeTypes(mime);
+    const picker=new p.PickerBuilder().addView(view).setAppId(cfg.projectNumber).setDeveloperKey(cfg.apiKey).setOAuthToken(r.access_token).setOrigin(portal).setSelectableMimeTypes(mime).setCallback(j=>{
+     if(selected||![p.Action.PICKED,p.Action.CANCEL].includes(j.action))return;
+     selected=true;picker.setVisible(false);picker.dispose?.();
+     if(j.action===p.Action.CANCEL){done('Nessun video selezionato.');return;}
+     const item=j.docs?.length===1?j.docs[0]:null;
+     if(!/^[a-zA-Z0-9_-]{1,128}$/.test(item?.id||'')||!mime.split(',').includes(item?.mimeType)){done('Scegli un solo file video.');return;}
+     window.parent.postMessage({kind:'gg-drive-video-picker',fileId:item.id},portal);
+    }).build();
+    picker.setVisible(true);
+   }catch{done('Selettore Google non disponibile.');}
+  }});
+  token.requestAccessToken({prompt:'select_account'});
+ }catch{done('Accesso Google non disponibile.');}
+};
+void setup();
