@@ -135,7 +135,7 @@ export function mountDriveVideoReviews({container,role,request}){
   busy=true;update();
   try{
    await call('/assign',{fileId:file.id,clientId:recipient.value,title:(previous?.title||file.name.replace(/\.[^.]{1,8}$/,'')).slice(0,140),intro:draft.value.trim(),confirm:true,...(previous?{previousId:previous.id}:{})});
-   file=null;previous=null;draft.value='';recipient.disabled=false;recipient.value='';say('Video disponibile nell’area cliente. Nessuna email inviata; download bloccato.');await refresh();
+   file=null;previous=null;draft.value='';recipient.disabled=false;recipient.value='';say('Video disponibile in Revisioni per il cliente. Download bloccato.');await refresh();
   }catch(e){fail(e);}finally{busy=false;update();}
  },'gg-submit');
  function update(){
@@ -201,20 +201,33 @@ export function mountDriveVideoReviews({container,role,request}){
      }else queueMicrotask(()=>void loadLink());
      row.append(viewer);
     }
-    const notes=el('details',null,'gg-review-notes'),noteSummary=el('summary','Note e modifiche'),entries=el('ul',null,'gg-review-note-list');
+    const noteTitle=(count,open,replies)=>!count?'Note e modifiche':owner?'Note e modifiche · '+(open?open+' da fare':'tutte fatte'):'Note e modifiche · '+count+(replies?' · '+replies+(replies===1?' risposta':' risposte'):'');
+    const notes=el('details',null,'gg-review-notes'),noteSummary=el('summary',noteTitle(i.noteCount,i.openNoteCount,i.replyCount)),entries=el('ul',null,'gg-review-note-list');
     const noteStatus=el('p',null,'muted');noteStatus.setAttribute('role','status');
     async function readNotes(){
      const p=await call('/notes',{id:i.id});if(gone())return;
      const results=Array.isArray(p?.items)?p.items:[];
      entries.replaceChildren();
      const openCount=results.filter(n=>!n.done).length;
-     noteSummary.textContent=results.length?'Note e modifiche · '+(owner?openCount+' da fare':results.length):'Note e modifiche';
+     noteSummary.textContent=noteTitle(results.length,openCount,results.filter(n=>n.replyBody).length);
      for(const n of results){
       const li=el('li',null,'gg-review-note'+(n.done?' gg-note-done':''));
       const label=Number.isInteger(n.atSeconds)&&n.atSeconds>=0?showTime(n.atSeconds)+(Number.isInteger(n.endSeconds)&&n.endSeconds>n.atSeconds?'–'+showTime(n.endSeconds):''):'Tutto il video';
       const top=el('div',null,'gg-note-meta');top.append(el('strong',label),el('span',n.done?'Fatta':'Da fare','gg-badge'));li.append(top,el('p',n.body));
       if(wasId(n.screenshotFileId))li.append(aLink('Apri screenshot','https://drive.google.com/file/d/'+encodeURIComponent(n.screenshotFileId)+'/view'));
+      if(typeof n.replyBody==='string'&&n.replyBody.trim()){
+       const answer=el('section',null,'gg-note-reply');answer.append(el('strong','Risposta di GG Produzioni'),el('p',n.replyBody));li.append(answer);
+      }
       if(owner&&wasId(n.id)&&['review','final','released'].includes(i.state)){
+       const reply=el('details',null,'gg-reply-box'),f=el('form'),label=el('label','Risposta al cliente'),body=el('textarea');
+       body.rows=3;body.maxLength=1000;body.required=true;body.value=n.replyBody||'';label.append(body);
+       const sendReply=el('button','Pubblica risposta','gg-submit'),feedback=el('p',null,'muted');sendReply.type='submit';feedback.setAttribute('role','status');
+       f.append(label,sendReply,feedback);reply.append(el('summary',n.replyBody?'Modifica risposta':'Rispondi'),f);li.append(reply);
+       f.onsubmit=async ev=>{ev.preventDefault();if(sendReply.disabled||!body.value.trim())return;
+        feedback.textContent='';sendReply.disabled=true;
+        try{await call('/note-reply',{id:i.id,noteId:n.id,body:body.value.trim()});reply.open=false;noteStatus.textContent='Risposta pubblicata in Revisioni.';await readNotes();}
+        catch(e){feedback.textContent='Risposta non confermata. Riprova.';fail(e);}finally{sendReply.disabled=false;}
+       };
        const toggle=btn(n.done?'Riapri':'Segna come fatta',async()=>{
         if(toggle.disabled)return;toggle.disabled=true;
         try{await call('/note-status',{id:i.id,noteId:n.id,done:!n.done});await readNotes();}
@@ -253,7 +266,7 @@ export function mountDriveVideoReviews({container,role,request}){
       try{await call(path,{id:i.id,confirm:true,...body});await refresh();say('Modifica confermata da Drive.');}catch(e){fail(e);}finally{busy=false;update();}
      };
      if(i.isLatest!==false&&i.state==='review'){
-      row.append(btn('Aggiungi versione',()=>{previous=i;file=null;recipient.value=i.clientId;recipient.disabled=true;update();work.scrollIntoView({block:'start'});}),btn('Segna come finale',action('/final',{enabled:true},'Segnare questa versione come finale? Il download resterà bloccato.')));
+      row.append(btn('Aggiungi nuova versione',()=>{previous=i;file=null;recipient.value=i.clientId;recipient.disabled=true;update();work.scrollIntoView({block:'start'});}),btn('Segna come finale',action('/final',{enabled:true},'Segnare questa versione come finale? Il download resterà bloccato.')));
      }
      if(i.isLatest!==false&&i.state==='final')row.append(btn('Sblocca originale',action('/download',{enabled:true},'Consentire al cliente di scaricare questo file?')));
      if(i.isLatest!==false&&i.state==='released')row.append(btn('Blocca download',action('/download',{enabled:false},'Bloccare i download futuri di questo file?')));
