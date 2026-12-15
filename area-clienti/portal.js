@@ -1,4 +1,4 @@
-import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=8';
+import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=9';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
 import {mountDocumentWorkflow} from './document-workflow-panel.mjs?v=3';
@@ -31,7 +31,7 @@ class ApiError extends Error{constructor(status){super('Servizio non disponibile
 const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/drive/owner/catalog-start','/api/drive/owner/catalog-status','/api/drive/owner/catalog-disconnect','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
  const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|preparation|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
- const driveReviewRoute=host===auth&&/^\/api\/reviews-drive(?:\/(?:browse|inspect|assign|play|note|notes|final|download|withdraw))?$/.test(path);
+ const driveReviewRoute=host===auth&&/^\/api\/reviews-drive(?:\/(?:browse|inspect|assign|play|note|notes|note-status|final|download|withdraw))?$/.test(path);
  if(!canUse||(!allowed.get(host)?.has(path)&&!reviewRoute&&!driveReviewRoute))throw new ApiError(503);
  const target=new URL(path,host);
  if(query!==undefined){
@@ -55,7 +55,7 @@ function login(msg='',error=false){
 }
 function clear(){
  depth++;controller?.abort();controller=null;moduleMount?.destroy();moduleMount=null;
- account=null;tab='delivery';$('area').hidden=true;$('gestione').hidden=true;$('gestione').replaceChildren();$('dettaglio').replaceChildren();
+ document.body.classList.remove('gg-signed-in');account=null;tab='delivery';$('area').hidden=true;$('gestione').hidden=true;$('gestione').replaceChildren();$('dettaglio').replaceChildren();
  $('login').reset();$('request-reset').reset();$('save-password').reset();
 }
 function disable(form,flag){for(const x of form.elements)x.disabled=flag;form.setAttribute('aria-busy',String(flag));}
@@ -84,10 +84,10 @@ function clientOverview(container,signal){
   ['quote','Preventivi','Scarica i PDF o firma quelli in attesa.',()=>docs('quote'),'Nessun preventivo condiviso','preventivo condiviso','preventivi condivisi'],
   ['invoice','Fatture','Trova e scarica le copie di cortesia.',()=>docs('invoice'),'Nessuna fattura condivisa','fattura condivisa','fatture condivise']
  ];
- container.append(el('h3','Il tuo spazio di lavoro'),el('p','Qui trovi il materiale che GG Produzioni ha condiviso con te. Bozze e altri progetti non sono visibili.','muted'),grid);
+ container.append(el('h3','Da vedere'),grid);
  for(const [id,title,copy,load,zero,one,many] of cards){
-  const card=el('article'), count=el('p','Caricamento…','gg-client-count'), b=el('button','Apri '+title,'ghost');
-  count.setAttribute('role','status');b.type='button';b.onclick=()=>{if(account?.role!=='client')return;tab=id;void render();};card.append(el('h4',title),el('p',copy,'muted'),count,b);grid.append(card);
+  const card=el('article'), count=el('span','Caricamento…','gg-client-count'), b=el('button',null,'gg-overview-link');
+  count.setAttribute('role','status');b.type='button';b.onclick=()=>{if(account?.role!=='client')return;tab=id;void render();};b.append(el('strong',title),count);card.append(b);grid.append(card);
   void Promise.resolve().then(load).then(r=>{if(signal.aborted||!card.isConnected)return;if(!Array.isArray(r?.items)){count.textContent='Temporaneamente non disponibile';return;}const n=r.items.length;const more=r.next||id==='revision'&&n===40||['quote','invoice'].includes(id)&&n===200;count.textContent=n===0?zero:(more?'Almeno ':'')+n+' '+(n===1?one:many);}).catch(()=>{if(!signal.aborted&&card.isConnected)count.textContent='Impossibile aggiornare il riepilogo';});
  }
 }
@@ -100,7 +100,6 @@ async function render(){
   const category=tab;
   p.append(el('h3',category==='quote'?'Preventivi':'Fatture'));
   if(account.role==='owner'){
-   p.append(el('p',category==='quote'?'Scegli il cliente e gestisci i suoi preventivi da questa sezione.':'Scegli il cliente e gestisci le sue fatture da questa sezione.','muted'));
    const abort=new AbortController();controller=abort;
    const frameFor=(title,src)=>{
     const f=el('iframe',null,'gg-drive-frame');f.title=title;f.src=src;f.referrerPolicy='strict-origin-when-cross-origin';
@@ -117,7 +116,7 @@ async function render(){
    editor.addEventListener('toggle',()=>{
     if(editor.open&&!editor.querySelector('iframe'))editor.append(frameFor(category==='quote'?'Compilatore preventivo':'Copia di cortesia da XML',base+'crea-documento/?tipo='+category));
    });
-   p.append(editor);if(caps?.directPDF===true)editor.open=true;
+   p.append(editor);
    if(category==='quote'&&caps?.quoteSignature===true){
     const overview=el('details',null,'gg-doc-tool');overview.append(el('summary','Firme dei clienti'));
     const body=el('div');overview.append(body);p.append(overview);
@@ -200,8 +199,9 @@ async function ownerDrivePanel(who,container){
  }catch{if(current())message.textContent='Collegamento a Google Drive non disponibile al momento.';}
 }
 async function ownerTools(){
- const who=account,container=$('gestione');if(who?.role!=='owner')return;
- container.hidden=false;container.replaceChildren(el('h3','Accessi clienti'));void ownerDrivePanel(who,container);
+ const who=account,outer=$('gestione');if(who?.role!=='owner')return;
+ const isOpen=outer.querySelector('details')?.open===true,group=el('details',null,'gg-owner-access'),container=el('div');group.open=isOpen;
+ group.append(el('summary','Accessi clienti e Google Drive'),container);outer.hidden=false;outer.replaceChildren(group);void ownerDrivePanel(who,container);
  try{
   const {clients}=await call(auth,'/api/admin/clients');if(account!==who)return;
   if(!Array.isArray(clients))throw new ApiError(503);
@@ -234,9 +234,9 @@ async function ownerTools(){
 }
 async function enter(me){
  if(!validMe(me))throw new ApiError(403);
- account=me;tab=me.role==='client'?'summary':url.searchParams.get('revisioni')==='drive'?'revision':'delivery';const summaryTab=document.querySelector('[data-tab="summary"]');if(summaryTab)summaryTab.hidden=me.role!=='client';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
+ document.body.classList.add('gg-signed-in');account=me;tab=me.role==='client'?'summary':url.searchParams.get('revisioni')==='drive'?'revision':'delivery';const summaryTab=document.querySelector('[data-tab="summary"]');if(summaryTab)summaryTab.hidden=me.role!=='client';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
  $('profile').textContent=me.role==='owner'?'Pannello titolare':'Area clienti';
- status('access-status','');status('area-status',me.role==='owner'?'Un nuovo profilo non vede alcun materiale finché non glielo assegni.':'');$('profile').focus();void render();void ownerTools();
+ status('access-status','');status('area-status','');$('profile').focus();void render();void ownerTools();
 }
 $('login').addEventListener('submit',e=>{e.preventDefault();if(caps?.enabled!==true)return;
  const f=e.currentTarget,email=f.elements.email.value.trim(),password=f.elements.password.value;
