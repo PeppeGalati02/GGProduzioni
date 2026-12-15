@@ -3,17 +3,25 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://accounts.google.com; style-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com; connect-src https://accesso.ggproduzioni.it https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Documenti clienti · GG Produzioni</title>
-<link rel="stylesheet" href="picker.css">
+<link rel="stylesheet" href="picker.css"><link rel="stylesheet" href="../studio.css?v=1">
 <main>
 <a href="/area-clienti/">Torna al pannello</a>
 <h1>Documenti clienti</h1>
 <p id="status" role="status">Verifica dell’accesso del titolare…</p>
 <section id="controls" hidden>
-<label>Cliente <select id="client"></select></label>
-<label>Categoria <select id="category"><option value="quote">Preventivi</option><option value="invoice">Fatture</option></select></label>
+<div class="gg-drive-controls">
+  <p class="gg-kicker">SCEGLI IL CLIENTE</p>
+  <div id="drive-clients" class="gg-recipients" aria-label="Clienti"></div>
+  <div id="drive-kind" class="gg-recipients gg-doc-category" aria-label="Tipo di documento">
+    <button type="button" class="gg-recipient" data-value="quote">Preventivi</button>
+    <button type="button" class="gg-recipient" data-value="invoice">Fatture</button>
+  </div>
+  <select id="client" hidden></select>
+  <select id="category" hidden><option value="quote">Preventivi</option><option value="invoice">Fatture</option></select>
+</div>
 <button id="pick" type="button" disabled>Aggiungi PDF da Drive</button>
-<p>Nella finestra di Google, clicca il nome del PDF e poi Select. Qui sotto trovi le bozze e scegli quali rendere visibili al cliente.</p>
+<p>I PDF restano in bozza finché non decidi di renderli visibili.</p>
 </section>
 </main>
-<script type="module" src="picker.mjs?v=gg-docs-v1"></script>
+<script type="module" src="picker.mjs?v=gg-docs-v2"></script>
 </html>

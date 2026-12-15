@@ -1,5 +1,5 @@
 import {mountDocuments} from './documents-panel.mjs?v=1';
-import {mountNativeDelivery} from './native-delivery.mjs?v=gg-live-nas-3';
+import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-1';
 import {mountNasPicker} from './nas-picker-client.mjs';
 
 const origin='https://ggproduzioni.it';

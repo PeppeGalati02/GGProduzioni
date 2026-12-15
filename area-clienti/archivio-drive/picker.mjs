@@ -81,11 +81,22 @@ if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
  const client=$('client'),category=$('category'),pick=$('pick');
  const ui={status:s=>$('status').textContent=s,
- clients:c=>{for(const t of c){const o=document.createElement('option');o.value=t.id;o.textContent=t.label;client.append(o);}$('controls').hidden=false;},
+ clients:c=>{
+ for(const t of c){const o=document.createElement('option');o.value=t.id;o.textContent=t.label;client.append(o);}
+ const chips=$('drive-clients');
+ for(const t of c){const b=document.createElement('button');b.type='button';b.className='gg-recipient';b.textContent=t.label;b.dataset.value=t.id;
+ b.onclick=()=>{client.value=t.id;mark();client.onchange?.();};chips.append(b);}
+ mark();$('controls').hidden=false;
+ },
  target:()=>({clientId:client.value,category:category.value}),
  ready:x=>pick.disabled=!x,isReady:()=>!pick.disabled,change:f=>{client.onchange=f;category.onchange=f;},click:f=>pick.onclick=f};
+ const mark=()=>{
+  for(const b of $('drive-clients').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.value===client.value));
+  for(const b of $('drive-kind').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.value===category.value));
+ };
  const initial=new URLSearchParams(location.search).get('categoria');
  if(['quote','invoice'].includes(initial))category.value=initial;
+ for(const b of $('drive-kind').querySelectorAll('button'))b.onclick=()=>{category.value=b.dataset.value;mark();category.onchange?.();};
  const documents=mountDocuments({container:$('controls'),owner:true,target:ui.target});
  ui.documents=()=>documents.refresh();
  let loading;

@@ -53,98 +53,132 @@ export function mountNativeDelivery({container,role,request,browseEnabled=false,
   }catch(e){if(!gone()&&turn===version)fail(e);}
  }
  async function owner(){
-  msg.textContent='Verifica dei profili…';
+  msg.textContent='Caricamento…';
+  let action=false,eligible=false,asset=null,client='',currentFolder=null,trail=[],moreFolder=null,loaded=[];
+  let catalogTurn=0,catalogLock=false,customerTurn=0,allDrafts=[],allGrants=[],clients=[];
+  const browseSide=make('section',null,'gg-browser'),control=make('aside',null,'gg-delivery-control');
+  data.className='gg-delivery-layout';data.replaceChildren(browseSide,control);
+  const crumbs=make('div',null,'gg-browse-head'),where=make('h4','NAS GG Produzioni');
+  const back=button('← Indietro',()=>{if(!trail.length||catalogLock)return;currentFolder=trail.pop();asset=null;void catalog();drawAction();});
+  const refresh=button('↻ Aggiorna',()=>void catalog());
+  const files=make('ul',null,'gg-assets'),more=button('Mostra altri',()=>void catalog(true));more.hidden=true;
+  const empty=make('p','Caricamento cartella…','muted');empty.setAttribute('role','status');
+  crumbs.append(where,back,refresh);browseSide.append(crumbs,files,empty,more);
+  const box=make('div',null,'gg-send-box'),recipients=make('div',null,'gg-recipients'),grants=make('div',null,'gg-grants');
+  control.append(make('p','CONSEGNA','gg-kicker'),box,make('h4','A chi?'),recipients,grants);
+  function openFolder(row){
+   if(!browseEnabled||catalogLock)return;trail.push(currentFolder);currentFolder=row;asset=null;drawAction();void catalog();
+  }
+  function drawFiles(){
+   files.replaceChildren();
+   for(const row of loaded){
+    const li=make('li',null,'gg-asset'+(asset?.id===row.id?' gg-asset-selected':''));
+    const folder=row.kind==='folder';
+    const primary=button(row.label,()=>{if(folder&&browseEnabled){openFolder(row);return;}asset=asset?.id===row.id?null:row;drawFiles();drawAction();});
+    primary.className='gg-asset-name';primary.prepend(make('span',folder?'▰':'▸','gg-file-icon'));
+    primary.setAttribute('aria-label',(folder&&browseEnabled?'Apri ':'Seleziona ')+row.label);
+    li.append(primary);
+    const choose=button(asset?.id===row.id?'Scelto':'Scegli',()=>{asset=asset?.id===row.id?null:row;drawFiles();drawAction();});
+    choose.className='gg-asset-pick';choose.setAttribute('aria-label','Scegli '+row.label);choose.setAttribute('aria-pressed',String(asset?.id===row.id));
+    li.append(choose);files.append(li);
+   }
+  }
+  async function catalog(append=false){
+   if(catalogLock||gone())return;
+   const now=++catalogTurn;catalogLock=true;refresh.disabled=true;back.disabled=true;more.disabled=true;
+   if(!append){empty.textContent='Aggiornamento…';empty.hidden=false;}
+   try{
+    const q={...(currentFolder&&browseEnabled?{folder:currentFolder.id}:{}),...(append&&moreFolder?{after:moreFolder}:{})};
+    const c=await load(browseEnabled?'/api/nas/admin/browse':'/api/nas/admin/catalog',undefined,Object.keys(q).length?q:undefined);
+    if(now!==catalogTurn||gone())return;
+    if(!list(c)||!c.items.every(item)||browseEnabled&&(!label(c.label)||c.parent!==null&&!id(c.parent)))throw Error();
+    loaded=append?[...loaded,...c.items]:c.items;
+    if(asset&&!loaded.some(x=>x.id===asset.id))asset=null;
+    moreFolder=c.next;more.hidden=!moreFolder;
+    where.textContent=browseEnabled?c.label:'Catalogo NAS';
+    empty.textContent=loaded.length?'':'Questa cartella è vuota.';
+    empty.hidden=!!loaded.length;
+    drawFiles();drawAction();
+   }catch(e){if(!gone()){if(!append){loaded=[];asset=null;drawFiles();drawAction();}empty.hidden=false;empty.textContent='Impossibile leggere questa cartella. Usa Indietro o Aggiorna.';}}
+   finally{catalogLock=false;refresh.disabled=false;back.disabled=!trail.length;more.disabled=false;}
+  }
+  function drawPeople(){
+   recipients.replaceChildren();
+   for(const c of clients){
+    const b=button(c.label,()=>{if(action)return;client=c.id;eligible=false;allDrafts=[];allGrants=[];drawPeople();drawAction();void customer();});
+    b.className='gg-recipient';b.setAttribute('aria-pressed',String(client===c.id));recipients.append(b);
+   }
+  }
+  function drawAction(){
+   box.replaceChildren(make('h4',asset?.label||'Scegli un file o una cartella'));
+   if(!asset||!client){box.append(make('p',!asset?'Per aprire una cartella, tocca il nome. Per consegnarla intera, tocca Scegli.':'Scegli il cliente qui sotto.','muted'));return;}
+   const person=clients.find(c=>c.id===client)?.label;
+   box.append(make('p',person||'','muted'));
+   const submit=button(eligible?'Assegna in sola lettura':'Prepara consegna',()=>void save(asset,eligible));
+   submit.disabled=action||!eligible&&!draftsEnabled;submit.className='gg-submit';
+   box.append(submit);
+   if(!eligible&&draftsEnabled)box.append(make('p','Resta una bozza privata: il cliente non ha ancora attivato l’accesso.','muted'));
+  }
+  async function save(entry,publish,remove=false){
+   if(!entry||!client||action||gone())return;
+   const chosen=client;
+   const warning=entry.kind==='folder'?' Vedrà anche i file che aggiungerai al suo interno.':'';
+   if(publish&&!window.confirm('Assegnare «'+entry.label+'» al cliente selezionato?'+warning+' Non sarà inviata alcuna notifica.'))return;
+   action=true;drawAction();
+   try{
+    await load(publish?'/api/nas/admin/assign':remove?'/api/nas/admin/draft/remove':'/api/nas/admin/draft',{clientId:chosen,itemId:entry.id});
+    if(gone())return;
+    msg.textContent=publish?'Consegna assegnata.':remove?'Bozza rimossa.':'Bozza privata salvata.';
+    await customer();
+   }catch(e){if(!gone())fail(e);}finally{action=false;drawAction();}
+  }
+  async function manage(row,verb){
+   if(action||!client)return;
+   if(verb==='revoke'&&!window.confirm('Revocare l’accesso a «'+row.label+'»?'))return;
+   action=true;drawAction();
+   try{await load('/api/nas/admin/'+verb,{clientId:client,assignmentId:row.id});if(!gone())await customer();}
+   catch(e){if(!gone())fail(e);}finally{action=false;drawAction();}
+  }
+  function drawGrants(){
+   grants.replaceChildren();
+   if(!client)return;
+   const list=make('ul'),total=allDrafts.length+allGrants.length;
+   grants.append(make('h4','Consegne del cliente'));
+   if(!total){grants.append(make('p','Nessuna consegna preparata.','muted'));return;}
+   for(const draft of allDrafts){
+    const r=make('li');r.append(make('strong',draft.label),make('span','Bozza privata','gg-badge'));
+    const q=make('div',null,'gg-inline');
+    if(eligible)q.append(button('Attiva',()=>void save(draft,true)));
+    q.append(button('Rimuovi bozza',()=>void save(draft,false,true)));r.append(q);list.append(r);
+   }
+   for(const row of allGrants){
+    const r=make('li');r.append(make('strong',row.label),make('span',status[row.status],'gg-badge'));
+    if(row.status!=='revoked')r.append(button(row.status==='active'?'Revoca':'Verifica',()=>void manage(row,row.status==='active'?'revoke':'reconcile')));
+    list.append(r);
+   }
+   grants.append(list);
+   if(ownerCursor)grants.append(button('Altre consegne',()=>void customer(true)));
+  }
+  async function customer(append=false){
+   const now=++customerTurn,chosen=client;
+   if(!chosen||gone())return;
+   if(!append)ownerCursor=null;
+   try{
+    const x=await load('/api/nas/admin/assignments',undefined,{clientId:chosen,...(ownerCursor&&append?{after:ownerCursor}:{})});
+    if(gone()||now!==customerTurn)return;
+    if(!list(x)||typeof x.eligible!=='boolean'||!x.items.every(y=>item(y)&&Object.hasOwn(status,y.status))||draftsEnabled&&(!Array.isArray(x.drafts)||!x.drafts.every(item)))throw Error();
+    eligible=x.eligible;ownerCursor=x.next;
+    allGrants=append?[...allGrants,...x.items]:x.items;allDrafts=x.drafts??[];
+    drawAction();drawGrants();
+   }catch(e){if(!gone()&&now===customerTurn)fail(e);}
+  }
+  drawAction();drawGrants();back.disabled=true;
   try{
-   const {clients}=await load('/api/admin/clients');if(gone())return;
-   if(!Array.isArray(clients))throw Error();
-   const form=make('form'),target=make('select'),resource=make('select'),assign=make('button','Assegna in sola lettura');
-   assign.type='submit';assign.disabled=true;target.setAttribute('aria-label','Profilo cliente');resource.setAttribute('aria-label','Elemento del catalogo');
-   const ph=(select,text)=>{const p=make('option',text);p.value='';select.replaceChildren(p);};
-   ph(target,'Seleziona un cliente');ph(resource,'Seleziona file o cartella');
-   for(const c of clients){if(!id(c?.id)||!label(c.label)||!c.active)continue;const a=make('option',c.label);a.value=c.id;target.append(a);}
-   const grants=make('div'),catalogMore=button('Altri elementi',()=>void catalog(true).catch(fail));catalogMore.hidden=true;
-   const pathLabel=make('p','Cartella NAS','muted');pathLabel.hidden=!browseEnabled;
-   const updateCatalog=button('Aggiorna elenco',()=>void catalog().catch(fail));
-   const openFolder=button('Apri cartella selezionata',()=>{if(catalogBusy||resource.selectedOptions[0]?.dataset.kind!=='folder')return;folder=resource.value;hasMoreLoaded=false;void catalog().catch(fail);});
-   const goBack=button('Cartella precedente',()=>{if(catalogBusy||!folder)return;folder=above??'';hasMoreLoaded=false;void catalog().catch(fail);});
-   for(const action of [updateCatalog,openFolder,goBack])action.hidden=!browseEnabled;
-   openFolder.disabled=true;goBack.disabled=true;
-   form.append(target,pathLabel,resource,catalogMore,updateCatalog,openFolder,goBack,assign);data.append(form,grants);
-   let action=false,eligible=false;
-   const update=()=>{assign.textContent=eligible?'Assegna in sola lettura':draftsEnabled?'Prepara consegna':'Assegna in sola lettura';assign.disabled=action||(!eligible&&!draftsEnabled)||!id(target.value)||!id(resource.value);openFolder.disabled=catalogBusy||resource.selectedOptions[0]?.dataset.kind!=='folder';goBack.disabled=catalogBusy||!folder;};
-   resource.addEventListener('change',update);
-   async function catalog(append=false){
-    if(catalogBusy)return;
-    catalogBusy=true;catalogMore.disabled=true;update();updateCatalog.disabled=true;
-    try{
-     const q={...(folder&&browseEnabled?{folder}:{}),...(append&&catalogCursor?{after:catalogCursor}:{})};
-     const c=await load(browseEnabled?'/api/nas/admin/browse':'/api/nas/admin/catalog',undefined,Object.keys(q).length?q:undefined);if(gone())return;
-     if(!list(c)||!c.items.every(item)||browseEnabled&&(!label(c.label)||c.parent!==null&&!id(c.parent)))throw Error();
-     const choice=resource.value;
-     if(!append)ph(resource,c.items.length?'Seleziona file o cartella':'Questa cartella è vuota');
-     for(const r of c.items){const o=make('option',(r.kind==='folder'?'Cartella: ':'File: ')+r.label);o.value=r.id;o.dataset.kind=r.kind;resource.append(o);}
-     if(!append&&Array.from(resource.options).some(o=>o.value===choice))resource.value=choice;
-     if(browseEnabled){above=c.parent;pathLabel.textContent=folder?'Cartella: '+c.label:c.label;}
-     hasMoreLoaded=append;catalogCursor=c.next;catalogMore.hidden=!catalogCursor;
-    }finally{catalogBusy=false;catalogMore.disabled=false;updateCatalog.disabled=false;update();}
-   }
-   async function assignments(append=false){
-    const turn=++version,chosen=target.value;selected=chosen;
-    if(!append){grants.replaceChildren();eligible=false;ownerCursor=null;update();}
-    if(!id(chosen)){msg.textContent='Scegli un cliente per vedere o assegnare le consegne.';return;}
-    try{
-     const x=await load('/api/nas/admin/assignments',undefined,{clientId:chosen,...(ownerCursor&&append?{after:ownerCursor}:{})});
-     if(gone()||version!==turn)return;
-     if(!list(x)||typeof x.eligible!=='boolean'||!x.items.every(y=>item(y)&&Object.hasOwn(status,y.status))||draftsEnabled&&(!Array.isArray(x.drafts)||!x.drafts.every(item)))throw Error();
-     eligible=x.eligible;ownerCursor=x.next;update();
-     msg.textContent=eligible?(x.items.length?'Consegne del cliente.':'Nessuna consegna per questo cliente.'):draftsEnabled?'Puoi preparare le consegne. Il cliente non ha ancora attivato l’accesso.':'Questo profilo non è abilitato all’archivio riservato.';
-     const l=make('ul');
-     for(const d of x.drafts??[]){
-      const row=make('li',d.label+' · Bozza privata');
-      if(eligible)row.append(' ',button('Attiva consegna',async()=>{
-       if(action||selected!==chosen||!window.confirm('Attivare questa consegna in sola lettura? Il cliente non riceverà notifiche.'))return;
-       action=true;target.disabled=true;update();
-       try{await load('/api/nas/admin/assign',{clientId:chosen,itemId:d.id});if(!gone())await assignments();}
-       catch(e){if(!gone())fail(e);}finally{action=false;target.disabled=false;update();}
-      }));
-      row.append(' ',button('Rimuovi bozza',async()=>{
-       if(action||selected!==chosen)return;action=true;target.disabled=true;update();
-       try{await load('/api/nas/admin/draft/remove',{clientId:chosen,itemId:d.id});if(!gone())await assignments();}
-       catch(e){if(!gone())fail(e);}finally{action=false;target.disabled=false;update();}
-      }));
-      l.append(row);
-     }
-     for(const r of x.items){
-      const row=make('li',r.label+' · '+status[r.status]);
-      if(r.status!=='revoked'){const revoke=r.status==='active',label=revoke?'Revoca':'Verifica',path=revoke?'revoke':'reconcile';
-       row.append(' ',button(label,async ev=>{
-        if(action||selected!==chosen)return;
-        if(revoke&&!window.confirm('Revocare l’accesso a «'+r.label+'» per questo cliente?'))return;
-        action=true;target.disabled=true;ev.currentTarget.disabled=true;update();
-        try{await load('/api/nas/admin/'+path,{clientId:chosen,assignmentId:r.id});if(!gone())await assignments();}
-        catch(e){if(!gone()){await assignments();fail(e);}}
-        finally{action=false;target.disabled=false;update();}
-       }));
-      }
-      l.append(row);
-     }
-     grants.append(l);
-     if(ownerCursor){const more=button('Altre assegnazioni',()=>{more.remove();void assignments(true);});grants.append(more);}
-    }catch(e){if(!gone()&&turn===version){eligible=false;update();fail(e);}}
-   }
-   target.addEventListener('change',()=>void assignments());
-   form.addEventListener('submit',async e=>{
-    e.preventDefault();const clientId=target.value,itemId=resource.value;if(action||(!eligible&&!draftsEnabled)||!id(clientId)||!id(itemId))return;
-    const entry=resource.selectedOptions[0]?.textContent,clientName=target.selectedOptions[0]?.textContent;
-    const folderNotice=resource.selectedOptions[0]?.dataset.kind==='folder'?' Il cliente vedrà anche i file che aggiungerai dentro questa cartella.':'';
-    if(!entry||!clientName||eligible&&!window.confirm('Assegnare «'+entry+'» in sola lettura a '+clientName+'?'+folderNotice+' Nessuna notifica verrà inviata.'))return;
-    action=true;target.disabled=true;update();
-    try{await load(eligible?'/api/nas/admin/assign':'/api/nas/admin/draft',{clientId,itemId});if(!gone())await assignments();}
-    catch(e){if(!gone()){await assignments();fail(e);}}
-    finally{action=false;target.disabled=false;update();}
-   });
-   await catalog();if(!gone())await assignments();
-   if(browseEnabled&&!gone())timer=setInterval(()=>{if(!document.hidden&&!action&&!hasMoreLoaded&&!gone())void catalog().catch(()=>{});},30000);
+   const r=await load('/api/admin/clients');if(gone())return;
+   if(!Array.isArray(r.clients))throw Error();
+   clients=r.clients.filter(c=>c.active&&id(c?.id)&&label(c?.label));
+   drawPeople();await catalog();if(!gone())msg.textContent='';
+   if(browseEnabled&&!gone())timer=setInterval(()=>{if(!document.hidden&&!action&&!asset&&!gone())void catalog();},30000);
   }catch(e){if(!gone())fail(e);}
  }
  if(role==='owner')void owner();else if(role==='client')void clientPage();
