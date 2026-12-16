@@ -360,6 +360,7 @@ async function render(){
      if(e.data?.type==='gg-quote-choice'&&category==='quote'&&src.includes('/crea-documento/')&&goodId(e.data.workflowId)&&['draft','awaiting_signature'].includes(e.data.state)){
       editor.open=false;void moduleMount?.refresh?.(e.data.workflowId);return;
      }
+     if(e.data?.type==='gg-invoice-imported'&&category==='invoice'&&src.includes('/archivio-drive/')){void moduleMount?.refresh?.(goodId(e.data.workflowId)?e.data.workflowId:null);return;}
      if(e.data?.type==='gg-docs-saved'&&src.includes('/crea-documento/')){void moduleMount?.refresh?.();return;}
      if(e.data?.type!=='gg-docs-height'||!Number.isInteger(e.data.height))return;
      f.height=String(Math.max(320,Math.min(7500,e.data.height)));
@@ -415,7 +416,7 @@ async function render(){
    }
    const register=el('div'),drive=el('details',null,'gg-doc-tool');
    drive.append(el('summary',compact?'Importa PDF da Drive':'PDF su Drive'));
-   const showDrive=()=>{if(!drive.querySelector('iframe'))drive.append(frameFor(compact?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1'));};
+   const showDrive=()=>{if(!drive.querySelector('iframe'))drive.append(frameFor(compact?'Documenti Drive · Preventivi':'Documenti Drive · Fatture',base+'archivio-drive/?categoria='+category+'&pannello=1&versione=fatture-drive-20261216'));};
    drive.ontoggle=()=>{if(drive.open)showDrive();};
    if(compact){p.append(register,extras);extras.append(drive);}
    else{const archive=el('details',null,'gg-doc-tool');archive.append(el('summary','Archivio e stato dei documenti'),register,drive);p.append(archive);if(caps?.directPDF!==true)archive.open=true;}
