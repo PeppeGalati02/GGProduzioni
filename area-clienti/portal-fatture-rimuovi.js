@@ -28,7 +28,7 @@ const descriptions={
  invoice:['Fatture','L’archivio delle fatture non è ancora collegato a quest’area.']
 };
 class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
-const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/drive/owner/catalog-start','/api/drive/owner/catalog-status','/api/drive/owner/catalog-disconnect','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
+const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/clients/remove','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/drive/owner/catalog-start','/api/drive/owner/catalog-status','/api/drive/owner/catalog-disconnect','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
  const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|preparation|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
  const driveReviewRoute=host===auth&&/^\/api\/reviews-drive(?:\/(?:browse|inspect|assign|play|note|notes|note-status|note-reply|final|download|withdraw))?$/.test(path);
@@ -280,6 +280,20 @@ async function ownerTools(){
      result.append(el('p','Condividi il link privatamente con il cliente. Nessun invito è stato inviato.'),link);
     }catch{if(account===who)result.append(el('p','Non riesco a generare un invito.','error'));}
    });};
+  }
+  if(caps?.clientRemoval===true){
+   const active=new Map(clients.filter(x=>x?.active&&goodId(x.id)&&typeof x.label==='string').map(x=>[x.id,x.label]));
+   if(active.size){
+    const f=form('Elimina cliente e profilo'),l=el('label','Cliente '),select=el('select');select.required=true;
+    const hint=el('option','Seleziona un cliente');hint.value='';select.append(hint);
+    for(const [id,title] of active){const opt=el('option',title);opt.value=id;select.append(opt);}
+    l.append(select);f.append(l,el('p','L’accesso e gli inviti saranno revocati. I file e lo storico restano intatti.','muted'));
+    submit(f,'Elimina cliente');const result=el('p');result.setAttribute('role','status');f.append(result);
+    f.onsubmit=e=>{e.preventDefault();const id=select.value,title=active.get(id);if(!title||!window.confirm('Eliminare il cliente e tutti i suoi profili di accesso?\n\n'+title+'\n\nI file e lo storico non saranno cancellati.'))return;
+     void withForm(f,async()=>{try{await send('/api/admin/clients/remove',{id,label:title});if(account===who){await ownerTools();if(account===who){await render();status('area-status','Cliente eliminato e accessi revocati.');}}}
+     catch(e){if(account===who)result.textContent=e.status===409?'Revoca prima le consegne NAS e le revisioni ancora attive, poi riprova.':'Non riesco a eliminare il cliente. Aggiorna la pagina e riprova.';}});
+    };
+   }
   }
  }catch{if(account===who)container.append(el('p','Gestione accessi non disponibile.','muted'));}
 }
