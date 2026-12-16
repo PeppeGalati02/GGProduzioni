@@ -73,7 +73,7 @@ body.gg-night.gg-paper-embed #editor-content button:not(.ghost):not([aria-presse
 
 @media screen{
 /* Orange frame, cream CTA and copper text follow the public site. */
-body.gg-night.gg-paper,body.gg-night.gg-paper-embed{--site-orange:#a9340b;--site-cream:#ffe078;--site-cream-hover:#fff2df}
+body.gg-night.gg-paper,body.gg-night.gg-paper-embed{--site-orange:#a9340b;--site-cream:#fff8ef;--site-cream-hover:#ffe078}
 body.gg-night.gg-paper>header.site-header{background:radial-gradient(ellipse at 78% 83%,rgba(247,116,38,.22),transparent 42%),linear-gradient(120deg,var(--site-orange) 0%,#8f2d0a 45%,#b6400d 100%)}
 body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area .gg-review-card .gg-drive-watch-link,body.gg-night.gg-paper #area nav button[data-tab][aria-pressed=true],body.gg-night.gg-paper #area button.gg-icon-action[aria-expanded=true],body.gg-night.gg-paper-embed #editor-content button[type=submit],body.gg-night.gg-paper-embed #editor-output button:not(.ghost),body.gg-night.gg-paper-embed #pick{background:var(--site-cream);color:var(--action-ink);border-color:var(--site-cream)}
 body.gg-night.gg-paper-embed .gg-quote-choices{display:flex;flex-wrap:wrap;gap:.45rem}
