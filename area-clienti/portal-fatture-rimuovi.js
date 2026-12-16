@@ -21,7 +21,7 @@ const one=(source,key,re)=>{const v=source.get(key);return v&&re.test(v)?v:null;
 let invite=passwordPage?one(new URLSearchParams(url.hash.slice(1)),'invito',/^[a-f0-9]{64}$/):null;
 let reset=passwordPage?one(url.searchParams,'token',/^[A-Za-z0-9._~-]{16,512}$/):null;
 if(passwordPage&&(url.hash||url.search))history.replaceState(null,'',location.pathname);
-let caps,account,tab=url.searchParams.get('revisioni')==='drive'?'revision':'delivery',moduleMount,depth=0,controller,pending=false,liveCheck=false;
+let caps,account,tab=url.searchParams.get('revisioni')==='drive'?'revision':url.searchParams.get('documenti')==='generali'?'general':'delivery',moduleMount,depth=0,controller,pending=false,liveCheck=false;
 const descriptions={
  revision:['Revisioni','Le revisioni non sono ancora collegate a quest’area.'],
  quote:['Preventivi','L’archivio dei preventivi non è ancora collegato a quest’area.'],
@@ -84,16 +84,18 @@ const clientIcons={
 function overviewIcon(kind){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.55','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
- path.setAttribute('d',clientIcons[kind]);svg.append(path);return svg;
+ path.setAttribute('d',clientIcons[kind==='general'?'quote':kind]);svg.append(path);return svg;
 }
 function clientOverview(container,signal){
  const grid=el('div',null,'gg-client-overview');
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
  const cards=[
-  ['delivery','Consegne','File e cartelle',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna','consegna','consegne'],
-  ['revision','Revisioni','Video e richieste di modifica',()=>caps?.reviewsDrive?call(auth,'/api/reviews-drive',{signal}):caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video','video','video'],
-  ['quote','Preventivi','Da consultare o firmare',()=>docs('quote'),'Nessun preventivo','preventivo','preventivi'],
-  ['invoice','Fatture','Copie di cortesia',()=>docs('invoice'),'Nessuna fattura','fattura','fatture']
+  ['delivery','NAS','File e cartelle',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna','consegna','consegne'],
+  ['revision','Revisioni video','Versioni e richieste di modifica',()=>caps?.reviewsDrive?call(auth,'/api/reviews-drive',{signal}):caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video','video','video'],
+  ['general','Documenti','Generali, preventivi e fatture',async()=>{
+   const all=await Promise.all([caps?.generalDocuments?generalRequest('list',{},signal):null,docs('quote'),docs('invoice')]);
+   return {items:all.flatMap(x=>Array.isArray(x?.items)?x.items:[])};
+  },'Nessun documento','documento','documenti']
  ];
  container.append(el('h3','I tuoi progetti'),grid);
  for(const [id,title,copy,load,zero,one,many] of cards){
@@ -109,12 +111,91 @@ function clientOverview(container,signal){
   }).catch(()=>{if(!signal.aborted&&card.isConnected)count.textContent='Riprova più tardi';});
  }
 }
+let generalClient='';
+function appendDocumentTabs(container){
+ const n=el('nav',null,'gg-document-tabs');n.setAttribute('aria-label','Sezioni documenti');
+ for(const [key,title] of [['general','Generali'],['quote','Preventivi'],['invoice','Fatture']]){
+  const b=el('button',title);b.type='button';b.setAttribute('aria-pressed',String(tab===key));b.setAttribute('aria-controls','dettaglio');
+  b.onclick=()=>{if(account&&tab!==key){tab=key;void render();}};n.append(b);
+ }
+ container.append(n);
+}
+async function generalRequest(action,body,signal){
+ if(!canUse||!['list','add','publish','hide','download'].includes(action))throw new ApiError(403);
+ const r=await fetch(auth+'/api/general-documents/'+action,{method:'POST',credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});
+ if(!r.ok){const e=new ApiError(r.status);try{const d=await r.json();if(typeof d.error==='string'&&d.error.length<220)e.message=d.error;}catch{}throw e;}
+ return action==='download'?r.blob():r.json();
+}
+async function renderGeneralDocuments(container,signal){
+ const me=account;if(!me)return;const owner=me.role==='owner';
+ container.append(el('h3','Documenti generali'));
+ if(caps?.generalDocuments!==true){container.append(el('p','Documenti generali non disponibili al momento.','muted'));return;}
+ const feedback=el('p',null,'muted'),list=el('div',null,'gg-doc-tool');feedback.setAttribute('role','status');
+ const tired=()=>signal.aborted||account!==me;
+ const msg=(v,err=false)=>{feedback.textContent=v;feedback.classList.toggle('error',err);};
+ let select=null,form=null,serial=0;
+ let uploadFile=null,uploadId=null;
+ if(owner){
+  const row=el('label','Cliente ');select=el('select');row.append(select);container.append(row);
+  const empty=el('option','Seleziona un cliente');empty.value='';select.append(empty);
+  try{const x=await call(auth,'/api/admin/clients',{signal});if(tired())return;
+   for(const c of x.clients||[]){if(!c.active||!goodId(c.id)||typeof c.label!=='string')continue;const o=el('option',c.label);o.value=c.id;select.append(o);}
+   select.value=Array.from(select.options).some(o=>o.value===generalClient)?generalClient:'';
+  }catch{if(!tired())container.append(el('p','Non riesco a caricare i clienti.','error'));return;}
+  form=el('form');form.method='post';form.hidden=!select.value;
+  const fileLabel=el('label','File da caricare '),input=el('input');input.type='file';input.accept='.pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png';input.required=true;
+  const btn=el('button','Carica come bozza');btn.type='submit';fileLabel.append(input);form.append(fileLabel,el('small','PDF, Word, Excel, PowerPoint, JPG o PNG. Fino a 5 MB.'),btn);container.append(form);
+  select.onchange=()=>{generalClient=select.value;form.reset();uploadFile=null;uploadId=null;form.hidden=!generalClient;msg('');void refresh();};
+  form.onsubmit=e=>{e.preventDefault();const f=input.files?.[0],clientId=select.value;if(!f||!goodId(clientId))return;
+   if(f.size>5*1024*1024){msg('Il file supera il limite di 5 MB.',true);return;}
+   if(uploadFile!==f){uploadFile=f;uploadId=crypto.randomUUID();}
+   void withForm(form,async()=>{select.disabled=true;try{
+    msg('Caricamento su Drive in corso…');
+    const data=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(String(reader.result).split(',')[1]);reader.onerror=no;reader.readAsDataURL(f);});
+    await generalRequest('add',{clientId,operation:uploadId,name:f.name,data},signal);if(tired())return;
+    form.reset();uploadFile=null;uploadId=null;msg('Bozza salvata su Drive. Il cliente non la vede ancora.');await refresh();
+   }catch(e){if(!tired())msg(e.status===415?'Formato non supportato o file non valido.':e.message||'Il file non è stato caricato.',true);}
+   finally{select.disabled=false;}});
+  };
+ }
+ container.append(feedback,list);
+ const payload=()=>owner?{clientId:select.value}:{};
+ async function refresh(){
+  const rev=++serial,context=payload();
+  if(owner&&!context.clientId){list.replaceChildren(el('p','Scegli un cliente per vedere o aggiungere i suoi documenti.','muted'));return;}
+  list.replaceChildren(el('p','Caricamento…','muted'));
+  try{
+   const r=await generalRequest('list',context,signal);if(tired()||rev!==serial)return;
+   list.replaceChildren();if(!Array.isArray(r.items)||!r.items.length){list.append(el('p',owner?'Nessun documento per questo cliente.':'Non ci sono ancora documenti condivisi.','muted'));return;}
+   for(const item of r.items){
+    if(!goodId(item.id)||typeof item.name!=='string')continue;
+    const entry=el('article',null,'card gg-doc-tool'),buttons=el('div',null,'gg-top-actions'),desc=el('p',item.name);
+    entry.append(desc);
+    if(owner)entry.append(el('small',{draft:'Bozza',visible:'Condiviso',hidden:'Non visibile'}[item.state]||'','muted'));
+    const action=(title,run)=>{const b=el('button',title,'ghost');b.type='button';b.onclick=async()=>{b.disabled=true;try{await run();}catch(e){if(!tired())msg(e.message||'Operazione non riuscita.',true);}finally{b.disabled=false;}};buttons.append(b);};
+    action('Scarica',async()=>{const blob=await generalRequest('download',{...context,id:item.id},signal);if(tired()||rev!==serial)return;
+     const link=el('a'),object=URL.createObjectURL(blob);link.href=object;link.download=item.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(object),30000);});
+    if(owner)action(item.state==='visible'?'Revoca condivisione':'Condividi col cliente',async()=>{
+     const hide=item.state==='visible',target=select.selectedOptions[0]?.textContent;
+     if(!window.confirm((hide?'Togliere l’accesso a ':'Condividere con ')+target+'?\n\n'+item.name))return;
+     await generalRequest(hide?'hide':'publish',{...context,id:item.id},signal);if(tired())return;
+     msg(hide?'Condivisione revocata. Il file resta su Drive.':'Documento visibile nella sezione Documenti del cliente.');await refresh();
+    });
+    entry.append(buttons);list.append(entry);
+   }
+  }catch(e){if(!tired()&&rev===serial)list.replaceChildren(el('p','Non riesco a leggere i documenti.','error'));}
+ }
+ await refresh();
+}
+
 async function render(){
  const p=$('dettaglio');closeAdminPanels();depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
- for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab));
+ for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab||x.dataset.tab==='general'&&['quote','invoice'].includes(tab)));
  if(!account)return;
  document.body.dataset.portalTab=tab;
  if(tab==='summary'&&account.role==='client'){const a=new AbortController();controller=a;clientOverview(p,a.signal);return;}
+ if(['general','quote','invoice'].includes(tab))appendDocumentTabs(p);
+ if(tab==='general'){const a=new AbortController();controller=a;void renderGeneralDocuments(p,a.signal);return;}
  if(['quote','invoice'].includes(tab)){
   const category=tab;
   p.append(el('h3',category==='quote'?'Preventivi':'Fatture'));
