@@ -22,13 +22,14 @@ const showTime=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const el=(tag,txt,c)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;if(c)a.className=c;return a;};
 const btn=(txt,f,c='ghost')=>{const b=el('button',txt,c);b.type='button';b.onclick=f;return b;};
 const aLink=(txt,url)=>{const a=el('a',txt,'ghost');a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a;};
-const titleFor={assigning:'In preparazione',review:'In revisione',final:'Finale · scaricamento bloccato',released:'Consegnato · download abilitato',check:'Accesso da verificare'};
+const titleFor={assigning:'In preparazione',review:'In revisione',final:'Finale · scaricamento bloccato',released:'Spostato in Consegne',check:'Accesso da verificare'};
 const problems={
  'client-account':'Il cliente deve avere un profilo attivo con email verificata.',
  'drive-denied':'Drive non ha concesso l’operazione. Controlla che l’email del cliente abbia un account Google e che la condivisione esterna sia consentita.',
  'unexpected-permissions':'Il video ha già altri accessi su Drive. Scegli un file privato riservato a questo cliente.',
  'link-drive':'Collega prima Google Drive dal pannello del titolare.',
  'different-video':'Il contenuto del video su Drive è cambiato.',
+ 'notes-open':'Segna prima come fatte le modifiche ancora aperte.',
  'restriction-not-verified':'Drive non ha confermato il permesso di download.',
  'not-owned-video':'Scegli un video privato di cui il tuo account Drive è proprietario.',
  'reserved':'Questo file è già in uso in una revisione.',
@@ -175,7 +176,7 @@ export function mountDriveVideoReviews({container,role,request}){
     if(i.intro)info.append(el('p',i.intro,'gg-owner-note'));
     row.append(info);
     const viewer=el('section');
-    if(['review','final','released'].includes(i.state)){
+    if(['review','final'].includes(i.state)){
      viewer.className='gg-drive-watch';
      const loading=el('p','Verifica accesso al video…','muted');loading.setAttribute('role','status');
      viewer.append(loading);
@@ -190,7 +191,7 @@ export function mountDriveVideoReviews({container,role,request}){
        const open=aLink('Guarda il video',u);open.classList.add('gg-drive-watch-link');
        const hint=el('p','Si apre su Google Drive.','muted');
        viewer.replaceChildren(open,hint);
-       if(!owner&&i.originalEnabled&&r.downloadEnabled)viewer.append(aLink('Scarica originale su Drive',u));
+
       }catch(e){if(!gone()&&viewer.isConnected){fail(e);viewer.replaceChildren(btn('Riprova accesso al video',loadLink));}}
       finally{requesting=false;}
      };
@@ -201,6 +202,7 @@ export function mountDriveVideoReviews({container,role,request}){
      }else queueMicrotask(()=>void loadLink());
      row.append(viewer);
     }
+    if(i.state==='released')row.append(el('p','Il file finale si scarica nella sezione Consegne.','muted'));
     const noteTitle=(count,open,replies)=>!count?'Note e modifiche':owner?'Note e modifiche · '+(open?open+' da fare':'tutte fatte'):'Note e modifiche · '+count+(replies?' · '+replies+(replies===1?' risposta':' risposte'):'');
     const notes=el('details',null,'gg-review-notes'),noteSummary=el('summary',noteTitle(i.noteCount,i.openNoteCount,i.replyCount)),entries=el('ul',null,'gg-review-note-list');
     const noteStatus=el('p',null,'muted');noteStatus.setAttribute('role','status');
@@ -270,8 +272,8 @@ export function mountDriveVideoReviews({container,role,request}){
      if(i.isLatest!==false&&i.state==='review'){
       controls.append(btn('Aggiungi nuova versione',()=>{previous=i;file=null;recipient.value=i.clientId;recipient.disabled=true;compose.open=true;update();compose.scrollIntoView({block:'start'});},'gg-submit'),btn('Segna come finale',action('/final',{enabled:true},'Segnare questa versione come finale? Il download resterà bloccato.')));
      }
-     if(i.isLatest!==false&&i.state==='final')controls.append(btn('Sblocca originale',action('/download',{enabled:true},'Consentire al cliente di scaricare questo file?')));
-     if(i.isLatest!==false&&i.state==='released')controls.append(btn('Blocca download',action('/download',{enabled:false},'Bloccare i download futuri di questo file?')));
+     if(i.isLatest!==false&&i.state==='final')controls.append(btn('Sposta in Consegne',action('/download',{enabled:true},'Spostare il video finale in Consegne e consentire il download al cliente?')));
+ 
      const more=el('details',null,'gg-review-options');more.append(el('summary','Altre azioni'),btn('Ritira revisione',action('/withdraw',{},'Revocare l’accesso Drive assegnato a questo cliente?')));controls.append(more);row.append(controls);
     }
     list.append(row);

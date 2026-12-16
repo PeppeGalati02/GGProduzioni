@@ -1,4 +1,4 @@
-import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=paper1';
+import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=consegne1';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
 import {mountDocumentWorkflow} from './document-workflow-bonifico.mjs';
@@ -21,7 +21,7 @@ const one=(source,key,re)=>{const v=source.get(key);return v&&re.test(v)?v:null;
 let invite=passwordPage?one(new URLSearchParams(url.hash.slice(1)),'invito',/^[a-f0-9]{64}$/):null;
 let reset=passwordPage?one(url.searchParams,'token',/^[A-Za-z0-9._~-]{16,512}$/):null;
 if(passwordPage&&(url.hash||url.search))history.replaceState(null,'',location.pathname);
-let caps,account,tab=url.searchParams.get('revisioni')==='drive'?'revision':url.searchParams.get('documenti')==='generali'?'general':'delivery',moduleMount,depth=0,controller,pending=false,liveCheck=false;
+let caps,account,tab=url.searchParams.get('revisioni')==='drive'?'revision':url.searchParams.get('documenti')==='generali'?'general':url.searchParams.get('consegne')==='drive'?'finished':'delivery',moduleMount,depth=0,controller,pending=false,liveCheck=false;
 const descriptions={
  revision:['Revisioni','Le revisioni non sono ancora collegate a quest’area.'],
  quote:['Preventivi','L’archivio dei preventivi non è ancora collegato a quest’area.'],
@@ -84,13 +84,14 @@ const clientIcons={
 function overviewIcon(kind){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.55','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
- path.setAttribute('d',clientIcons[kind==='general'?'quote':kind]);svg.append(path);return svg;
+ path.setAttribute('d',clientIcons[kind==='general'?'quote':kind==='finished'?'delivery':kind]);svg.append(path);return svg;
 }
 function clientOverview(container,signal){
  const grid=el('div',null,'gg-client-overview');
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
  const cards=[
-  ['delivery','NAS','File e cartelle',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna','consegna','consegne'],
+  ['delivery','NAS file grezzi','File e cartelle',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna','consegna','consegne'],
+  ['finished','Consegne','File e cartelle finali',()=>caps?.driveDeliveries?deliveryRequest('list',{},signal):null,'Nessuna consegna','consegna','consegne'],
   ['revision','Revisioni video','Versioni e richieste di modifica',()=>caps?.reviewsDrive?call(auth,'/api/reviews-drive',{signal}):caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video','video','video'],
   ['general','Documenti','Generali, preventivi e fatture',async()=>{
    const all=await Promise.all([caps?.generalDocuments?generalRequest('list',{},signal):null,docs('quote'),docs('invoice')]);
@@ -188,6 +189,116 @@ async function renderGeneralDocuments(container,signal){
  await refresh();
 }
 
+
+let finalClient='';
+async function deliveryRequest(action,body,signal){
+ if(!canUse||!['list','inspect','add','open','revoke'].includes(action))throw Error('Servizio non disponibile');
+ const r=await fetch(auth+'/api/drive-deliveries/'+action,{method:'POST',credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});
+ const result=await r.json();if(!r.ok){const e=new ApiError(r.status);e.reason=result.reason;throw e;}return result;
+}
+async function renderFinalDeliveries(container,signal){
+ const me=account;if(!me)return;const owner=me.role==='owner',gone=()=>signal.aborted||account!==me;
+ container.append(el('h3','Consegne'),el('p',owner?'Consegna un file o una cartella di Google Drive, oppure sposta qui un video finale da Revisioni video.':'Qui trovi i file e le cartelle finali che GG Produzioni ti ha consegnato.','muted'));
+ if(caps?.driveDeliveries!==true){container.append(el('p','Consegne Drive non disponibili al momento.','muted'));return;}
+ const feedback=el('p',null,'muted'),list=el('div',null,'gg-doc-tool');feedback.setAttribute('role','status');
+ const messages={'drive-denied':'Autorizza il file o la cartella selezionata in Google Drive.','external-permissions':'L’elemento ha già altre condivisioni su Drive. Scegli un file o una cartella privata.','not-deliverable':'Scegli un file scaricabile o una cartella privata di cui sei proprietario.','client-account':'Il cliente deve prima attivare il suo profilo con un indirizzo verificato.','link-drive':'Collega Google Drive dal pannello del titolare.','already-assigned':'Questo elemento è già in una consegna o revisione attiva.','drive-check':'Google Drive non ha confermato i permessi. Controlla prima di riprovare.'};
+ const msg=(t,bad=false)=>{feedback.textContent=t;feedback.classList.toggle('error',bad);};
+ const error=e=>messages[e?.reason]||'Operazione non riuscita. Riprova tra poco.';
+ let clients=new Map(),select;
+ const button=(label,fn)=>{const b=el('button',label,'ghost');b.type='button';b.onclick=fn;return b;};
+ if(owner){
+  const area=el('div',null,'gg-browser'),bar=el('div',null,'gg-top-actions'),rows=el('div',null,'gg-doc-tool');container.append(area);
+  const title=el('input');title.type='text';title.maxLength=140;title.placeholder='Titolo della consegna';title.setAttribute('aria-label','Titolo della consegna');
+  const label=el('label','Cliente ');select=el('select');const empty=el('option','Seleziona un cliente');empty.value='';select.append(empty);label.append(select);
+  const picked=el('p','Nessun elemento selezionato.','muted'),crumb=el('p','Il mio Drive','muted');
+  let chosen=null,need=null,folder=[],page=null,turn=0,frame=null,busy=false;
+  const deliver=button('Consegna al cliente',async()=>{
+   if(!chosen||!select.value||!title.value.trim()||busy)return;
+   const clientId=select.value, item=chosen, label=clients.get(clientId);
+   if(!window.confirm('Consegnare a '+label+'?\n\n'+item.name+(item.kind==='folder'?'\n\nIl cliente vedrà il contenuto della cartella, anche i file che aggiungerai in futuro.':'')))return;
+   busy=true;update();select.disabled=true;
+   try{await deliveryRequest('add',{clientId,fileId:item.id,title:title.value.trim(),confirm:true},signal);if(gone())return;chosen=null;need=null;title.value='';msg('Consegna visibile al cliente.');await refresh();}
+   catch(e){if(!gone())msg(error(e),true);}finally{busy=false;select.disabled=false;update();}
+  });
+  const choose=button('Aggiungi da Google Drive',()=>picker());
+  const authorize=button('Autorizza elemento',()=>{if(need)picker(need);});authorize.hidden=true;
+  const close=button('Chiudi selettore',()=>{frame?.remove();frame=null;close.hidden=true;});close.hidden=true;
+  const pickSpace=el('div',null,'gg-drive-picker-wrap');
+  const more=button('Altri elementi',()=>void browse(true));more.hidden=true;
+  const back=button('‹ Indietro',()=>{if(folder.length){folder.pop();void browse();}});
+  const here=button('Seleziona questa cartella',()=>{if(folder.length)void inspect(folder.at(-1));});
+  function update(){deliver.disabled=!chosen||!select.value||!title.value.trim()||busy;authorize.hidden=!need;picked.textContent=chosen?(chosen.kind==='folder'?'Cartella: ':'File: ')+chosen.name:'Nessun elemento selezionato.';}
+  select.onchange=()=>{finalClient=select.value;update();void refresh();};title.oninput=update;
+  async function inspect(item){
+   chosen=null;need=null;update();msg('Verifico i permessi su Drive…');
+   try{const r=await deliveryRequest('inspect',{fileId:item.id},signal);if(gone())return;chosen=r.item;title.value=chosen.name.slice(0,140);msg('Elemento pronto da consegnare.');}
+   catch(e){if(!gone()){if(e.reason==='drive-denied')need=item;msg(error(e),true);}}finally{if(!gone())update();}
+  }
+  function picker(item){
+   frame?.remove();frame=el('iframe');frame.title='Scegli un file o una cartella su Drive';frame.referrerPolicy='strict-origin-when-cross-origin';frame.className='gg-drive-picker-frame';
+   frame.src='/area-clienti/revisione-drive/?ui=dark&mode=delivery'+(item?'&video='+encodeURIComponent(item.id):'');pickSpace.replaceChildren(frame);close.hidden=false;
+  }
+  window.addEventListener('message',e=>{
+   if(gone()||e.origin!==origin||e.source!==frame?.contentWindow)return;
+   if(e.data?.kind==='gg-drive-video-picker-dialog'&&typeof e.data.open==='boolean'){frame.classList.toggle('gg-drive-picker-expanded',e.data.open);return;}
+   if(e.data?.kind==='gg-drive-video-picker-status'&&typeof e.data.text==='string'&&e.data.text.length<160){msg(e.data.text);return;}
+   if(e.data?.kind!=='gg-drive-video-picker'||!goodId(e.data.fileId))return;
+   close.click();void inspect({id:e.data.fileId});
+  },{signal});
+  async function browse(append=false){
+   const rev=++turn,cur=folder.at(-1);if(!append){page=null;rows.replaceChildren();}back.disabled=!cur;here.hidden=!cur;
+   crumb.textContent=cur?folder.map(x=>x.label).join(' / '):'Il mio Drive';
+   try{const r=await call(auth,'/api/reviews-drive/browse',{body:{...(cur?{folder:cur.id}:{}),...(append&&page?{after:page}:{})},signal});
+    if(gone()||rev!==turn)return;page=r.next;more.hidden=!page;
+    if(!append&&!r.items?.length)rows.append(el('p','Nessun elemento qui. Puoi usare Aggiungi da Google Drive.','muted'));
+    for(const z of r.items||[]){if(!goodId(z.id)||typeof z.label!=='string')continue;
+     rows.append(button((z.kind==='folder'?'Apri cartella: ':'Seleziona: ')+z.label,()=>{if(z.kind==='folder'){folder.push(z);void browse();}else void inspect(z);}));
+    }
+   }catch(e){if(!gone()&&rev===turn)rows.append(el('p',error(e),'muted'));}
+  }
+  bar.append(back,here,choose,authorize,close);area.append(label,title,picked,deliver,crumb,bar,rows,more,pickSpace);
+  try{const data=await call(auth,'/api/admin/clients',{signal});if(gone())return;
+   for(const c of data.clients||[]){if(!c.active||!goodId(c.id)||typeof c.label!=='string')continue;clients.set(c.id,c.label);const o=el('option',c.label);o.value=c.id;select.append(o);}
+   select.value=clients.has(finalClient)?finalClient:'';
+  }catch(e){if(!gone())msg('Non riesco a caricare i clienti.',true);}
+  update();void browse();
+ }
+ container.append(feedback,list);
+ let painting=0;
+ async function refresh(){
+  const stamp=++painting;list.replaceChildren(el('p','Caricamento…','muted'));
+  try{
+   const r=await deliveryRequest('list',{},signal);if(gone()||stamp!==painting)return;
+   list.replaceChildren();const visible=(r.items||[]).filter(i=>!owner||!select.value||i.clientId===select.value);
+   if(!visible.length){list.append(el('p','Nessuna consegna.','muted'));return;}
+   for(const i of visible){
+    if(!goodId(i.id)||!['drive','review'].includes(i.source)||typeof i.title!=='string')continue;
+    const c=el('article',null,'card gg-doc-tool'), actions=el('div',null,'gg-top-actions');
+    const desc=(i.kind==='folder'?'Cartella Drive':i.source==='review'?'Finale da revisione':'File Drive')+(owner&&clients.has(i.clientId)?' · '+clients.get(i.clientId):'');
+    c.append(el('h4',i.title),el('p',desc,'muted'));
+    if(i.state!=='check'){
+     actions.append(button(i.kind==='folder'?'Apri cartella su Drive':'Apri e scarica su Drive',async()=>{
+      try{const r=await deliveryRequest('open',{id:i.id,source:i.source},signal);if(gone()||stamp!==painting)return;
+       const u=new URL(r.url);if(u.origin!=='https://drive.google.com'||u.search||u.hash||u.username||u.password||!/^\/(?:drive\/folders\/[A-Za-z0-9_-]+|file\/d\/[A-Za-z0-9_-]+\/view)$/.test(u.pathname))throw Error('link');
+       const a=el('a',i.kind==='folder'?'Apri la cartella':'Vai al file finale');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';actions.replaceChildren(a);a.focus();
+      }catch(e){if(!gone())msg(error(e),true);}
+     }));
+    }else c.append(el('p','Permessi da verificare.','error'));
+    if(owner&&i.source==='drive')actions.append(button('Ritira consegna',async()=>{
+     if(!window.confirm('Revocare al cliente l’accesso a '+i.title+'? Il file o la cartella rimangono su Drive.'))return;
+     try{await deliveryRequest('revoke',{id:i.id,confirm:true},signal);if(!gone()){msg('Consegna ritirata.');await refresh();}}catch(e){if(!gone())msg(error(e),true);}
+    }));
+    if(owner&&i.source==='review')actions.append(button('Riporta in revisione',async()=>{
+     if(!window.confirm('Togliere questo video da Consegne e bloccare nuovamente il download in Drive?'))return;
+     try{await call(auth,'/api/reviews-drive/download',{body:{id:i.id,enabled:false,confirm:true},signal});if(!gone()){msg('Video rimosso dalle consegne.');await refresh();}}catch(e){if(!gone())msg(error(e),true);}
+    }));
+    c.append(actions);list.append(c);
+   }
+  }catch(e){if(!gone()&&stamp===painting)list.replaceChildren(el('p',error(e),'error'));}
+ }
+ await refresh();
+}
+
 async function render(){
  const p=$('dettaglio');closeAdminPanels();depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
  for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab||x.dataset.tab==='general'&&['quote','invoice'].includes(tab)));
@@ -195,6 +306,7 @@ async function render(){
  document.body.dataset.portalTab=tab;
  if(tab==='summary'&&account.role==='client'){const a=new AbortController();controller=a;clientOverview(p,a.signal);return;}
  if(['general','quote','invoice'].includes(tab))appendDocumentTabs(p);
+ if(tab==='finished'){const a=new AbortController();controller=a;void renderFinalDeliveries(p,a.signal);return;}
  if(tab==='general'){const a=new AbortController();controller=a;void renderGeneralDocuments(p,a.signal);return;}
  if(['quote','invoice'].includes(tab)){
   const category=tab;
@@ -288,14 +400,14 @@ async function render(){
  if(tab==='revision'&&caps?.reviews===true){moduleMount=mountReviews({container:p,role:account.role,preparationEnabled:caps?.reviewPreparation===true,request:(path,opts)=>call(auth,path,opts)});return;}
  if(tab!=='delivery'){const [heading,message]=descriptions[tab];p.append(el('h3',heading),el('p',message,'muted'));return;}
  if(caps?.nas===true){moduleMount=mountNativeDelivery({container:p,role:account.role,browseEnabled:caps?.nasBrowse===true,draftsEnabled:caps?.nasDrafts===true,onboardingEnabled:caps?.nasOnboarding===true,request:(path,opts)=>call(auth,path,opts)});return;}
- p.append(el('h3','Consegne NAS'),el('p','Verifica dell’accesso alle cartelle…','muted'));
+ p.append(el('h3','NAS file grezzi'),el('p','Verifica dell’accesso alle cartelle…','muted'));
  const abort=new AbortController();controller=abort;const current=()=>turn===depth&&account&&!abort.signal.aborted;
  try{
   try{const x=await call(gateway,'/api/session',{signal:abort.signal});if(x?.ok!==true)throw new ApiError(503);}
   catch(e){if(e.status!==401)throw e;await exchange(abort.signal);}
   if(current())moduleMount=mountNasPicker({container:p,gatewayOrigin:gateway,role:account.role});
  }catch(e){if(!current())return;const retry=el('button','Riprova','ghost');retry.type='button';retry.onclick=render;
-  p.replaceChildren(el('h3','Consegne NAS'),el('p','Il servizio consegne non è disponibile al momento. Nessun file è mostrato.','muted'),retry);}
+  p.replaceChildren(el('h3','NAS file grezzi'),el('p','Il servizio consegne non è disponibile al momento. Nessun file è mostrato.','muted'),retry);}
 }
 function driveAuthorizationURL(input){
  if(typeof input!=='string'||input.length>4096)return null;
@@ -372,7 +484,7 @@ async function ownerTools(){
     submit(f,'Elimina cliente');const result=el('p');result.setAttribute('role','status');f.append(result);
     f.onsubmit=e=>{e.preventDefault();const id=select.value,title=active.get(id);if(!title||!window.confirm('Eliminare il cliente e tutti i suoi profili di accesso?\n\n'+title+'\n\nI file e lo storico non saranno cancellati.'))return;
      void withForm(f,async()=>{try{await send('/api/admin/clients/remove',{id,label:title});if(account===who){await ownerTools();if(account===who){await render();status('area-status','Cliente eliminato e accessi revocati.');}}}
-     catch(e){if(account===who)result.textContent=e.status===409?'Revoca prima le consegne NAS e le revisioni ancora attive, poi riprova.':'Non riesco a eliminare il cliente. Aggiorna la pagina e riprova.';}});
+     catch(e){if(account===who)result.textContent=e.status===409?'Revoca prima le condivisioni attive in NAS file grezzi, Consegne e Revisioni video, poi riprova.':'Non riesco a eliminare il cliente. Aggiorna la pagina e riprova.';}});
     };
    }
   }
