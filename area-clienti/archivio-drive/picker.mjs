@@ -93,7 +93,7 @@ function mountInvoiceBrowser({request,container,target,status,changed,filed}){
  const save=btn('Salva come bozza',async()=>{
   if(!current||busy)return;
   const {clientId,category}=target(),picked=current;
-  if(category!=='invoice'||!id(clientId)||!window.confirm('Salvare una copia privata come bozza per '+changed()+'?\n\n'+picked.name+'\n\nIl PDF originale non viene modificato e il cliente non riceverà nulla.'))return;
+  if(category!=='invoice'||!id(clientId)||!window.confirm('Salvare una copia privata come bozza per '+changed()+'?\n\n'+picked.name+'\n\nIl PDF sarà in Fatture → Bozze. L’originale non cambia e il cliente non riceve nulla.'))return;
   busy=true;save.disabled=true;
   try{
    const r=await request('/api/drive/owner/import-invoice',{clientId,fileId:picked.id,confirm:true});
@@ -127,7 +127,7 @@ function mountInvoiceBrowser({request,container,target,status,changed,filed}){
     const folder=f.kind==='folder';
     li.append(btn((folder?'Apri cartella: ':'Seleziona PDF: ')+f.name,()=>{
      if(folder){stack=search?[f]:[...stack,f];search='';q.value='';void load();return;}
-     current=f;selection.textContent='PDF selezionato: '+f.name;save.disabled=busy;
+     current=f;selection.textContent='PDF selezionato: '+f.name;save.disabled=busy;save.scrollIntoView({block:'nearest'});
     }));list.append(li);
    }
   }catch(e){if(still())list.replaceChildren(node('p',e.message||'Non riesco a sfogliare Drive.'));}
