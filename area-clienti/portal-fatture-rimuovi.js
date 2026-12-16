@@ -28,7 +28,7 @@ const descriptions={
  invoice:['Fatture','L’archivio delle fatture non è ancora collegato a quest’area.']
 };
 class ApiError extends Error{constructor(status){super('Servizio non disponibile');this.status=status;}}
-const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/clients/remove','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/drive/owner/catalog-start','/api/drive/owner/catalog-status','/api/drive/owner/catalog-disconnect','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
+const allowed=new Map([[auth,new Set(['/api/config','/api/me','/api/auth/sign-in/email','/api/auth/sign-out','/api/admin/clients','/api/admin/clients/remove','/api/admin/invites','/api/auth/request-password-reset','/api/auth/reset-password','/api/invites/redeem','/api/gateway/assertion','/api/drive/owner/status','/api/drive/owner/start','/api/drive/owner/catalog-start','/api/drive/owner/catalog-status','/api/drive/owner/catalog-disconnect','/api/drive/owner/delivery-start','/api/drive/owner/delivery-status','/api/document-workflow','/api/document-workflow/attachments','/api/document-workflow/create','/api/document-workflow/update','/api/document-workflow/attach','/api/document-workflow/discard','/api/nas/assignments','/api/nas/admin/catalog','/api/nas/admin/browse','/api/nas/admin/draft','/api/nas/admin/draft/remove','/api/nas/admin/assignments','/api/nas/admin/assign','/api/nas/admin/revoke','/api/nas/admin/reconcile'])],[gateway,new Set(['/api/session','/api/session/challenge','/api/session/exchange','/api/session/logout'])]]);
 async function call(host,path,{body,signal,query}={}){
  const reviewRoute=host===auth&&/^\/api\/reviews(?:\/(?:create|feedback|approve|final|preview-download|revoke|preparation|[A-Za-z0-9_-]{1,100}\/feedback))?$/.test(path);
  const driveReviewRoute=host===auth&&/^\/api\/reviews-drive(?:\/(?:browse|inspect|assign|play|note|notes|note-status|note-reply|final|download|withdraw))?$/.test(path);
@@ -256,7 +256,20 @@ async function renderFinalDeliveries(container,signal){
     }
    }catch(e){if(!gone()&&rev===turn)rows.append(el('p',error(e),'muted'));}
   }
-  bar.append(back,here,choose,authorize,close);area.append(label,title,picked,deliver,crumb,bar,rows,more,pickSpace);
+  const wholeDrive=button('Collega tutto Drive per le consegne',async()=>{
+   if(wholeDrive.disabled)return;wholeDrive.disabled=true;
+   msg('Apertura dell’autorizzazione Google…');
+   try{
+    const x=await call(auth,'/api/drive/owner/delivery-start',{body:{},signal});
+    if(gone())return;
+    const target=driveAuthorizationURL(x?.url);
+    if(!target||!new URL(target).searchParams.get('scope')?.split(' ').includes('https://www.googleapis.com/auth/drive'))throw new ApiError(503);
+    location.assign(target);
+   }catch{if(!gone()){msg('Non riesco ad aprire l’autorizzazione Google. Riprova.',true);wholeDrive.disabled=false;}}
+  });
+  wholeDrive.hidden=true;
+  bar.append(back,here,choose,authorize,close,wholeDrive);area.append(label,title,picked,deliver,crumb,bar,rows,more,pickSpace);
+  void call(auth,'/api/drive/owner/delivery-status',{signal}).then(r=>{if(!gone()&&r?.enabled===true&&r.connected===false)wholeDrive.hidden=false;}).catch(()=>{});
   try{const data=await call(auth,'/api/admin/clients',{signal});if(gone())return;
    for(const c of data.clients||[]){if(!c.active||!goodId(c.id)||typeof c.label!=='string')continue;clients.set(c.id,c.label);const o=el('option',c.label);o.value=c.id;select.append(o);}
    select.value=clients.has(finalClient)?finalClient:'';
