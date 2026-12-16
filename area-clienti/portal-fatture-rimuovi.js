@@ -122,7 +122,7 @@ function appendDocumentTabs(container){
  container.append(n);
 }
 async function generalRequest(action,body,signal){
- if(!canUse||!['list','add','publish','hide','download'].includes(action))throw new ApiError(403);
+ if(!canUse||!['list','browse','add','publish','hide','download'].includes(action))throw new ApiError(403);
  const r=await fetch(auth+'/api/general-documents/'+action,{method:'POST',credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});
  if(!r.ok){const e=new ApiError(r.status);try{const d=await r.json();if(typeof d.error==='string'&&d.error.length<220)e.message=d.error;}catch{}throw e;}
  return action==='download'?r.blob():r.json();
@@ -134,8 +134,7 @@ async function renderGeneralDocuments(container,signal){
  const feedback=el('p',null,'muted'),list=el('div',null,'gg-doc-tool');feedback.setAttribute('role','status');
  const tired=()=>signal.aborted||account!==me;
  const msg=(v,err=false)=>{feedback.textContent=v;feedback.classList.toggle('error',err);};
- let select=null,form=null,serial=0;
- let uploadFile=null,uploadId=null;
+ let select=null,serial=0;
  if(owner){
   const row=el('label','Cliente ');select=el('select');row.append(select);container.append(row);
   const empty=el('option','Seleziona un cliente');empty.value='';select.append(empty);
@@ -143,21 +142,49 @@ async function renderGeneralDocuments(container,signal){
    for(const c of x.clients||[]){if(!c.active||!goodId(c.id)||typeof c.label!=='string')continue;const o=el('option',c.label);o.value=c.id;select.append(o);}
    select.value=Array.from(select.options).some(o=>o.value===generalClient)?generalClient:'';
   }catch{if(!tired())container.append(el('p','Non riesco a caricare i clienti.','error'));return;}
-  form=el('form');form.method='post';form.hidden=!select.value;
-  const fileLabel=el('label','File da caricare '),input=el('input');input.type='file';input.accept='.pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png';input.required=true;
-  const btn=el('button','Carica come bozza');btn.type='submit';fileLabel.append(input);form.append(fileLabel,el('small','PDF, Word, Excel, PowerPoint, JPG o PNG. Fino a 5 MB.'),btn);container.append(form);
-  select.onchange=()=>{generalClient=select.value;form.reset();uploadFile=null;uploadId=null;form.hidden=!generalClient;msg('');void refresh();};
-  form.onsubmit=e=>{e.preventDefault();const f=input.files?.[0],clientId=select.value;if(!f||!goodId(clientId))return;
-   if(f.size>5*1024*1024){msg('Il file supera il limite di 5 MB.',true);return;}
-   if(uploadFile!==f){uploadFile=f;uploadId=crypto.randomUUID();}
-   void withForm(form,async()=>{select.disabled=true;try{
-    msg('Caricamento su Drive in corso…');
-    const data=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(String(reader.result).split(',')[1]);reader.onerror=no;reader.readAsDataURL(f);});
-    await generalRequest('add',{clientId,operation:uploadId,name:f.name,data},signal);if(tired())return;
-    form.reset();uploadFile=null;uploadId=null;msg('Bozza salvata su Drive. Il cliente non la vede ancora.');await refresh();
-   }catch(e){if(!tired())msg(e.status===415?'Formato non supportato o file non valido.':e.message||'Il file non è stato caricato.',true);}
-   finally{select.disabled=false;}});
-  };
+  const explorer=el('section',null,'gg-browser'),bar=el('div',null,'gg-top-actions'),rows=el('div',null,'gg-doc-tool');
+  const crumb=el('p','Il mio Drive','muted');let stack=[],next=null,needle='',revision=0,opened=false,saving=false;
+  const btn=(label,fn)=>{const e=el('button',label,'ghost');e.type='button';e.onclick=fn;return e;};
+  const browseToggle=btn('Scegli da Google Drive',()=>{opened=!opened;explorer.hidden=!opened;browseToggle.textContent=opened?'Chiudi Google Drive':'Scegli da Google Drive';if(opened)void browse();});
+  browseToggle.hidden=!select.value;explorer.hidden=true;
+  const findForm=el('form'),search=el('input');search.type='search';search.placeholder='Cerca un documento per nome';search.setAttribute('aria-label','Cerca in Google Drive');search.maxLength=120;
+  const submit=el('button','Cerca');submit.type='submit';findForm.append(search,submit);
+  findForm.onsubmit=e=>{e.preventDefault();needle=search.value.trim();stack=[];void browse();};
+  const back=btn('‹ Indietro',()=>{if(needle){needle='';search.value='';stack=[];}else stack.pop();void browse();});
+  const more=btn('Carica altri risultati',()=>void browse(true));more.hidden=true;
+  bar.append(back);explorer.append(findForm,crumb,bar,rows,more);container.append(browseToggle,explorer);
+  select.onchange=()=>{generalClient=select.value;opened=false;explorer.hidden=true;stack=[];needle='';search.value='';++revision;browseToggle.textContent='Scegli da Google Drive';browseToggle.hidden=!generalClient;msg('');void refresh();};
+  async function browse(append=false){
+   const rev=++revision;if(!opened||tired())return;
+   const folder=stack.at(-1),after=append?next:null;
+   if(!append){next=null;rows.replaceChildren(el('p','Caricamento…','muted'));}more.hidden=true;
+   back.hidden=!folder&&!needle;crumb.textContent=needle?'Risultati: '+needle:folder?stack.map(x=>x.name).join(' / '):'Il mio Drive';
+   try{
+    const x=await generalRequest('browse',{...(folder?{folder:folder.id}:{}),...(after?{after}:{}),...(needle?{search:needle}:{})},signal);
+    if(tired()||rev!==revision)return;
+    if(!append)rows.replaceChildren();
+    next=x.next;more.hidden=!next;
+    if(!x.items?.length&&!append)rows.append(el('p','Nessun documento o cartella.','muted'));
+    for(const f of x.items||[]){
+     if(!goodId(f.id)||typeof f.name!=='string')continue;
+     if(f.kind==='folder'){rows.append(btn('Apri cartella: '+f.name,()=>{needle='';search.value='';stack.push(f);void browse();}));continue;}
+     if(f.kind!=='file')continue;
+     const operation=crypto.randomUUID();
+     const choice=btn('Aggiungi: '+f.name+(f.native?' (PDF)':''),async()=>{
+      const clientId=select.value;if(saving||!goodId(clientId))return;
+      saving=true;choice.disabled=true;select.disabled=true;
+      try{
+       msg('Aggiungo il documento da Drive…');
+       await generalRequest('add',{clientId,operation,fileId:f.id},signal);
+       if(tired())return;
+       opened=false;explorer.hidden=true;browseToggle.textContent='Scegli da Google Drive';
+       msg('Bozza aggiunta. Il cliente non la vede ancora.');await refresh();
+      }catch(e){if(!tired())msg(e.message||'Il documento non è stato aggiunto.',true);}
+      finally{saving=false;choice.disabled=false;select.disabled=false;}
+     });rows.append(choice);
+    }
+   }catch(e){if(!tired()&&rev===revision)rows.replaceChildren(el('p',e.message||'Non riesco a sfogliare Drive.','error'));}
+  }
  }
  container.append(feedback,list);
  const payload=()=>owner?{clientId:select.value}:{};
