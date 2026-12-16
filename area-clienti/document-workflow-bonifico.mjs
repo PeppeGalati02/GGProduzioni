@@ -19,7 +19,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
  result.setAttribute('role','status');selection.setAttribute('aria-label','Filtri dello stato');
  const intro=el('div');intro.append(el('p','SCRIVANIA TITOLARE','gg-kicker'),el('h3',quotes?'I tuoi preventivi':'Le tue fatture'),el('p',quotes?'Dalla bozza alla firma, per cliente.':'Dalla copia di cortesia al saldo.','muted'));
  const create=btn('Crea scheda di gestione',showNew,'gg-submit');
- tools.append(create,btn('PDF da Drive',()=>openDrive?.()));
+ tools.append(create);if(openDrive)tools.append(btn('PDF da Drive',()=>openDrive()));
  hero.append(intro,tools);if(!compact)host.append(hero);else host.classList.add('gg-quote-register');host.append(selection,result,details,records);container.prepend(host);
  let current='all',all=[],clients=[],chosen=null,active=false,detailGeneration=0;
  function say(x){if(!gone())result.textContent=x;}
@@ -122,6 +122,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
   if(row.lifecycle==='to_send')control.append(btn('Registra invio esterno',()=>void update('sent','unpaid',true)),btn('Riporta in bozza',()=>void update('draft')));
   if(row.lifecycle==='sent')control.append(btn(row.payment==='paid'?'Correggi: non saldata':'Segna come saldata',()=>void update('sent',row.payment==='paid'?'unpaid':'paid',true)));
   if(['signed','sent'].includes(row.lifecycle))return;
+  if(!quotes){if(!row.attachment_id)box.append(el('p','Per aggiungere una fattura con PDF, usa «Importa XML e crea copia di cortesia».','muted'));return;}
   try{
    const r=await call(root+'/attachments',undefined,{category,clientId:row.client_id});
    if(turn!==detailGeneration||gone()||chosen!==row.id)return;
