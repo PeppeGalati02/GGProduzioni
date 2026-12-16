@@ -1,16 +1,17 @@
-/* Night palette: site studio charcoal, warm copper accents, same mobile layout. */
+/* GG Produzioni portal. Palette sampled from the live site's hero, header and primary CTA. */
 @media screen{
 body.gg-night.gg-paper,body.gg-night.gg-paper-embed{
- color-scheme:dark;--paper:#211a18;--surface:#2b211e;--soft:#382b26;--ink:#fff5e9;--muted:#e1cbbd;--line:#6d5549;--rust:#ffbd83;--rust-dark:#ffd1a6;--rust-tint:#493024;
- --cream:var(--ink);--gg-cream:var(--ink);--gg-dim:var(--muted);--gg-coral:var(--rust);--gg-line:var(--line);--accent:var(--rust);--action-ink:#29160d;
- background:radial-gradient(ellipse at 86% 0%,#3b2923 0%,transparent 33rem),linear-gradient(130deg,#251b18 0%,#201a18 65%,#241c19 100%);color:var(--ink)
+ color-scheme:dark;--paper:#36231c;--surface:#3e281f;--soft:#503328;--ink:#fff8ef;--muted:#f0d7c6;--line:#926d5a;--rust:#ffbd75;--rust-dark:#ffd88e;--rust-tint:#633b28;
+ --cream:var(--ink);--gg-cream:var(--ink);--gg-dim:var(--muted);--gg-coral:var(--rust);--gg-line:var(--line);--accent:var(--rust);--action-ink:#3b2013;
+ background-color:#36231c;background-image:radial-gradient(ellipse at 76% 10%,#ae4621 0%,transparent 62%),linear-gradient(120deg,#47271d 0%,#71331f 48%,#47271d 100%);color:var(--ink)
 }
 body.gg-night.gg-paper>header.site-header{background:radial-gradient(ellipse at 87% 1%,#673521 0%,transparent 61%),linear-gradient(112deg,#30211c,#251c19);border-bottom:1px solid #6f4835}
 body.gg-night.gg-paper>header.site-header:after{border-color:#f5bc8b35;box-shadow:0 0 0 19px #fac69a13,0 0 0 38px #fac69a0b}
-body.gg-night.gg-paper>header .gg-brand small{color:#e8cdbb}
-body.gg-night.gg-paper>header strong{border-color:#866555;color:#ffddbe}
+body.gg-night.gg-paper>header .gg-brand small{color:#ffd88e}
+body.gg-night.gg-paper>header strong{border-color:#ffd88e;color:#fff8ef}
 body.gg-night.gg-paper .intro h1 em{color:var(--rust)}
-body.gg-night.gg-paper .intro small{color:var(--rust)}
+body.gg-night.gg-paper .intro small{color:#ffb77b}
+body.gg-night.gg-paper .intro p{color:#fff0df}
 body.gg-night.gg-paper .gg-top-actions{display:flex;align-items:center;gap:.32rem;flex:none}
 body.gg-night.gg-paper .gg-top-actions[hidden]{display:none}
 body.gg-night.gg-paper #area button.gg-icon-action{display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid #8e6e5e;background:#342522;color:#ffe1c1}
@@ -30,7 +31,7 @@ body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.g
 body.gg-night.gg-paper-embed button.ghost{color:#ffdcbb;border-color:#826657;background:#322622}
 body.gg-night.gg-paper #area button.gg-asset-name{color:var(--ink);background:transparent}
 body.gg-night.gg-paper #area :is(button.gg-recipient,button.gg-asset-name)[aria-pressed=true],body.gg-night.gg-paper-embed .gg-recipient[aria-pressed=true]{background:#513326;border-color:#a37257;color:#ffe0c0}
-body.gg-night.gg-paper :is(button,input,select,textarea,a,summary):focus-visible,body.gg-night.gg-paper-embed :is(button,input,select,textarea,a,summary):focus-visible{outline-color:#ffca98}
+body.gg-night.gg-paper :is(button,input,select,textarea,a,summary):focus-visible,body.gg-night.gg-paper-embed :is(button,input,select,textarea,a,summary):focus-visible{outline-color:#ffe078}
 body.gg-night.gg-paper :is(input:not([type=checkbox]),select,textarea),body.gg-night.gg-paper-embed :is(input:not([type=checkbox]),select,textarea){background:#211b19;color:#fff4e7;border-color:#8a6c5a}
 body.gg-night.gg-paper :is(input,textarea)::placeholder,body.gg-night.gg-paper-embed :is(input,textarea)::placeholder{color:#c8ab9a}
 body.gg-night.gg-paper :is(.error,[aria-invalid=true]){color:#ffb5a2}
@@ -58,7 +59,7 @@ body.gg-night.gg-paper #area .gg-doc-extras .gg-doc-tool{margin:.35rem 0}
 body.gg-night.gg-paper #area .gg-doc-extras{margin-top:.65rem}
 body.gg-night.gg-paper #area .gg-doc-tool>summary{color:#ffcfaa}
 body.gg-night.gg-paper #area .gg-doc-tool:first-of-type:not(.gg-doc-extras)>summary{font-weight:780}
-body.gg-night.gg-paper-embed{background:#2b211e}
+body.gg-night.gg-paper-embed{background:var(--surface)}
 body.gg-night.gg-paper-embed :is(.gg-editor-card,.gg-drive-controls,.documents-list li){background:#332621;color:var(--ink);border-color:var(--line)}
 body.gg-night.gg-paper-embed :is(.facdoc,.invoice,.quote-doc){color:#26211f}
 @media(max-width:390px){body.gg-night.gg-paper #area .topline{gap:.35rem}body.gg-night.gg-paper #area #profile{font-size:clamp(1.35rem,5.1vw,1.8rem)}body.gg-night.gg-paper #area .gg-top-actions{gap:.24rem}body.gg-night.gg-paper #area #chiudi{padding-inline:.38rem}}
@@ -71,11 +72,18 @@ body.gg-night.gg-paper-embed #editor-content button:not(.ghost):not([aria-presse
 }
 
 @media screen{
-/* Original public-site orange; lighter copper remains text-only on dark surfaces. */
-body.gg-night.gg-paper,body.gg-night.gg-paper-embed{--site-orange:#a9340b;--site-orange-hover:#8f2d0a;--site-orange-text:#fffdfa}
-body.gg-night.gg-paper>header.site-header{background:radial-gradient(ellipse at 78% 83%,rgba(247,116,38,.22),transparent 42%),linear-gradient(120deg,#a9340b 0%,#8f2d0a 48%,#b6400d 100%)}
-body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area .gg-review-card .gg-drive-watch-link,body.gg-night.gg-paper #area nav button[data-tab][aria-pressed=true],body.gg-night.gg-paper #area button.gg-icon-action[aria-expanded=true],body.gg-night.gg-paper-embed #editor-content button[type=submit],body.gg-night.gg-paper-embed #editor-output button:not(.ghost),body.gg-night.gg-paper-embed #pick{background:var(--site-orange);color:var(--site-orange-text);border-color:#de693b}
+/* Orange frame, cream CTA and copper text follow the public site. */
+body.gg-night.gg-paper,body.gg-night.gg-paper-embed{--site-orange:#a9340b;--site-cream:#ffe078;--site-cream-hover:#fff2df}
+body.gg-night.gg-paper>header.site-header{background:radial-gradient(ellipse at 78% 83%,rgba(247,116,38,.22),transparent 42%),linear-gradient(120deg,var(--site-orange) 0%,#8f2d0a 45%,#b6400d 100%)}
+body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area .gg-review-card .gg-drive-watch-link,body.gg-night.gg-paper #area nav button[data-tab][aria-pressed=true],body.gg-night.gg-paper #area button.gg-icon-action[aria-expanded=true],body.gg-night.gg-paper-embed #editor-content button[type=submit],body.gg-night.gg-paper-embed #editor-output button:not(.ghost),body.gg-night.gg-paper-embed #pick{background:var(--site-cream);color:var(--action-ink);border-color:var(--site-cream)}
 body.gg-night.gg-paper-embed .gg-quote-choices{display:flex;flex-wrap:wrap;gap:.45rem}
 body.gg-night.gg-paper-embed .gg-quote-choices[hidden]{display:none}
 body.gg-night.gg-paper-embed #editor-output .gg-editor-delivery button.ghost{color:#ffdcbb;border-color:#826657;background:#322622}
+}
+@media screen{
+body.gg-night.gg-paper .intro h1 em{font-family:Georgia,serif;color:#ffd88e}
+body.gg-night.gg-paper #area :is(.gg-top-panel a,.gg-overview-icon,.gg-overview-arrow){color:#ffd88e}
+body.gg-night.gg-paper #area .gg-overview-link:hover{border-color:var(--site-cream)}
+body.gg-night.gg-paper :is(.access-column button:not(.ghost),#area .gg-submit,#area .gg-review-card .gg-drive-watch-link):not(:disabled):hover,
+body.gg-night.gg-paper-embed :is(#pick,#editor-content button[type=submit],#editor-output button:not(.ghost)):not(:disabled):hover{background:var(--site-cream-hover);color:var(--action-ink);border-color:var(--site-cream-hover)}
 }
