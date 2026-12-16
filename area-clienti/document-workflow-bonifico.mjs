@@ -25,14 +25,15 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
  function say(x){if(!gone())result.textContent=x;}
  const client=id=>clients.find(x=>x.id===id);
  const status=r=>r.lifecycle==='sent'?r.payment||'unpaid':r.lifecycle;
- async function refresh(forced){
+ async function refresh(forced,{reveal=false}={}){
   try{
    const r=await call(root,undefined,{category});
    if(gone())return;
    all=(Array.isArray(r?.items)?r.items:[]).filter(x=>ident(x.id)&&ident(x.client_id)&&text(x.title)&&typeof x.lifecycle==='string');
    if(forced===null)chosen=null;else if(forced)chosen=forced;
    if(!all.some(x=>x.id===chosen))chosen=null;
-   drawList();if(chosen)void showDetails(all.find(x=>x.id===chosen));
+   const row=all.find(x=>x.id===chosen);if(reveal&&row)current=status(row);
+   drawList();if(row){void showDetails(row);if(reveal)details.scrollIntoView({block:'start'});}
   }catch{say('Impossibile aggiornare il registro.');}
  }
  function drawList(){
@@ -92,6 +93,21 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
    },'gg-submit');
    offer.disabled=!row.attachment_id;control.append(offer);
    if(!row.attachment_id)box.append(el('p','Prima della consegna, collega il PDF di questo cliente.','muted'));
+  }
+  if(!quotes&&['draft','to_send'].includes(row.lifecycle)&&ident(row.attachment_id)){
+   const send=btn('Invia al cliente',async()=>{
+    if(active||gone()||chosen!==row.id)return;
+    const who=client(row.client_id)?.label??'questo cliente';
+    if(!confirm('Rendere visibile «'+row.title+'» a '+who+'? Il portale invierà la notifica se attiva.'))return;
+    active=true;send.disabled=true;
+    try{
+     const r=await call('/api/drive/documents/publish',{clientId:row.client_id,category:'invoice',fileId:row.attachment_id});
+     if(r?.state!=='visible')throw Error();
+     say('Fattura visibile nel portale del cliente.');await refresh(row.id,{reveal:true});
+    }catch{say('Invio non confermato. La bozza resta nel registro: controlla il PDF.');}
+    finally{active=false;send.disabled=false;}
+   },'gg-submit');
+   control.append(send);
   }
   if(row.lifecycle==='draft'){
    if(!quotes||!compact||!offerEnabled)control.append(btn(quotes?'Segna da firmare':'Segna da inviare',()=>void update(quotes?'awaiting_signature':'to_send')));
