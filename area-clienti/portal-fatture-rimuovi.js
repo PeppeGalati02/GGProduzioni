@@ -201,7 +201,7 @@ async function renderFinalDeliveries(container,signal){
  container.append(el('h3','Consegne'),el('p',owner?'Consegna un file o una cartella di Google Drive, oppure sposta qui un video finale da Revisioni video.':'Qui trovi i file e le cartelle finali che GG Produzioni ti ha consegnato.','muted'));
  if(caps?.driveDeliveries!==true){container.append(el('p','Consegne Drive non disponibili al momento.','muted'));return;}
  const feedback=el('p',null,'muted'),list=el('div',null,'gg-doc-tool');feedback.setAttribute('role','status');
- const messages={'public-link':'Su Drive è attivo «Chiunque abbia il link»: scegli un elemento privato oppure disattiva il link su Drive.','drive-denied':'Autorizza il file o la cartella selezionata in Google Drive.','external-permissions':'L’elemento ha già altre condivisioni su Drive. Scegli un file o una cartella privata.','not-deliverable':'Scegli un file scaricabile o una cartella privata di cui sei proprietario.','client-account':'Il cliente deve prima attivare il suo profilo con un indirizzo verificato.','link-drive':'Collega Google Drive dal pannello del titolare.','already-assigned':'Questo elemento è già in una consegna o revisione attiva.','drive-check':'Google Drive non ha confermato i permessi. Controlla prima di riprovare.'};
+ const messages={'needs-authorization':'La cartella è privata. Premi «Autorizza elemento» per dare al portale accesso soltanto a questo elemento.','public-link':'Su Drive è attivo «Chiunque abbia il link»: scegli un elemento privato oppure disattiva il link su Drive.','drive-denied':'Autorizza il file o la cartella selezionata in Google Drive.','external-permissions':'L’elemento ha già altre condivisioni su Drive. Scegli un file o una cartella privata.','not-deliverable':'Scegli un file scaricabile o una cartella privata di cui sei proprietario.','client-account':'Il cliente deve prima attivare il suo profilo con un indirizzo verificato.','link-drive':'Collega Google Drive dal pannello del titolare.','already-assigned':'Questo elemento è già in una consegna o revisione attiva.','drive-check':'Google Drive non ha confermato i permessi. Controlla prima di riprovare.'};
  const msg=(t,bad=false)=>{feedback.textContent=t;feedback.classList.toggle('error',bad);};
  const error=e=>messages[e?.reason]||'Operazione non riuscita. Riprova tra poco.';
  let clients=new Map(),select;
@@ -232,7 +232,7 @@ async function renderFinalDeliveries(container,signal){
   async function inspect(item){
    chosen=null;need=null;update();msg('Verifico i permessi su Drive…');
    try{const r=await deliveryRequest('inspect',{fileId:item.id},signal);if(gone())return;chosen=r.item;title.value=chosen.name.slice(0,140);msg('Elemento pronto da consegnare.');}
-   catch(e){if(!gone()){if(e.reason==='drive-denied')need=item;msg(error(e),true);}}finally{if(!gone())update();}
+   catch(e){if(!gone()){if(['drive-denied','needs-authorization'].includes(e.reason))need=item;msg(error(e),true);}}finally{if(!gone())update();}
   }
   function picker(item){
    frame?.remove();frame=el('iframe');frame.title='Scegli un file o una cartella su Drive';frame.referrerPolicy='strict-origin-when-cross-origin';frame.className='gg-drive-picker-frame';
