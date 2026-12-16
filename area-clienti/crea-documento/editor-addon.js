@@ -43,7 +43,7 @@ async function mountDirectPDF({paper,category,container}){
  function extract(){
   function visit(n){
    if(n.nodeType===3)return n.textContent;
-   if(n.nodeType!==1||n.matches('button,input,select,textarea,canvas'))return null;
+   if(n.nodeType!==1||n.matches('button,input,select,textarea,canvas,.gg-owner-signature-preview'))return null;
    const tag=n.tagName.toLowerCase(), node={tag};
    if(n.classList.length)node.cls=Array.from(n.classList).join(' ');
    if(tag==='img')return node;

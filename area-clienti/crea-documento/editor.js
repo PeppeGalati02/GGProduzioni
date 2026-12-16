@@ -160,6 +160,9 @@ function signedQuotePaper(x){
  box.append(el('h4','5. Firme e accettazione formale'));
  const columns=el('div','','sign-line'),supplier=el('section',''),client=el('section','');
  supplier.append(el('b','IL FORNITORE'),el('p','Giuseppe Galati · GG Produzioni'),el('p','Firma fornitore'));
+ if(ownerQuoteSignature){
+  const img=el('img','', 'gg-owner-signature-preview');img.alt='Firma di Giuseppe Galati';img.width=144;img.height=57;img.src=ownerQuoteSignature;supplier.append(img);
+ }
  client.append(el('b','IL CLIENTE'),el('p','Nome / Ragione sociale: '+r.who),el('p','Indirizzo: '+(r.address||'—')),el('p','P. IVA / C. F.: '+(r.fiscal||'—')));
  if(x.signed)client.append(pngPreview(x.signed.first,'Firma di accettazione del cliente'));else client.append(el('p','Firma del cliente'));
  columns.append(supplier,client);box.append(columns,el('h4','Approvazione specifica delle clausole'),el('p',m.approval));
@@ -176,6 +179,7 @@ function height(){
  if(window.parent===window)return;
  window.parent.postMessage({type:'gg-docs-height',height:Math.ceil(host.getBoundingClientRect().height+18)},location.origin);
 }
+let ownerQuoteSignature=null;
 async function boot(){
  if(location.origin!=='https://ggproduzioni.it')return;
  const query=new URLSearchParams(location.search);
@@ -186,6 +190,9 @@ async function boot(){
   if(!x.ok||((await x.json()).role)!=='owner'){status.textContent='Questa sezione è riservata al titolare.';return;}
   status.textContent='';
   if(category==='quote'){
+   const sig=await fetch('https://accesso.ggproduzioni.it/api/drive/owner/quote-signature-image',{credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)}).catch(()=>null);
+   if(sig?.ok){const {image}=await sig.json();if(typeof image==='string'&&image.length<4900&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(image)){const preview=new Image();preview.src=image;try{await preview.decode();ownerQuoteSignature=image;}catch{}}}
+   if(!ownerQuoteSignature){status.textContent='Firma del titolare temporaneamente non disponibile. Ricarica dal pannello prima di creare il preventivo.';return;}
    buildQuote(content,'',quote=>{out.replaceChildren(signedQuotePaper({quote,signed:null}));if(typeof mountDirectPDF==='function')void mountDirectPDF({paper:out.firstElementChild,category,container:out});out.tabIndex=-1;out.focus();height();});
   }else{
    content.append(el('h3','Copia di cortesia da XML'),el('p','L’XML viene letto solo nel browser. Questa funzione non emette né invia la fattura allo SdI.','muted'));
