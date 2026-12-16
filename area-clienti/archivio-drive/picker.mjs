@@ -1,14 +1,14 @@
 import {mountDocuments} from '../documents-panel.mjs?v=1';
 const portal='https://ggproduzioni.it', auth='https://accesso.ggproduzioni.it';
 const scope='https://www.googleapis.com/auth/drive.file';
-const routes=new Set(['/api/me','/api/admin/clients','/api/drive/owner/picker/config','/api/drive/owner/picker/draft']);
+const routes=new Set(['/api/general-documents/browse','/api/drive/owner/import-invoice','/api/me','/api/admin/clients','/api/drive/owner/picker/config','/api/drive/owner/picker/draft']);
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 async function request(path,body){
  if(location.origin!==portal||!routes.has(path))throw Error('Unavailable');
  const r=await fetch(auth+path,{credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
   ...(body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})});
- if(!r.ok||!r.headers.get('content-type')?.startsWith('application/json'))throw Error('Unavailable');
- return r.json();
+ if(!r.headers.get('content-type')?.startsWith('application/json'))throw Error('Servizio non disponibile.');
+ const d=await r.json();if(!r.ok)throw Error(typeof d.error==='string'?d.error:'Servizio non disponibile.');return d;
 }
 export function normalizeSelection(docs){
  if(!Array.isArray(docs)||docs.length!==1)return null;
@@ -26,10 +26,11 @@ export async function connectPicker({request,loadGoogle,ui,apiWindow,activeOrigi
   let current=0;let config;
   async function loadTarget(){
    const turn=++current;
-   ui.ready(false);config=null;
+   ui.ready(false);config=null;ui.closeInvoiceBrowser?.();
    const target=ui.target();
    void ui.documents?.();
-   if(!clients.some(c=>c.id===target.clientId)||!['quote','invoice'].includes(target.category))return;
+   if(!clients.some(c=>c.id===target.clientId)||!['quote','invoice'].includes(target.category)){ui.status('Scegli un cliente per aggiungere un PDF.');return;}
+   if(target.category==='invoice'&&ui.invoiceBrowser){ui.ready(true);ui.status('Sfoglia tutto il tuo Drive o cerca un PDF. L’originale resta dov’è.');return;}
    try{
     const c=await request('/api/drive/owner/picker/config',target);
     if(turn!==current)return;
@@ -40,6 +41,7 @@ export async function connectPicker({request,loadGoogle,ui,apiWindow,activeOrigi
   }
   ui.change(loadTarget);
   ui.click(()=>{
+   if(ui.target().category==='invoice'&&ui.isReady()&&ui.invoiceBrowser){ui.invoiceBrowser();return;}
    const c=config,turn=current;
    if(!c||!ui.isReady())return;
    ui.ready(false);
@@ -77,6 +79,63 @@ export async function connectPicker({request,loadGoogle,ui,apiWindow,activeOrigi
   await loadTarget();
  }catch{ui.status('Impossibile verificare l’accesso. Torna al pannello e accedi di nuovo.');}
 }
+function mountInvoiceBrowser({request,container,target,status,changed,filed}){
+ const node=(tag,t,cls)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(cls)e.className=cls;return e;};
+ const btn=(title,fn)=>{const b=node('button',title,'gg-recipient');b.type='button';b.onclick=fn;return b;};
+ const bar=node('div',null,'gg-recipients'),row=node('div',null,'gg-recipients'),trail=node('p','Il mio Drive'),list=node('div'),selection=node('p');
+ const q=node('input');q.type='search';q.placeholder='Cerca per nome in tutto Drive';q.maxLength=120;q.setAttribute('aria-label','Cerca PDF in tutto Google Drive');
+ let stack=[],search='',after=null,turn=0,current=null,busy=false;
+ const clear=()=>{current=null;selection.textContent='';save.disabled=true;};
+ const home=btn('Il mio Drive',()=>{stack=[];search='';q.value='';void load();});
+ const back=btn('Su di una cartella',()=>{stack.pop();search='';q.value='';void load();});
+ const find=btn('Cerca',()=>{search=q.value.trim();void load();});
+ q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click();}};
+ const save=btn('Salva come bozza',async()=>{
+  if(!current||busy)return;
+  const {clientId,category}=target(),picked=current;
+  if(category!=='invoice'||!id(clientId)||!window.confirm('Salvare una copia privata come bozza per '+changed()+'?\n\n'+picked.name+'\n\nIl PDF originale non viene modificato e il cliente non riceverà nulla.'))return;
+  busy=true;save.disabled=true;
+  try{
+   const r=await request('/api/drive/owner/import-invoice',{clientId,fileId:picked.id,confirm:true});
+   const now=target();if(now.clientId!==clientId||now.category!==category)return;
+   if(r.state==='draft'){status('PDF importato come bozza. Nulla è stato inviato.');filed(r.workflowId);}
+   else if(r.state==='existing'){status('Questo PDF è già presente per il cliente.');filed(r.workflowId);}
+   else throw Error('Importazione non confermata.');
+   clear();
+  }catch(e){if(target().clientId===clientId&&target().category==='invoice')status(e.message||'Importazione non riuscita.');}
+  finally{busy=false;save.disabled=!current;}
+ });
+ const more=btn('Carica altri risultati',()=>void load(true));more.hidden=true;
+ bar.append(q,find);row.append(home,back);container.append(bar,row,trail,list,more,selection,save);clear();
+ async function load(append=false){
+  if(append&&!after)return;
+  const tick=++turn,key=target().clientId;
+  const still=()=>tick===turn&&target().clientId===key&&target().category==='invoice';
+  if(!append){clear();list.replaceChildren(node('p','Carico i PDF e le cartelle…'));after=null;}
+  const base=stack.at(-1)?.id??'root';back.disabled=!stack.length||!!search;
+  trail.textContent=search?'Risultati in tutto Drive: '+search:['Il mio Drive',...stack.map(f=>f.name)].join(' / ');
+  more.disabled=true;
+  try{
+   const r=await request('/api/general-documents/browse',{folder:base,pdfOnly:true,...(search?{search}:{}),...(append?{after}:{})});if(!still())return;
+   if(!append)list.replaceChildren();
+   after=typeof r.next==='string'?r.next:null;more.hidden=!after;
+   const items=Array.isArray(r.items)?r.items:[];
+   if(!append&&!items.length)list.append(node('p','Nessun PDF o cartella. Prova a cercare per nome.'));
+   for(const f of items){
+    if(!id(f.id)||typeof f.name!=='string')continue;
+    const li=node('div',null,'gg-recipients');
+    const folder=f.kind==='folder';
+    li.append(btn((folder?'Apri cartella: ':'Seleziona PDF: ')+f.name,()=>{
+     if(folder){stack=search?[f]:[...stack,f];search='';q.value='';void load();return;}
+     current=f;selection.textContent='PDF selezionato: '+f.name;save.disabled=busy;
+    }));list.append(li);
+   }
+  }catch(e){if(still())list.replaceChildren(node('p',e.message||'Non riesco a sfogliare Drive.'));}
+  finally{if(still())more.disabled=false;}
+ }
+ void load();return {destroy(){turn++;container.replaceChildren();}};
+}
+
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
  const client=$('client'),category=$('category'),pick=$('pick');
@@ -107,7 +166,10 @@ if(typeof document!=='undefined'){
  for(const b of $('drive-kind').querySelectorAll('button'))b.onclick=()=>{category.value=b.dataset.value;mark();category.onchange?.();};
  const documents=mountDocuments({container:$('controls'),owner:true,target:ui.target});
  ui.documents=()=>documents.refresh();
- let loading;
+ let loading,browser;
+ const browserBox=document.createElement('section');browserBox.className='gg-drive-controls';browserBox.hidden=true;pick.after(browserBox);
+ ui.invoiceBrowser=()=>{browser?.destroy();browserBox.hidden=false;browser=mountInvoiceBrowser({request,container:browserBox,target:ui.target,status:ui.status,changed:()=>client.selectedOptions[0]?.textContent??'questo cliente',filed:workflowId=>{void ui.documents();if(window.parent!==window)window.parent.postMessage({type:'gg-invoice-imported',workflowId},portal);}});};
+ ui.closeInvoiceBrowser=()=>{browser?.destroy();browser=null;browserBox.hidden=true;};
  const loadScript=url=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=reject;document.head.append(s);});
  const loadGoogle=()=>loading??=(Promise.all([loadScript('https://apis.google.com/js/api.js'),loadScript('https://accounts.google.com/gsi/client')]).then(()=>new Promise((ok,no)=>window.gapi.load('picker',{callback:ok,onerror:no,timeout:10000,ontimeout:no}))).catch(e=>{loading=null;throw e;}));
  void connectPicker({request,loadGoogle,ui,apiWindow:window,activeOrigin:location.origin});
