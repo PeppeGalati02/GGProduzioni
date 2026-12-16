@@ -87,3 +87,61 @@ body.gg-night.gg-paper #area .gg-overview-link:hover{border-color:var(--site-cre
 body.gg-night.gg-paper :is(.access-column button:not(.ghost),#area .gg-submit,#area .gg-review-card .gg-drive-watch-link):not(:disabled):hover,
 body.gg-night.gg-paper-embed :is(#pick,#editor-content button[type=submit],#editor-output button:not(.ghost)):not(:disabled):hover{background:var(--site-cream-hover);color:var(--action-ink);border-color:var(--site-cream-hover)}
 }
+
+/* Toggle buttons keep the same transparent surface in both states. */
+:where(body.gg-paper,body.gg-paper-embed) {
+ --gg-toggle-off:#8c6f5e; --gg-toggle-on:#a9360b; --gg-toggle-text:#44271b;
+ --gg-toggle-hover:#6e2b14;
+}
+:where(body.gg-night.gg-paper,body.gg-night.gg-paper-embed) {
+ --gg-toggle-off:#a28474; --gg-toggle-on:#f8caaa; --gg-toggle-text:#fff1e7;
+ --gg-toggle-hover:#ffdcc4;
+}
+body.gg-paper.gg-night #area :is(button[data-tab][aria-pressed],button[aria-pressed],button.gg-icon-action[aria-expanded]),
+body.gg-paper-embed.gg-night main :is(button.gg-recipient[aria-pressed],button[aria-pressed]) {
+ background:transparent; color:var(--gg-toggle-text); border:1px solid var(--gg-toggle-off);
+ box-shadow:none;
+}
+body.gg-paper.gg-night #area :is(button[data-tab][aria-pressed],button[aria-pressed])[aria-pressed=true],
+body.gg-paper.gg-night #area button.gg-icon-action[aria-expanded=true],
+body.gg-paper-embed.gg-night main :is(button.gg-recipient[aria-pressed],button[aria-pressed])[aria-pressed=true] {
+ background:transparent; color:var(--gg-toggle-text); border-color:var(--gg-toggle-on);
+ box-shadow:inset 0 0 0 1px var(--gg-toggle-on);font-weight:750;
+}
+body.gg-paper.gg-night #area :is(button[data-tab][aria-pressed],button[aria-pressed],button.gg-icon-action[aria-expanded]):hover,
+body.gg-paper-embed.gg-night main :is(button.gg-recipient[aria-pressed],button[aria-pressed]):hover {
+ border-color:var(--gg-toggle-hover);
+}
+body.gg-paper.gg-night #area :is(button[aria-pressed],button.gg-icon-action[aria-expanded]):focus-visible,
+body.gg-paper-embed.gg-night main button[aria-pressed]:focus-visible {
+ outline:2px solid var(--gg-toggle-on);outline-offset:3px;
+}
+
+/* Toggle buttons keep the same transparent surface in both states. */
+:where(body.gg-paper,body.gg-paper-embed) {
+ --gg-toggle-off:#8c6f5e; --gg-toggle-on:#a9360b; --gg-toggle-text:#44271b;
+ --gg-toggle-hover:#6e2b14;
+}
+:where(body.gg-night.gg-paper,body.gg-night.gg-paper-embed) {
+ --gg-toggle-off:#a28474; --gg-toggle-on:#f8caaa; --gg-toggle-text:#fff1e7;
+ --gg-toggle-hover:#ffdcc4;
+}
+body.gg-paper:not(.gg-night) #area :is(button[data-tab][aria-pressed],button[aria-pressed],button.gg-icon-action[aria-expanded]),
+body.gg-paper-embed:not(.gg-night) main :is(button.gg-recipient[aria-pressed],button[aria-pressed]) {
+ background:transparent; color:var(--gg-toggle-text); border:1px solid var(--gg-toggle-off);
+ box-shadow:none;
+}
+body.gg-paper:not(.gg-night) #area :is(button[data-tab][aria-pressed],button[aria-pressed])[aria-pressed=true],
+body.gg-paper:not(.gg-night) #area button.gg-icon-action[aria-expanded=true],
+body.gg-paper-embed:not(.gg-night) main :is(button.gg-recipient[aria-pressed],button[aria-pressed])[aria-pressed=true] {
+ background:transparent; color:var(--gg-toggle-text); border-color:var(--gg-toggle-on);
+ box-shadow:inset 0 0 0 1px var(--gg-toggle-on);font-weight:750;
+}
+body.gg-paper:not(.gg-night) #area :is(button[data-tab][aria-pressed],button[aria-pressed],button.gg-icon-action[aria-expanded]):hover,
+body.gg-paper-embed:not(.gg-night) main :is(button.gg-recipient[aria-pressed],button[aria-pressed]):hover {
+ border-color:var(--gg-toggle-hover);
+}
+body.gg-paper:not(.gg-night) #area :is(button[aria-pressed],button.gg-icon-action[aria-expanded]):focus-visible,
+body.gg-paper-embed:not(.gg-night) main button[aria-pressed]:focus-visible {
+ outline:2px solid var(--gg-toggle-on);outline-offset:3px;
+}
