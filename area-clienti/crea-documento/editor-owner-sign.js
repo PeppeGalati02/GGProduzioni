@@ -19,66 +19,44 @@ const eur=c=>Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format
 const footer1='GG PRODUZIONI · Videomaker & Filmmaker';
 const footer2='ggproduzioni.it · AREA CLIENTI';
 function decimal(value){const v=value.trim().replace(',','.');if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(v))return null;const [a,b='']=v.split('.');return Number(a)*100+Number(b.padEnd(2,'0'));}
-function invoiceData(raw){
- if(raw.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(raw))throw Error('XML non supportato.');
- const xml=new DOMParser().parseFromString(raw,'application/xml'),root=xml.documentElement;
- if(xml.querySelector('parsererror')||root.localName!=='FatturaElettronica')throw Error('Scegli un XML FatturaPA non firmato.');
- const all=(n,k)=>Array.from(n?.children||[]).filter(x=>x.localName===k);
- const one=(n,k)=>all(n,k)[0];
- const t=(n,k)=>one(n,k)?.textContent.trim()||'';
- const fields=(n,pairs)=>pairs.map(([label,tag])=>[label,t(n,tag)]).filter(x=>x[1]);
- const flat=(n,prefix='')=>Array.from(n?.children||[]).flatMap(x=>{
-  if(x.localName==='Attachment')return [];
-  const label=prefix+x.localName.replace(/([a-z])([A-Z])/g,'$1 $2');
-  return x.children.length?flat(x,label+' / '):x.textContent.trim()?[ [label,x.textContent.trim()] ]:[];
+async function mountInvoiceUpload(){
+ const api='https://accesso.ggproduzioni.it';
+ const options={credentials:'include',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'};
+ content.append(el('h3','Carica il PDF della fattura'),el('p','Seleziona il PDF scaricato dall’Agenzia delle Entrate. Sarà salvato senza modifiche nella cartella Drive del cliente, come bozza privata.','muted'));
+ const result=el('p','','muted');result.setAttribute('role','status');
+ const clientsResponse=await fetch(api+'/api/admin/clients',{...options,signal:AbortSignal.timeout(12000)});
+ if(!clientsResponse.ok)throw Error('Elenco clienti non disponibile.');
+ const data=await clientsResponse.json();
+ if(!Array.isArray(data.clients))throw Error('Elenco clienti non disponibile.');
+ const clients=data.clients.filter(x=>(x?.active===true||x?.active===1)&&typeof x.label==='string'&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x.id));
+ if(!clients.length){content.append(el('p','Nessun cliente attivo.','muted'));return;}
+ const client=select([['','Scegli un cliente'],...clients.map(x=>[x.id,x.label])]);
+ const upload=input('file','');upload.accept='.pdf,application/pdf';
+ const max=8*1024*1024;let operation=crypto.randomUUID();
+ const save=button('Salva PDF su Drive come bozza',async()=>{
+  const file=upload.files?.[0], selected=client.value;
+  if(!file||!clients.some(c=>c.id===selected)||file.size<32||file.size>max||!/\.pdf$/i.test(file.name))return;
+  upload.disabled=client.disabled=save.disabled=true; result.textContent='Salvo il PDF originale su Drive…';
+  let saved=false;
+  try{
+   const form=new FormData();form.append('clientId',selected);form.append('operation',operation);form.append('pdf',file,file.name);
+   const response=await fetch(api+'/api/drive/owner/generated-pdf',{...options,method:'POST',body:form,signal:AbortSignal.timeout(60000)});
+   const j=await response.json().catch(()=>({}));
+   if(!response.ok||j.state!=='draft'||j.lifecycle!=='draft'||typeof j.name!=='string')throw Error(j.error||'Salvataggio non confermato. Controlla l’archivio prima di riprovare.');
+   result.textContent='PDF originale salvato su Drive: '+j.name+'. La bozza non è visibile al cliente.';
+   saved=true;upload.value='';
+   if(window.parent!==window)window.parent.postMessage({type:'gg-docs-saved'},location.origin);
+  }catch(e){result.textContent=e.name==='TimeoutError'?'Salvataggio non confermato. Controlla l’archivio prima di riprovare.':e.message||'Salvataggio non riuscito.';}
+  finally{upload.disabled=client.disabled=false;if(saved)operation=crypto.randomUUID();sync(false);height();}
  });
- const bodies=all(root,'FatturaElettronicaBody');if(bodies.length!==1)throw Error('Impossibile stampare più fatture insieme: usa un XML con una sola fattura.');
- const head=one(root,'FatturaElettronicaHeader'),body=bodies[0],general=one(body,'DatiGenerali'),gen=one(general,'DatiGeneraliDocumento'),goods=one(body,'DatiBeniServizi');
- const no=t(gen,'Numero'),date=t(gen,'Data'),currency=t(gen,'Divisa');
- if(!no||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^[A-Z]{3}$/.test(currency))throw Error('Mancano numero, data o divisa validi nell’XML.');
- const money=v=>/^-?\d{1,15}(?:[.]\d{1,8})?$/.test(v)?Intl.NumberFormat('it-IT',{style:'currency',currency,minimumFractionDigits:2,maximumFractionDigits:Math.max(2,(v.split('.')[1]||'').replace(/0+$/,'').length)}).format(Number(v)):v;
- const labels=[['N.','NumeroLinea'],['Descrizione','Descrizione'],['Qtà','Quantita'],['U.M.','UnitaMisura'],['Prezzo unitario','PrezzoUnitario'],['Sconto / magg.','ScontoMaggiorazione'],['IVA / natura','AliquotaIVA'],['Totale riga','PrezzoTotale']];
- const rows=all(goods,'DettaglioLinee');
- if(rows.length>500)throw Error('Il file supera il limite di 500 righe.');
- const parties=['CedentePrestatore','CessionarioCommittente'].map(k=>{
-  const part=one(head,k),an=one(one(part,'DatiAnagrafici'),'Anagrafica');
-  return {name:t(an,'Denominazione')||[t(an,'Nome'),t(an,'Cognome')].filter(Boolean).join(' '),rows:flat(part)};
- });
- const extra=[];
- for(const n of Array.from(head?.children||[]).filter(x=>!['CedentePrestatore','CessionarioCommittente'].includes(x.localName)))extra.push([n.localName,flat(n)]);
- for(const n of Array.from(general?.children||[]).filter(x=>x!==gen))extra.push([n.localName,flat(n)]);
- for(const n of Array.from(gen?.children||[]).filter(x=>!['Numero','Data','Divisa','TipoDocumento','ImportoTotaleDocumento'].includes(x.localName))){
-  extra.push([n.localName,n.children.length?flat(n):[[n.localName,n.textContent.trim()]]]);
+ function sync(reset=true){
+  if(reset){operation=crypto.randomUUID();result.textContent='';}
+  const file=upload.files?.[0], valid=!!file&&file.size>=32&&file.size<=max&&/\.pdf$/i.test(file.name);
+  save.disabled=!valid||!client.value;
+  if(file&&!valid)result.textContent='Scegli un PDF fino a 8 MB.';
  }
- for(const n of Array.from(body.children).filter(x=>x!==general&&x!==goods&&x.localName!=='DatiPagamento'))extra.push([n.localName,flat(n)]);
- return {no,date,currency,meta:fields(gen,[['Tipo documento','TipoDocumento'],['Data','Data'],['Numero','Numero'],['Divisa','Divisa']]),parties,
- total:money(t(gen,'ImportoTotaleDocumento')),labels:labels.map(x=>x[0]),
- lines:rows.map(row=>labels.map(([label,k])=>k==='ScontoMaggiorazione'?all(row,k).map(x=>[t(x,'Tipo'),t(x,'Percentuale')?t(x,'Percentuale')+'%':'',money(t(x,'Importo'))].filter(Boolean).join(' ')).join('; '):k==='AliquotaIVA'?[t(row,k)?t(row,k)+'%':'',t(row,'Natura')].filter(Boolean).join(' · '):['PrezzoTotale','PrezzoUnitario'].includes(k)?money(t(row,k)):t(row,k))),
- lineExtras:rows.map(r=>[t(r,'NumeroLinea'),Array.from(r.children).filter(x=>!labels.some(y=>y[1]===x.localName)&&x.localName!=='Natura').flatMap(x=>x.children.length?flat(x,x.localName+' / '):[[x.localName,x.textContent.trim()]])]),
- summaries:all(goods,'DatiRiepilogo').map(x=>flat(x)),
- payments:all(body,'DatiPagamento').map(x=>flat(x)),extra};
-}
-function makeInvoice(data){
- const paper=el('section','','invoice gg-paper gg-fattura');
- paper.append(ggBanner('Fattura', 'di cortesia', 'COPIA DA XML / '+(data.no||''))); function facts(parent,found){const dl=el('dl','','gg-data');for(const [k,v] of found){if(v){dl.append(el('dt',k),el('dd',v))}}if(dl.children.length)parent.append(dl);}
- facts(paper,data.meta);
- const parties=el('div','','gg-parties');for(const [i,p] of data.parties.entries()){const box=el('section','','gg-box');box.append(el('small',i?'CESSIONARIO / COMMITTENTE':'CEDENTE / PRESTATORE'));if(p.name)box.append(el('h4',p.name));facts(box,p.rows.filter(([k,v])=>!k.endsWith('Denominazione')||v!==p.name).map(([k,v])=>[k.replace('Dati Anagrafici / ','').replace('Id Fiscale IVA / Id Paese','Paese IVA').replace('Id Fiscale IVA / Id Codice','Partita IVA').replace('Anagrafica / ','').replace('Sede / ','').replace('Codice Fiscale','Codice fiscale'),v]));parties.append(box);}paper.append(parties);
- if(data.lines.length){
-  paper.append(el('h4','Dettaglio beni e servizi'));
-  const wrap=el('div','','gg-table-wrap'),table=el('table',''),head=table.createTHead().insertRow();
-  data.labels.forEach((v,i)=>{if(data.lines.some(r=>r[i]))head.append(el('th',v));});
-  const body=table.createTBody();for(const row of data.lines){const tr=body.insertRow();row.forEach((v,i)=>{if(data.lines.some(r=>r[i]))tr.append(el('td',v));});}
-  wrap.append(table);paper.append(wrap);
- }
- function group(title,lists){if(!lists.some(x=>x.some(y=>y[1])))return;paper.append(el('h4',title));for(const list of lists)facts(paper,list);}
- group('Riepilogo IVA',data.summaries);
- if(data.total)paper.append(el('p','Totale documento da XML · '+data.total,'gg-doc-total'));
- group('Dati pagamento',data.payments);
- for(const [id,rows] of data.lineExtras)group('Ulteriori dati · riga '+id,[rows]);
- for(const [title,rows] of data.extra)group(title.replace(/([a-z])([A-Z])/g,'$1 $2'),[rows]);
- paper.append(el('p','Copia di cortesia generata dall’XML. Questa pagina non emette né invia una fattura allo SdI e non verifica lo stato di trasmissione.','muted'));
- paper.append(button('Stampa / salva in PDF',()=>printPaper(paper,'Fattura-'+data.no),'ghost'));
- return paper;
+ field(content,'Cliente per il salvataggio',client);field(content,'PDF dell’Agenzia delle Entrate (fino a 8 MB)',upload);
+ content.append(save,result);upload.onchange=()=>sync();client.onchange=()=>sync();sync();height();
 }
 function buildQuote(panel,name,onReady){
  const form=el('form','','quote-form'),grid=el('div','','quote-fields'),lines=el('div',''),tot=el('p','','quote-total'),note=el('p','','muted');
@@ -194,17 +172,7 @@ async function boot(){
    if(sig?.ok){const {image}=await sig.json();if(typeof image==='string'&&image.length<4900&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(image)){const preview=new Image();preview.src=image;try{await preview.decode();ownerQuoteSignature=image;}catch{}}}
    if(!ownerQuoteSignature){status.textContent='Firma del titolare temporaneamente non disponibile. Ricarica dal pannello prima di creare il preventivo.';return;}
    buildQuote(content,'',quote=>{out.replaceChildren(signedQuotePaper({quote,signed:null}));if(typeof mountDirectPDF==='function')void mountDirectPDF({paper:out.firstElementChild,category,container:out});out.tabIndex=-1;out.focus();height();});
-  }else{
-   content.append(el('h3','Copia di cortesia da XML'),el('p','L’XML viene letto solo nel browser. Questa funzione non emette né invia la fattura allo SdI.','muted'));
-   const up=input('file','');up.accept='.xml,text/xml,application/xml';field(content,'Carica XML FatturaPA',up);
-   up.onchange=async()=>{
-    out.replaceChildren();status.textContent='';
-    const x=up.files?.[0];if(!x)return;
-    if(x.size>1500000||!x.name.toLowerCase().endsWith('.xml')){status.textContent='Scegli un file XML fino a 1,5 MB.';return;}
-    try{const parsed=invoiceData(await x.text());out.replaceChildren(makeInvoice(parsed));if(typeof mountDirectPDF==='function')void mountDirectPDF({paper:out.firstElementChild,category,container:out});out.tabIndex=-1;out.focus();height();}
-    catch(e){status.textContent=e.message||'Il file non è leggibile.';}
-   };
-  }
+  }else await mountInvoiceUpload();
  }catch{status.textContent='Impossibile verificare l’accesso. Riprova dal pannello.';}
 }
 new ResizeObserver(height).observe(host);

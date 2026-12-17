@@ -122,7 +122,7 @@ export function mountDocumentWorkflow({container,category,request,role='owner',o
   if(row.lifecycle==='to_send')control.append(btn('Registra invio esterno',()=>void update('sent','unpaid',true)),btn('Riporta in bozza',()=>void update('draft')));
   if(row.lifecycle==='sent')control.append(btn(row.payment==='paid'?'Correggi: non saldata':'Segna come saldata',()=>void update('sent',row.payment==='paid'?'unpaid':'paid',true)));
   if(['signed','sent'].includes(row.lifecycle))return;
-  if(!quotes){if(!row.attachment_id)box.append(el('p','Per aggiungere una fattura con PDF, usa «Importa XML e crea copia di cortesia».','muted'));return;}
+  if(!quotes){if(!row.attachment_id)box.append(el('p','Per aggiungere una fattura con PDF, usa «Carica PDF dell’Agenzia delle Entrate».','muted'));return;}
   try{
    const r=await call(root+'/attachments',undefined,{category,clientId:row.client_id});
    if(turn!==detailGeneration||gone()||chosen!==row.id)return;

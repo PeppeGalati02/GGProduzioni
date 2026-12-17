@@ -1,7 +1,7 @@
 import {mountDriveVideoReviews} from './drive-video-reviews.mjs?v=consegne1';
 import {renderQuoteSignatures} from './quote-signature-panel.mjs?v=1';
 import {mountReviews} from './reviews-panel.mjs?v=4';
-import {mountDocumentWorkflow} from './document-workflow-bonifico.mjs?v=solo-xml-fatture-20261216';
+import {mountDocumentWorkflow} from './document-workflow-bonifico.mjs?v=fatture-pdf-originale-20261217';
 import {mountDocuments} from './documents-fatture-rimuovi.mjs';
 import {mountNativeDelivery} from './native-delivery.mjs?v=gg-studio-3';
 import {mountNasPicker} from './nas-picker-client.mjs';
@@ -366,10 +366,10 @@ async function render(){
     },{signal:abort.signal});
     return f;
    };
-   const editor=el('details',null,'gg-doc-tool'),summary=el('summary',category==='quote'?'Nuovo preventivo':'Importa XML e crea copia di cortesia');
+   const editor=el('details',null,'gg-doc-tool'),summary=el('summary',category==='quote'?'Nuovo preventivo':'Carica PDF dell’Agenzia delle Entrate');
    editor.append(summary);
    editor.addEventListener('toggle',()=>{
-    if(editor.open&&!editor.querySelector('iframe'))editor.append(frameFor(category==='quote'?'Compilatore preventivo':'Copia di cortesia da XML',base+'crea-documento/?tipo='+category));
+    if(editor.open&&!editor.querySelector('iframe'))editor.append(frameFor(category==='quote'?'Compilatore preventivo':'Caricamento PDF della fattura',base+'crea-documento/?tipo='+category+(category==='invoice'?'&versione=pdf-originale-20261217':'')));
    });
    p.append(editor);
    if(category==='invoice'&&caps?.drivePicker===true){
@@ -610,4 +610,3 @@ setInterval(check,60000);
   catch(e){if(e.status!==401)throw e;login();}
  }catch{caps=null;clear();login('L’area clienti non è ancora attiva. Le consegne e i documenti non sono disponibili.',true);}
 })();
-
