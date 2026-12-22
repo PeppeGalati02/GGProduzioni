@@ -63,63 +63,79 @@
   </script>
   <link rel="icon" type="image/png" sizes="400x400" href="public/assets/favicon.png?v=gg-mark-20261116" />
   <link rel="apple-touch-icon" href="public/assets/favicon.png?v=gg-mark-20261116" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css?v=privacy-copy-20261116" />
   <link rel="stylesheet" href="consent.css" />
   <link rel="stylesheet" href="vertical.css?v=20261210-2" />
+  <link rel="stylesheet" href="cinema.css?v=story-2">
+  <link rel="stylesheet" href="elegance.css?v=2">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="GG Produzioni — Giuseppe Galati, studio videografico"><img src="/public/assets/logo-bianco.png" alt=""><span class="brand-signature"><strong>GG PRODUZIONI</strong><small>GIUSEPPE GALATI · VIDEO</small></span></a>
+    <a class="brand" href="#home" aria-label="GG Produzioni — Giuseppe Galati, studio videografico"><img src="public/assets/logo-bianco.png" alt=""><span class="brand-signature"><strong>GG PRODUZIONI</strong><small>GIUSEPPE GALATI · VIDEO</small></span></a>
     <button class="menu-toggle" aria-label="Apri il menu" aria-expanded="false"><span></span><span></span></button>
     <nav class="nav-links" aria-label="Navigazione principale">
-      <a href="#come-lavoro">Come lavoro</a><a href="#racconti">Lavori</a><a href="#studio">Studio</a><a href="https://ggproduzioni.it/area-clienti/">Area clienti</a><a class="nav-contact" href="https://wa.me/393791627645" target="_blank" rel="noopener noreferrer">Parliamone <span>↗</span></a>
+      <a href="#come-lavoro">Come lavoro</a><a href="#racconti">Lavori</a><a href="#studio">Studio</a><a href="https://ggproduzioni.it/area-clienti/">Area clienti</a><a class="nav-contact" href="https://wa.me/393791627645" target="_blank" rel="noopener noreferrer">Parliamone <span>↗︎</span></a>
     </nav>
   </header>
   <div class="page-progress" aria-hidden="true"><span></span></div>
   <main>
-    <section class="hero" id="home">
-      <div class="hero-grain"></div><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-lines" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="hero-fade" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> Storie visive ad alto impatto</p>
-        <h1><span class="headline-line">Se non si fa</span><span class="headline-line accent"><em>notare,</em></span><span class="headline-line">non esiste.</span></h1>
-        <div class="hero-bottom"><p>Trasformiamo la tua visione in storie che conquistano il pubblico e le raccontiamo attraverso website e social.</p><a href="#come-lavoro" class="gg-cta gg-primary">Scopri come lavoro</a></div>
+    <section id="home" class="cinema" aria-label="Il film di GG Produzioni">
+      <span class="cine-anchor" id="come-lavoro"></span>
+      <span class="cine-anchor" id="servizi"></span>
+      <span class="cine-anchor" id="riprese"></span>
+      <span class="cine-anchor" id="montaggio"></span>
+      <span class="cine-anchor" id="consegna"></span>
+      <div class="cine-stage">
+        <video class="cine-film" muted playsinline disablepictureinpicture preload="auto" aria-describedby="cine-summary" aria-label="Dalla chiamata alla consegna"></video>
+        <p id="cine-summary" class="cine-hidden">Giuseppe chiude una chiamata, prende le chiavi e carica l’attrezzatura in auto. Attraversa la città per filmare una chitarrista al tramonto. A casa inserisce la scheda SD nel computer, monta il videoclip e lo invia al cliente.</p>
+        <div class="cine-intro">
+          <h1>Se non si fa<br><em>notare,</em><br>non esiste.</h1>
+          <a class="cine-start" href="#come-lavoro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2v19M4 13l8 8 8-8"/></svg>
+            <span>Scorri per iniziare</span>
+          </a>
+        </div>
+        <div class="cine-story" data-align="left" data-position="low" aria-hidden="true">
+          <div class="cine-story-content">
+            <div class="cine-story-eyebrow"><span class="cine-story-label"></span></div>
+            <h2 class="cine-story-title"><span></span><span></span></h2>
+            <p class="cine-story-detail"></p>
+          </div>
+        </div>
+        <div class="cine-controls" role="group" aria-label="Controlli del film">
+          <button type="button" class="cine-play" aria-label="Riproduci il film" title="Riproduci il film">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+              <path class="play-icon" d="M7 4L20 12 7 20Z"/>
+              <path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+              <path class="replay-icon" d="M3 4v6h6M3 10a9 9 0 1 1 1 7" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </button>
+          <button type="button" class="cine-audio" title="Riproduci con audio" aria-label="Riproduci con audio" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path class="audio-off" d="m16 10 5 5m0-5-5 5"/>
+              <path class="audio-on" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>
+            </svg>
+          </button>
+          <div class="cine-info" aria-hidden="true">
+            <span class="cine-index">01</span><span class="cine-name">La chiamata</span>
+          </div>
+          <div class="cine-track">
+            <div class="cine-line"></div>
+            <input type="range" min="0" max="1000" value="0" aria-label="Posizione nel film">
+          </div>
+          <output class="cine-time" aria-hidden="true">00:00</output>
+          <a class="cine-skip" href="#racconti">Vai ai lavori <svg aria-hidden="true" viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l11 11M4 14h10V4"/></svg></a>
+        </div>
+        <p class="cine-error" hidden>Il film non è disponibile. <a href="#racconti">Guarda i lavori</a></p>
       </div>
-      <div class="hero-side">GG <span>—</span> STUDIO VIDEO</div>
-      <div class="hero-caption">Visione, ritmo, identità.</div>
-      <a href="#studio" class="scroll-switch" aria-label="Scorri verso il basso"><span class="scroll-switch-label">SCORRI PER AVANZARE</span><span class="scroll-switch-icon">↓</span></a>
     </section>
-
-    <section class="gg-profile section" id="studio" aria-labelledby="gg-profile-heading">
-      <div class="gg-profile-frame">
-        <figure class="gg-profile-image"><img src="/public/assets/giuseppe-galati.jpg" alt="Giuseppe Galati durante una ripresa" loading="lazy"><div class="gg-profile-matte" aria-hidden="true"></div><span class="gg-profile-reticle" aria-hidden="true"></span><span class="gg-profile-tape" aria-hidden="true"><i></i> GG PRODUZIONI <b>FRAME 01</b></span></figure>
-        <div class="gg-profile-copy"><p class="gg-kicker"><span></span> GIUSEPPE GALATI · VIDEOMAKER</p><h2 id="gg-profile-heading">Una storia può farci <em>sentire.</em></h2><p>Con GG Produzioni realizzo video e servizi fotografici per eventi e brand a Cosenza, a Vibo Valentia e nel resto della Calabria. Cerco il dettaglio che rende tua una storia: un gesto, un’attesa, uno sguardo che dice tutto senza bisogno di parole.</p><a class="gg-cta gg-primary" href="#racconti">Guarda i miei lavori</a></div>
-      </div>
-    </section>
-
-    <span id="servizi" class="gg-legacy-anchor"></span>
-    <section id="come-lavoro" class="gg-studio" aria-labelledby="titolo-processo"><div class="gg-wrap"><header class="gg-room-head"><div class="gg-kicker"><span></span> DIETRO LE QUINTE</div><h2 id="titolo-processo">Dal set al<br><em>video finito.</em></h2><p>Scorri per seguire riprese, montaggio e consegna, oppure scegli da dove iniziare.</p></header>
-<div class="gg-overview"><img src="model-cover.svg" alt="Un modellino dello studio con la videocamera sul set, il monitor di montaggio e l’incontro con il cliente." width="1100" height="660">
-<a class="gg-point gg-point-set" href="#riprese" aria-label="Vai alle riprese">01</a><a class="gg-point gg-point-edit" href="#montaggio" aria-label="Vai al montaggio">02</a><a class="gg-point gg-point-out" href="#consegna" aria-label="Vai alla consegna">03</a></div>
-<div class="gg-camera-grid"><div class="gg-camera gg-scene" data-scene="overview" data-beat="0" aria-label="Anteprima interattiva del processo di lavoro">
-  <div class="gg-camera-screen">
-    <svg viewBox="0 0 1100 660" aria-hidden="true" focusable="false"><use href="model-cover.svg#gg-model"></use></svg>
-    <span class="gg-shot-badge" aria-hidden="true">GG STUDIO / PIANTA</span>
-    <div class="gg-camera-points"><a class="gg-point gg-point-set" href="#riprese" aria-label="Vai alle riprese">01</a><a class="gg-point gg-point-edit" href="#montaggio" aria-label="Vai al montaggio">02</a><a class="gg-point gg-point-out" href="#consegna" aria-label="Vai alla consegna">03</a></div>
-    <div class="gg-fx" aria-hidden="true"><div class="gg-focus"></div><div class="gg-record"><i></i> REC</div><div class="gg-frames"><i></i><i></i><i></i></div><div class="gg-tracks"><i></i><i></i><i></i><b></b></div><div class="gg-grade"><i></i><i></i><i></i></div><div class="gg-check"><i></i><i></i><i></i></div></div>
-  </div>
-</div><div class="gg-camera-content"><nav class="gg-stage-nav" aria-label="Fasi di lavoro"><a href="#riprese" class="gg-cta"><b>01</b> Riprese</a><a href="#montaggio" class="gg-cta"><b>02</b> Montaggio</a><a href="#consegna" class="gg-cta"><b>03</b> Consegna</a></nav>
-<div class="gg-scenes"><article class="gg-scene" id="riprese" data-scene="riprese" data-beat="0"><div class="gg-shot"><svg viewbox="101 257 292 200" aria-hidden="true" focusable="false"><use href="model-cover.svg#gg-model"></use></svg><span class="gg-shot-badge">CAM A / 01</span><div class="gg-fx" aria-hidden="true"><div class="gg-focus"></div><div class="gg-record"><i></i> REC</div><div class="gg-frames"><i></i><i></i><i></i></div><div class="gg-tracks"><i></i><i></i><i></i><b></b></div><div class="gg-grade"><i></i><i></i><i></i></div><div class="gg-check"><i></i><i></i><i></i></div></div></div><div class="gg-scene-body"><p class="gg-kicker">01 / RIPRESE</p><h3>Sul set</h3><p class="gg-lead">Scelgo luce, movimento e inquadrature. Poi lascio spazio a quello che succede davvero.</p><div class="gg-beats" aria-label="Passaggi: Riprese"><button type="button" aria-pressed="true" aria-controls="riprese-b0" data-beat-button="0">Pre-produzione</button><button type="button" aria-pressed="false" aria-controls="riprese-b1" data-beat-button="1">Inquadratura</button><button type="button" aria-pressed="false" aria-controls="riprese-b2" data-beat-button="2">Registrazione</button><button type="button" aria-pressed="false" aria-controls="riprese-b3" data-beat-button="3">Dettagli</button></div><div class="gg-beat-copy"><div id="riprese-b0" data-beat-copy="0" tabindex="-1"><h4>Pre-produzione</h4><p>Prima di girare ci confrontiamo su obiettivo, stile e formati. Da lì preparo con te il piano delle riprese: cosa raccontare, dove girare e quali scene non possono mancare.</p></div><div id="riprese-b1" data-beat-copy="1" tabindex="-1"><h4>Inquadratura</h4><p>Scelgo il punto di vista e la luce in base a quello che deve arrivare a chi guarda.</p></div><div id="riprese-b2" data-beat-copy="2" tabindex="-1"><h4>Registrazione</h4><p>Giro le scene principali, curo audio e movimento. Sul set tengo d’occhio sia le persone sia quello che succede intorno.</p></div><div id="riprese-b3" data-beat-copy="3" tabindex="-1"><h4>Dettagli</h4><p>Cerco i piccoli gesti e le riprese di copertura che in montaggio daranno respiro alla storia.</p></div></div><a class="gg-back" href="#come-lavoro">Torna alle tre fasi</a></div></article><article class="gg-scene" id="montaggio" data-scene="montaggio" data-beat="0"><div class="gg-shot"><svg viewbox="413 183 321 220" aria-hidden="true" focusable="false"><use href="model-cover.svg#gg-model"></use></svg><span class="gg-shot-badge">GG STUDIO / 02</span><div class="gg-fx" aria-hidden="true"><div class="gg-focus"></div><div class="gg-record"><i></i> REC</div><div class="gg-frames"><i></i><i></i><i></i></div><div class="gg-tracks"><i></i><i></i><i></i><b></b></div><div class="gg-grade"><i></i><i></i><i></i></div><div class="gg-check"><i></i><i></i><i></i></div></div></div><div class="gg-scene-body"><p class="gg-kicker">02 / MONTAGGIO</p><h3>In studio</h3><p class="gg-lead">In timeline decido cosa tenere, dove tagliare e quando lasciare respirare la scena.</p><div class="gg-beats" aria-label="Passaggi: Montaggio"><button type="button" aria-pressed="true" aria-controls="montaggio-b0" data-beat-button="0">Selezione</button><button type="button" aria-pressed="false" aria-controls="montaggio-b1" data-beat-button="1">Montaggio</button><button type="button" aria-pressed="false" aria-controls="montaggio-b2" data-beat-button="2">Colore e suono</button></div><div class="gg-beat-copy"><div id="montaggio-b0" data-beat-copy="0" tabindex="-1"><h4>Selezione</h4><p>Rivedo le riprese e scelgo le inquadrature che tengono insieme la storia.</p></div><div id="montaggio-b1" data-beat-copy="1" tabindex="-1"><h4>Montaggio</h4><p>Costruisco il ritmo: tagli, immagini e suono si rispondono senza interrompere il racconto.</p></div><div id="montaggio-b2" data-beat-copy="2" tabindex="-1"><h4>Colore e suono</h4><p>Rifinisco i colori, gli incarnati e l’audio: il film trova la sua atmosfera.</p></div></div><a class="gg-back" href="#come-lavoro">Torna alle tre fasi</a></div></article><article class="gg-scene" id="consegna" data-scene="consegna" data-beat="0"><div class="gg-shot"><svg viewbox="568 322 323 221" aria-hidden="true" focusable="false"><use href="model-cover.svg#gg-model"></use></svg><span class="gg-shot-badge">OUT / 03</span><div class="gg-fx" aria-hidden="true"><div class="gg-focus"></div><div class="gg-record"><i></i> REC</div><div class="gg-frames"><i></i><i></i><i></i></div><div class="gg-tracks"><i></i><i></i><i></i><b></b></div><div class="gg-grade"><i></i><i></i><i></i></div><div class="gg-check"><i></i><i></i><i></i></div></div></div><div class="gg-scene-body"><p class="gg-kicker">03 / CONSEGNA</p><h3>Con il cliente</h3><p class="gg-lead">Rivediamo il risultato, poi preparo ogni versione per il posto in cui sarà vista.</p><div class="gg-beats" aria-label="Passaggi: Consegna"><button type="button" aria-pressed="true" aria-controls="consegna-b0" data-beat-button="0">Revisione</button><button type="button" aria-pressed="false" aria-controls="consegna-b1" data-beat-button="1">Consegna</button><button type="button" aria-pressed="false" aria-controls="consegna-b2" data-beat-button="2">Pubblicazione</button></div><div class="gg-beat-copy"><div id="consegna-b0" data-beat-copy="0" tabindex="-1"><h4>Revisione</h4><p>Ti mostro il montaggio. Raccogliamo le osservazioni e rifiniamo i dettagli concordati.</p></div><div id="consegna-b1" data-beat-copy="1" tabindex="-1"><h4>Consegna</h4><p>Ti invio il film definitivo e i formati del progetto: per esempio un master orizzontale e i tagli verticali.</p></div><div id="consegna-b2" data-beat-copy="2" tabindex="-1"><h4>Pubblicazione</h4><p>Quando è prevista nel progetto, preparo e pubblico i contenuti sui canali concordati.</p></div></div><a class="gg-back" href="#come-lavoro">Torna alle tre fasi</a></div></article></div></div></div></div></section>
     <span id="lavori" class="gg-legacy-anchor"></span>
-    <section class="film-scroll" id="racconti" data-video-scroll aria-label="Storie in movimento">
+    <section class="film-scroll" id="racconti" aria-labelledby="titolo-lavori" data-video-scroll>
       <div class="film-stage">
         <div class="film-media"><video class="film-video" muted playsinline loop preload="none" aria-label="Video di un progetto GG Produzioni"></video><div class="film-vignette"></div><div class="film-grain"></div></div>
-        <div class="film-heading"><span>GG PRODUZIONI · STORIE IN MOVIMENTO</span><h2>Ogni progetto<br>ha il suo <em>ritmo.</em></h2><button class="film-sound-toggle desktop-sound-toggle" type="button" aria-pressed="false" aria-label="Attiva l’audio dei video">♪ <span>Audio off</span></button></div>
+        <div class="film-heading"><span>GG PRODUZIONI · STORIE IN MOVIMENTO</span><h2 id="titolo-lavori">Ogni progetto<br>ha il suo <em>ritmo.</em></h2><button class="film-sound-toggle desktop-sound-toggle" type="button" aria-pressed="false" aria-label="Attiva l’audio dei video">♪ <span>Audio off</span></button></div>
         <button class="film-sound-toggle mobile-sound-toggle" type="button" aria-pressed="false" aria-label="Attiva l’audio del video">♪ <span>Audio off</span></button>
         <div class="film-chapter" aria-live="polite"><h3>Le emozioni di un evento.</h3><p>Non solo la giornata. Le persone, l’attesa, quello che vorrai ricordare.</p></div>
         <div class="film-progress"><i></i></div>
@@ -127,14 +143,21 @@
       </div>
     </section>
 
+    <section class="gg-profile section" id="studio" aria-labelledby="gg-profile-heading">
+      <div class="gg-profile-frame">
+        <figure class="gg-profile-image"><img src="public/assets/giuseppe-galati.jpg" alt="Giuseppe Galati durante una ripresa" loading="lazy"><div class="gg-profile-matte" aria-hidden="true"></div><span class="gg-profile-reticle" aria-hidden="true"></span><span class="gg-profile-tape" aria-hidden="true"><i></i> GG PRODUZIONI <b>FRAME 01</b></span></figure>
+        <div class="gg-profile-copy"><p class="gg-kicker"><span></span> GIUSEPPE GALATI · VIDEOMAKER</p><h2 id="gg-profile-heading">Una storia può farci <em>sentire.</em></h2><p>Con GG Produzioni realizzo video e servizi fotografici per eventi e brand a Cosenza, a Vibo Valentia e nel resto della Calabria. Cerco il dettaglio che rende tua una storia: un gesto, un’attesa, uno sguardo che dice tutto senza bisogno di parole.</p><a class="gg-cta gg-primary" href="#racconti">Guarda i miei lavori</a></div>
+      </div>
+    </section>
+
     <section class="google-reviews section" id="recensioni" aria-labelledby="google-reviews-title" data-google-reviews>
       <div class="google-reviews-copy reveal">
         <h2 id="google-reviews-title">Recensioni<br><em>dei clienti.</em></h2>
         <p class="google-reviews-description">Opinioni autentiche, raccolte su Google.</p>
-        <a class="google-reviews-link" data-google-review-cta href="https://g.page/r/CTQF45_VqypYEBM/review" target="_blank" rel="noopener noreferrer">Lascia una recensione su Google <span aria-hidden="true">↗</span></a>
+        <a class="google-reviews-link" data-google-review-cta href="https://g.page/r/CTQF45_VqypYEBM/review" target="_blank" rel="noopener noreferrer">Lascia una recensione su Google <span aria-hidden="true">↗︎</span></a>
       </div>
       <div class="google-reviews-panel reveal" aria-live="polite">
-        <div class="google-review-brand"><img src="/public/assets/google-maps-logo-white.svg" alt="Google Maps"></div>
+        <div class="google-review-brand"><img src="public/assets/google-maps-logo-white.svg" alt="Google Maps"></div>
         <div class="google-reviews-summary" data-review-summary hidden>
           <div class="google-reviews-rating"><strong data-review-rating></strong><span class="review-stars" data-review-stars aria-hidden="true"></span></div>
           <p data-review-count></p>
@@ -164,20 +187,20 @@
         <p class="instagram-overline">DIETRO LE IMMAGINI, CI SONO LE STORIE.</p>
         <h2 id="instagram-title">Il racconto<br>continua su <em>Instagram.</em></h2>
         <p class="instagram-description">Dal backstage al montaggio finale: seguimi per scoprire da vicino i progetti, i set e le storie che prendono forma.</p>
-        <a class="instagram-cta" href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer"><span class="ig-cta-icon" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="ig-icon-dot" cx="17.5" cy="6.8" r="1"></circle></svg></span><span class="instagram-cta-label">Seguimi su Instagram</span><span class="instagram-cta-arrow" aria-hidden="true">↗</span></a>
+        <a class="instagram-cta" href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer"><span class="ig-cta-icon" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="ig-icon-dot" cx="17.5" cy="6.8" r="1"></circle></svg></span><span class="instagram-cta-label">Seguimi su Instagram</span><span class="instagram-cta-arrow" aria-hidden="true">↗︎</span></a>
       </div>
       <div class="instagram-card reveal" aria-label="Anteprima del profilo Instagram GG Produzioni">
         <div class="instagram-card-top"><span class="ig-back" aria-hidden="true">‹</span><strong>ggproduzionivideo</strong><span class="ig-card-actions" aria-hidden="true"><i class="ig-bell"></i><b>•••</b></span></div>
         <div class="instagram-profile">
           <div class="ig-profile-head">
-            <div class="ig-avatar-wrap"><img src="/public/assets/instagram/profile-avatar.png" alt="Logo GG Produzioni nell’avatar Instagram"></div>
+            <div class="ig-avatar-wrap"><img src="public/assets/instagram/profile-avatar.png" alt="Logo GG Produzioni nell’avatar Instagram"></div>
             <div class="ig-profile-summary">
               <strong>Giuseppe Galati - Studio Videografico</strong>
               <div class="ig-stats"><span><b>29</b> post</span><span><b>615</b> follower</span><span><b>1098</b> seguiti</span></div>
             </div>
           </div>
           <div class="ig-bio"><span class="ig-category">Servizio di produzione di video</span><strong>VIDEOGRAFIA - SITIWEB - SOCIAL</strong><span>Calabria, IT 🌶️ 🇮🇹</span><span><b>@sony</b> A7V 🎥</span><span><b>@dji</b> Mini 4 Pro 🚁</span><span>Video: social, spot, Kickstarter, musicali e eventi</span><span><b>@orizzontecalabria</b> ❤️</span></div>
-          <div class="ig-profile-buttons"><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer"><svg class="ig-small-icon" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.8" r="1"></circle></svg><span>Segui</span><b>↗</b></a><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer">Messaggio</a><a class="ig-add-button" href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer" aria-label="Apri il profilo Instagram">＋</a></div>
+          <div class="ig-profile-buttons"><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer"><svg class="ig-small-icon" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.8" r="1"></circle></svg><span>Segui</span><b>↗︎</b></a><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer">Messaggio</a><a class="ig-add-button" href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer" aria-label="Apri il profilo Instagram">＋</a></div>
         </div>
         <div class="ig-tabs" aria-hidden="true">
           <span class="ig-tab is-active"><svg viewbox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></span>
@@ -186,11 +209,11 @@
           <span class="ig-tab"><svg viewbox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="12" cy="9" r="3"></circle><path d="M7 19c.7-2.4 2.4-3.6 5-3.6s4.3 1.2 5 3.6"></path></svg></span>
         </div>
         <div class="ig-grid" aria-label="Selezione video dal portfolio">
-          <div class="ig-tile"><video muted playsinline loop preload="none" data-preview-src="/public/assets/video/web/storia-eventi.mp4" aria-hidden="true"></video><span>EVENTI</span><i class="ig-video-mark" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg></i></div>
-          <div class="ig-tile"><video muted playsinline loop preload="none" data-preview-src="/public/assets/video/web/brand-film.mp4" aria-hidden="true"></video><span>BRAND</span><i class="ig-video-mark" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg></i></div>
-          <div class="ig-tile"><video muted playsinline loop preload="none" data-preview-src="/public/assets/video/web/video-social.mp4" aria-hidden="true"></video><span>SOCIAL</span><i class="ig-video-mark" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg></i></div>
+          <div class="ig-tile"><video muted playsinline loop preload="none" data-preview-src="public/assets/video/web/storia-eventi.mp4" aria-hidden="true"></video><span>EVENTI</span><i class="ig-video-mark" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg></i></div>
+          <div class="ig-tile"><video muted playsinline loop preload="none" data-preview-src="public/assets/video/web/brand-film.mp4" aria-hidden="true"></video><span>BRAND</span><i class="ig-video-mark" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg></i></div>
+          <div class="ig-tile"><video muted playsinline loop preload="none" data-preview-src="public/assets/video/web/video-social.mp4" aria-hidden="true"></video><span>SOCIAL</span><i class="ig-video-mark" aria-hidden="true"><svg viewbox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg></i></div>
         </div>
-        <div class="ig-card-footer"><span>ANTEPRIMA · VIDEO DAL PORTFOLIO</span><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer">Apri il profilo completo <b>↗</b></a></div>
+        <div class="ig-card-footer"><span>ANTEPRIMA · VIDEO DAL PORTFOLIO</span><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer">Apri il profilo completo <b>↗︎</b></a></div>
       </div>
     </section>
 
@@ -198,20 +221,20 @@
 
     <section class="contact" id="contatti">
       <div class="contact-glow"></div><div class="contact-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="section-kicker reveal"><span>Il prossimo capitolo</span></div>
-      <div class="contact-main reveal"><p class="eyebrow">Il tuo progetto merita di farsi notare.</p><h2>La prossima<br><em>storia è la tua.</em></h2><a class="contact-cta" href="https://wa.me/393791627645" target="_blank" rel="noopener noreferrer">Raccontami la tua idea su WhatsApp <span>↗</span></a></div>
+      <div class="contact-main reveal"><p class="eyebrow">Il tuo progetto merita di farsi notare.</p><h2>La prossima<br><em>storia è la tua.</em></h2><a class="contact-cta" href="https://wa.me/393791627645" target="_blank" rel="noopener noreferrer">Raccontami la tua idea su WhatsApp <span>↗︎</span></a></div>
       <div class="contact-footer reveal"><a href="https://wa.me/393791627645" target="_blank" rel="noopener noreferrer">WhatsApp <span>+39 379 162 7645</span></a><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer">Instagram <span>@ggproduzionivideo</span></a><a href="mailto:g.galati@ggproduzioni.it?subject=Parliamo%20del%20mio%20progetto">Email <span>g.galati@ggproduzioni.it</span></a></div>
     </section>
   </main>
   <footer class="site-footer">
     <div class="footer-main">
-      <div class="footer-brand-block"><a class="footer-brand" href="#home" aria-label="GG Produzioni, torna alla home"><img src="/public/assets/logo-bianco.png" alt="GG Produzioni"></a><p>Storie visive, dall’idea<br>al frame finale.</p></div>
+      <div class="footer-brand-block"><a class="footer-brand" href="#home" aria-label="GG Produzioni, torna alla home"><img src="public/assets/logo-bianco.png" alt="GG Produzioni"></a><p>Storie visive, dall’idea<br>al frame finale.</p></div>
       <div class="footer-column"><h2>Esplora</h2><a href="#studio">Chi sono</a><a href="#racconti">Lavori</a><a href="#come-lavoro">Come lavoro</a></div>
       <div class="footer-column"><h2>Contatti</h2><a href="https://wa.me/393791627645" target="_blank" rel="noopener noreferrer">WhatsApp <span>+39 379 162 7645</span></a><a href="mailto:g.galati@ggproduzioni.it">Email <span>g.galati@ggproduzioni.it</span></a></div>
-      <div class="footer-column"><h2>Seguimi</h2><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer">Instagram <span>@ggproduzionivideo</span></a><a href="/privacy.html">Privacy &amp; cookie</a><a href="/termini-widget-google.html">Termini e condizioni del widget Google</a><button class="cookie-settings-link" type="button" data-cookie-settings>Preferenze cookie</button></div>
+      <div class="footer-column"><h2>Seguimi</h2><a href="https://www.instagram.com/ggproduzionivideo/" target="_blank" rel="noopener noreferrer">Instagram <span>@ggproduzionivideo</span></a><a href="privacy.html">Privacy &amp; cookie</a><a href="termini-widget-google.html">Termini e condizioni del widget Google</a><button class="cookie-settings-link" type="button" data-cookie-settings>Preferenze cookie</button></div>
     </div>
     <div class="footer-bottom"><span>© <span id="year"></span> GG Produzioni</span><span>P. IVA 03903780793</span></div></footer>
   <section class="cookie-banner" id="cookie-banner" aria-labelledby="cookie-title" hidden>
-    <div class="cookie-banner-copy"><span class="cookie-eyebrow">LA TUA PRIVACY, LA TUA SCELTA</span><h2 id="cookie-title">Scegli tu cosa attivare.</h2><p>Usiamo solo strumenti necessari al funzionamento. Con il tuo consenso possiamo attivare statistiche, marketing e contenuti esterni, tra cui YouTube e recensioni Google Maps.</p><a href="privacy.html">Leggi l’informativa privacy e cookie <span>↗</span></a></div>
+    <div class="cookie-banner-copy"><span class="cookie-eyebrow">LA TUA PRIVACY, LA TUA SCELTA</span><h2 id="cookie-title">Scegli tu cosa attivare.</h2><p>Usiamo solo strumenti necessari al funzionamento. Con il tuo consenso possiamo attivare statistiche, marketing e contenuti esterni, tra cui YouTube e recensioni Google Maps.</p><a href="privacy.html">Leggi l’informativa privacy e cookie <span>↗︎</span></a></div>
     <div class="cookie-banner-actions"><button class="cookie-button cookie-button-quiet" type="button" data-cookie-reject>Rifiuta non necessari</button><button class="cookie-button cookie-button-outline" type="button" data-cookie-customize>Personalizza</button><button class="cookie-button cookie-button-primary" type="button" data-cookie-accept>Accetta tutti</button></div>
   </section>
   <dialog class="cookie-dialog" id="cookie-dialog" aria-labelledby="cookie-dialog-title">
@@ -223,9 +246,11 @@
       <label class="cookie-category" for="consent-marketing"><span><h3>Marketing — Meta Pixel</h3><p>Misura le visualizzazioni di pagina solo dopo il tuo consenso alla categoria marketing.</p></span><input id="consent-marketing" type="checkbox" /></label>
       <label class="cookie-category" for="consent-external"><span><h3>Contenuti esterni — YouTube e Google Maps</h3><p>Consente di caricare video YouTube e valutazioni e recensioni Google Maps. La preview Instagram del sito usa contenuti locali; il link al profilo resta disponibile anche senza consenso.</p></span><input id="consent-external" type="checkbox" /></label>
       <div class="cookie-dialog-actions"><button class="cookie-button cookie-button-quiet" type="button" data-cookie-reject>Rifiuta non necessari</button><button class="cookie-button cookie-button-primary" type="button" data-cookie-save>Salva le preferenze</button></div>
-      <a class="cookie-policy-link" href="privacy.html">Informativa completa privacy e cookie <span>↗</span></a>
+      <a class="cookie-policy-link" href="privacy.html">Informativa completa privacy e cookie <span>↗︎</span></a>
     </form>
   </dialog>
   <div class="pointer-aura" aria-hidden="true"></div>
-<script src="home-motion.js?v=google-reviews-widget-1"></script><script src="vertical.js?v=20261210-2"></script></body>
+<script src="home-motion.js?v=cinema-20261222"></script>
+<script src="cinema.js?v=story-1"></script>
+</body>
 </html>

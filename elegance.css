@@ -1,0 +1,124 @@
+/* Editorial finishing · consistent with the cinematic opening.
+   Existing media, scroll choreography, links and review hooks are unchanged. */
+:root{--finish-ink:#11100f;--finish-panel:#1c1917;--finish-text:#f9f4ed;--finish-muted:#c6bbb1;--finish-gold:#ffd66f;--finish-border:#ffffff20}
+body{background:var(--finish-ink)!important;color:var(--finish-text)}
+body .site-header:not(.scrolled){background:transparent!important}
+body .site-header.scrolled{background:linear-gradient(180deg,#100e0dda,transparent)!important;box-shadow:none!important}
+body .site-header .brand,body .site-header.scrolled .brand{background:#151210ba!important;border-color:#fff2!important;box-shadow:0 10px 24px #0003!important;backdrop-filter:blur(16px)}
+body .site-header .nav-links,body .site-header.scrolled .nav-links{background:#151210d9!important;border-color:#fff2!important;box-shadow:0 10px 30px #0005!important;backdrop-filter:blur(16px)}
+body .site-header .nav-links .nav-contact,body .site-header.scrolled .nav-links .nav-contact{background:var(--finish-gold)!important;color:#291c0d!important;border-color:var(--finish-gold)!important}
+body .site-header .menu-toggle{background:#191512e8!important;border-color:#fff4!important}
+body .site-header .nav-links.open{background:#1b1715fa!important}
+
+/* Portfolio — keep the four original cinematic cards and their motion. */
+#racconti,#racconti .film-stage{background:radial-gradient(ellipse at 82% 45%,#8c4d2e35 0%,transparent 57%),linear-gradient(145deg,#191514,#100f0e 60%,#1d1714)!important}
+#racconti .film-media{border:1px solid #fff3!important;border-radius:20px!important;background:#100e0d!important;box-shadow:0 34px 70px #0009,0 0 0 6px #ffffff08!important}
+#racconti .film-heading>span{font-size:clamp(10px,.8vw,13px)!important;color:var(--finish-gold)!important;letter-spacing:.15em!important}
+#racconti .film-heading h2{color:var(--finish-text)!important}
+#racconti .film-heading h2 em{color:var(--finish-gold)!important}
+#racconti .film-chapter{border-left-color:#ffd66f88!important}
+#racconti .film-chapter h3{color:var(--finish-text)!important}
+#racconti .film-chapter p{font-size:clamp(13px,1.12vw,18px)!important;line-height:1.55!important;color:var(--finish-muted)!important}
+#racconti .film-sound-toggle{border-color:#ffffff30!important;background:#161310b0!important;color:var(--finish-text)!important;box-shadow:none!important}
+#racconti .film-progress{background:#ffffff26!important}
+#racconti .film-progress i{background:var(--finish-gold)!important}
+
+/* Studio — the original portrait is a full-bleed editorial spread. */
+#studio.gg-profile{background:linear-gradient(180deg,#171311,#1a1715 45%,#11100f)!important;padding-block:clamp(78px,11vw,155px)!important}
+#studio .gg-profile-frame{background:#1b1816!important;border:1px solid #fff2!important;border-radius:24px!important;box-shadow:0 26px 65px #0006!important}
+#studio .gg-profile-copy{padding:clamp(28px,5vw,75px)}
+#studio .gg-profile-copy h2{font-size:clamp(2.5rem,5.25vw,5.5rem);color:var(--finish-text)}
+#studio .gg-profile-copy h2 em{color:var(--finish-gold)}
+#studio .gg-profile-copy>p:not(.gg-kicker){color:var(--finish-muted);line-height:1.7;font-size:clamp(1rem,1.3vw,1.15rem)}
+#studio .gg-profile-reticle{opacity:.3}
+#studio .gg-profile-tape{border-color:#fff3;color:#f5eee4;letter-spacing:.13em}
+#studio .gg-kicker{color:var(--finish-gold)!important}
+#studio .gg-cta.gg-primary{background:var(--finish-gold)!important;border-color:var(--finish-gold)!important;color:#241a0e!important;min-height:44px;padding:13px 22px!important;font-size:13px!important}
+
+/* Reviews — honest empty/loading states, compact card, readable labels. */
+#recensioni.google-reviews.section{background:radial-gradient(ellipse at 78% 12%,#6a36211f,transparent 58%),#11100f!important;padding-block:clamp(75px,9vw,135px)!important;border-top:1px solid var(--finish-border)!important}
+#recensioni.google-reviews.section:before{display:none!important}
+#recensioni .google-reviews-copy h2{font-size:clamp(2.4rem,5.1vw,4.7rem)!important}
+#recensioni .google-reviews-copy h2 em{color:var(--finish-gold)!important}
+#recensioni .google-reviews-description{font-size:16px!important;color:var(--finish-muted)!important;margin:20px 0 0!important;line-height:1.6!important}
+#recensioni .google-reviews-panel{background:linear-gradient(135deg,#24201c,#181614)!important;border-color:#fff2!important;min-height:236px!important;padding:clamp(25px,3vw,45px)!important;border-radius:22px!important;box-shadow:0 18px 48px #0006!important}
+#recensioni .google-review-brand img{width:120px!important;height:24px!important}
+#recensioni .review-pending-label{color:var(--finish-gold)!important;font-size:12px!important;font-weight:650!important;letter-spacing:.12em!important}
+#recensioni .google-review-pending p,#recensioni .google-review-error{font-size:16px!important;color:var(--finish-muted)!important;line-height:1.6!important}
+#recensioni .google-review-card{background:#161412!important;border-color:#ffffff20!important}
+#recensioni .google-review-text{font-size:15px!important;line-height:1.55!important}
+#recensioni .google-review-author-name{font-size:14px!important}
+#recensioni .google-review-source,#recensioni .google-review-date,#recensioni .google-reviews-summary>p{font-size:12px!important;color:var(--finish-muted)!important}
+#recensioni .google-review-policy,#recensioni .google-review-order{font-size:11px!important;line-height:1.5!important}
+#recensioni .google-review-arrows>button{width:44px!important;height:44px!important}
+#recensioni .google-reviews-link{min-height:44px!important;padding:13px 20px!important;font-size:13px!important;background:transparent!important;border-color:#ffd66f77!important;color:var(--finish-gold)!important;box-shadow:none!important}
+#recensioni .google-reviews-link:hover{background:#ffd66f18!important}
+
+/* Instagram — same actual profile and working clips, quieter presentation. */
+#instagram.instagram-preview.section{background:radial-gradient(ellipse at 80% 47%,#773f271d,transparent 66%),linear-gradient(180deg,#11100f,#181513)!important;padding-block:clamp(72px,10vw,145px)!important;border-top:1px solid var(--finish-border)!important}
+#instagram.instagram-preview.section:before{content:none!important}
+#instagram .section-kicker,#instagram .instagram-overline{font-size:12px!important;color:var(--finish-gold)!important;letter-spacing:.13em!important}
+#instagram .instagram-description{font-size:16px!important;line-height:1.65!important;color:var(--finish-muted)!important}
+#instagram #instagram-title{color:var(--finish-text)!important}
+#instagram #instagram-title em{color:var(--finish-gold)!important}
+#instagram .instagram-cta{min-height:46px!important;background:transparent!important;border:1px solid #ffd66f80!important;color:var(--finish-gold)!important;box-shadow:none!important}
+#instagram .instagram-cta:hover{background:#ffd66f15!important}
+#instagram .instagram-cta-label{font-size:13px!important}
+#instagram .ig-cta-icon{border-color:#ffd66f44!important;background:#ffd66f10!important}
+#instagram .instagram-card{box-shadow:0 30px 65px #0007!important;border:1px solid #ffffff24!important;border-radius:24px!important}
+#instagram .ig-profile-buttons>a:first-child{background:var(--finish-gold)!important;color:#2e1d10!important;border-color:var(--finish-gold)!important;box-shadow:none!important}
+#instagram .ig-profile-buttons>a.ig-add-button{background:#30251d!important;border-color:#fff2!important}
+#instagram .ig-tab.is-active{color:var(--finish-gold)!important;border-color:var(--finish-gold)!important}
+
+/* A restrained final call to action. */
+#contatti.contact{background:radial-gradient(ellipse at 86% 30%,#bb692843,transparent 56%),linear-gradient(155deg,#201714,#11100f 70%)!important;border-top:1px solid var(--finish-border)!important;padding-block:clamp(76px,10vw,155px) clamp(36px,5vw,75px)!important}
+#contatti .contact-glow{opacity:.18!important}
+#contatti .contact-rings{opacity:.16!important}
+#contatti .section-kicker,#contatti .eyebrow{color:var(--finish-gold)!important;font-size:12px!important;letter-spacing:.15em!important}
+#contatti .contact-main h2{font-size:clamp(3.1rem,8vw,8rem)!important;color:var(--finish-text)!important;line-height:.98!important;margin:15px 0 24px!important}
+#contatti .contact-main h2 em{color:var(--finish-gold)!important}
+#contatti .contact-cta{background:var(--finish-gold)!important;color:#291b0e!important;border-color:var(--finish-gold)!important;min-height:48px!important;padding:14px 22px!important;font-size:13px!important;font-weight:700!important}
+#contatti .contact-footer{border-color:#ffffff25!important;margin-top:clamp(30px,5vw,64px)!important;gap:clamp(14px,4vw,48px)!important}
+#contatti .contact-footer>a{color:var(--finish-gold)!important;font-size:12px!important;letter-spacing:.12em!important}
+#contatti .contact-footer>a span{color:var(--finish-muted)!important;font-size:14px!important;letter-spacing:0!important;text-transform:none!important;overflow-wrap:anywhere}
+
+/* Footer — no gradients fighting the typographic hierarchy. */
+body .site-footer{background:#0d0c0b!important;border-top:1px solid var(--finish-border)!important}
+body .site-footer:before{display:none!important}
+body .footer-brand{background:#ffffff06!important;border-color:#ffffff1a!important;border-radius:18px!important}
+body .footer-brand-block p{color:var(--finish-muted)!important;font-size:14px!important}
+body .footer-column h2{color:var(--finish-gold)!important;font-size:12px!important;letter-spacing:.12em!important}
+body .footer-column>a,body .cookie-settings-link{font-size:13px!important;line-height:1.5!important;color:var(--finish-text)!important;min-height:34px!important}
+body .footer-column>a span{font-size:12px!important;color:var(--finish-muted)!important;overflow-wrap:anywhere}
+body .footer-bottom{color:var(--finish-muted)!important;font-size:11px!important;border-color:#fff2!important}
+@media (max-width:760px){
+ #racconti .film-media{border-radius:16px!important;box-shadow:0 20px 42px #0007,0 0 0 3px #ffffff09!important}
+ #racconti .film-heading>span{font-size:10px!important}
+ #racconti .film-chapter p{font-size:12px!important;line-height:1.45!important}
+ #studio.gg-profile{padding-block:58px!important}
+ #studio .gg-profile-frame{border-radius:20px!important}
+ #studio .gg-profile-copy{padding:26px 23px 34px}
+ #studio .gg-profile-copy h2{font-size:clamp(2.45rem,10vw,3.8rem)}
+ #recensioni.google-reviews.section,#instagram.instagram-preview.section{padding-block:60px!important;gap:28px!important}
+ #instagram .section-kicker,#instagram .instagram-overline{font-size:11px!important}
+ #instagram .instagram-description{font-size:15px!important}
+ #contatti.contact{padding-block:62px 32px!important}
+ #contatti .contact-main h2{font-size:clamp(2.6rem,10vw,4.8rem)!important}
+ #contatti .contact-main .contact-cta{font-size:12px!important;padding-inline:16px!important;max-width:100%}
+ #contatti .contact-footer{display:grid!important;grid-template-columns:1fr!important;gap:18px!important;padding-top:24px!important}
+ #contatti .contact-footer>a{font-size:11px!important}
+ #contatti .contact-footer>a span{font-size:14px!important}
+ body .footer-main{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:25px 20px!important}
+ body .footer-column:last-child{grid-column:1/-1}
+ body .footer-column>a,body .cookie-settings-link{font-size:13px!important;min-height:38px!important}
+ body .footer-column>a span{font-size:12px!important}
+ body .footer-bottom{font-size:10px!important}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #racconti .film-chapter p{font-size:12px!important;line-height:1.3!important}
+ #racconti .film-media{border-radius:13px!important;box-shadow:0 16px 38px #0006!important}
+ #recensioni.google-reviews.section,#instagram.instagram-preview.section{padding-block:58px!important}
+}
+@media (prefers-reduced-motion:reduce){
+ #racconti *:not(video),#studio *,#recensioni *,#instagram *,#contatti *,body .site-footer *{transition:none!important}
+}

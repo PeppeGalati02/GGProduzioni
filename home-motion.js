@@ -55,14 +55,12 @@ if (aura && window.matchMedia('(pointer: fine)').matches) {
 }
 
 
-const heroGlow = document.querySelector('.hero-glow');
 const progressBar = document.querySelector('.page-progress span');
-const scrollSwitch = document.querySelector('.scroll-switch');
 let scrollTicking = false;
 window.addEventListener('scroll', () => {
   if (!scrollTicking) {
     requestAnimationFrame(() => {
-      header.classList.toggle('scrolled', window.scrollY > 40);
+      header.classList.toggle('scrolled', document.querySelector('#home').getBoundingClientRect().bottom < innerHeight - 40);
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       if (progressBar) progressBar.style.transform = `scaleX(${scrollable > 0 ? window.scrollY / scrollable : 0})`;
       scrollTicking = false;
@@ -70,25 +68,6 @@ window.addEventListener('scroll', () => {
     scrollTicking = true;
   }
 }, { passive: true });
-
-if (scrollSwitch) {
-  const heroObserver = new IntersectionObserver(([entry]) => {
-    const atHero = entry.isIntersecting && entry.intersectionRatio > 0.42;
-    scrollSwitch.href = atHero ? '#studio' : '#home';
-    scrollSwitch.setAttribute('aria-label', atHero ? 'Scorri verso il basso' : 'Torna all’inizio');
-    scrollSwitch.querySelector('.scroll-switch-label').textContent = atHero ? 'SCOPRI IL RACCONTO' : 'TORNA ALL’INIZIO';
-    scrollSwitch.querySelector('.scroll-switch-icon').textContent = atHero ? '↓' : '↑';
-    scrollSwitch.classList.toggle('scroll-up', !atHero);
-  }, { threshold: [0, 0.42, 0.6] });
-  heroObserver.observe(document.querySelector('.hero'));
-  const filmScene = document.querySelector('.film-scroll');
-  if (filmScene && mouseCursor && window.matchMedia('(pointer: fine)').matches) {
-    filmScene.querySelectorAll('.film-stage, .mobile-film-media').forEach((media) => {
-      media.addEventListener('pointerenter', () => mouseCursor.classList.add('on-video'));
-      media.addEventListener('pointerleave', () => mouseCursor.classList.remove('on-video'));
-    });
-  }
-}
 
 if (mouseCursor && window.matchMedia('(pointer: fine)').matches) {
   window.addEventListener('pointermove', (event) => {
@@ -116,72 +95,6 @@ if (window.matchMedia('(pointer: fine)').matches) {
     text.addEventListener('pointerleave', () => text.classList.remove('cursor-focus'));
   });
 }
-
-const touchTrail = document.querySelector('.touch-trail');
-if (heroGlow && window.matchMedia('(pointer: fine)').matches) {
-  const hero = document.querySelector('.hero');
-  hero.addEventListener('pointermove', (event) => {
-    const bounds = hero.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    heroGlow.style.transform = `translate(calc(-50% + ${x * 28}px), calc(-50% + ${y * 24}px))`;
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => { heroGlow.style.transform = 'translate(-50%, -50%)'; });
-}
-
-
-const storyFrame = document.querySelector('.story-frame');
-const storySection = document.querySelector('.story');
-if (storyFrame && storySection && window.matchMedia('(pointer: fine)').matches) {
-  storySection.addEventListener('pointermove', (event) => {
-    const rect = storySection.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    storyFrame.style.transform = `translate(${x * 6}px, ${y * 6}px)`;
-  }, { passive: true });
-  storySection.addEventListener('pointerleave', () => { storyFrame.style.transform = ''; });
-}
-
-const parallaxItems = document.querySelectorAll('.manifesto-art, .story-visual, .work-image');
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const parallaxObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => entry.target.classList.toggle('in-view', entry.isIntersecting));
-  }, { threshold: 0.15 });
-  parallaxItems.forEach((item) => parallaxObserver.observe(item));
-}
-
-// Scroll progress drives the large editorial scenes and their custom graphics.
-const scrollScenes = [...document.querySelectorAll('[data-scroll-scene]')];
-let sceneTicking = false;
-function updateScrollScenes() {
-  const viewportHeight = window.innerHeight || 1;
-  scrollScenes.forEach((scene) => {
-    const rect = scene.getBoundingClientRect();
-    let progress = 0;
-    if (scene.classList.contains('process-step')) {
-      const stepRect = scene.getBoundingClientRect();
-      const revealTravel = Math.max(1, viewportHeight * 0.52);
-      progress = Math.max(0, Math.min(1, (viewportHeight - stepRect.top) / revealTravel));
-    } else {
-      const section = scene.closest('.manifesto, .story');
-      const sectionRect = section.getBoundingClientRect();
-      const travel = Math.max(1, section.offsetHeight - viewportHeight);
-      progress = Math.max(0, Math.min(1, -sectionRect.top / travel));
-    }
-    scene.style.setProperty('--progress', progress.toFixed(3));
-  });
-  sceneTicking = false;
-}
-window.addEventListener('scroll', () => {
-  if (!sceneTicking) {
-    requestAnimationFrame(updateScrollScenes);
-    sceneTicking = true;
-  }
-}, { passive: true });
-window.addEventListener('resize', updateScrollScenes, { passive: true });
-updateScrollScenes();
-
-// Sequential service cards: the active step follows the viewport center.
 
 const filmScroll = document.querySelector('[data-video-scroll]');
 if (filmScroll) {
@@ -211,10 +124,10 @@ if (filmScroll) {
   filmSoundToggles.forEach((button) => button.addEventListener('click', () => setSoundEnabled(!soundEnabled)));
   updateSoundControls();
   const chapters = [
-    { src: '/public/assets/video/web/storia-eventi.mp4', title: 'Le emozioni di un momento.', copy: 'Ci sono attimi che passano in un secondo e meritano di essere rivissuti. Il racconto comincia da lì.' },
-    { src: '/public/assets/video/web/brand-film.mp4', title: 'Una visione prende forma.', copy: 'Ogni progetto ha una personalità. Immagini, suono e ritmo la rendono riconoscibile.' },
-    { src: '/public/assets/video/web/video-social.mp4', title: 'Un’immagine apre una porta.', copy: 'La prima impressione conta: creiamo contenuti che fermano lo sguardo e invitano a conoscere.' },
-    { src: '/public/assets/video/web/produzione-live.mp4', title: 'La tua storia continua.', copy: 'Il video giusto trova il suo spazio tra website, social e campagne, e porta il tuo messaggio più lontano.' }
+    { src: 'public/assets/video/web/storia-eventi.mp4', title: 'Le emozioni di un momento.', copy: 'Ci sono attimi che passano in un secondo e meritano di essere rivissuti. Il racconto comincia da lì.' },
+    { src: 'public/assets/video/web/brand-film.mp4', title: 'Una visione prende forma.', copy: 'Ogni progetto ha una personalità. Immagini, suono e ritmo la rendono riconoscibile.' },
+    { src: 'public/assets/video/web/video-social.mp4', title: 'Un’immagine apre una porta.', copy: 'La prima impressione conta: creiamo contenuti che fermano lo sguardo e invitano a conoscere.' },
+    { src: 'public/assets/video/web/produzione-live.mp4', title: 'La tua storia continua.', copy: 'Il video giusto trova il suo spazio tra website, social e campagne, e porta il tuo messaggio più lontano.' }
   ];
   let activeChapter = -1;
   let filmVisible = false;
@@ -233,7 +146,8 @@ if (filmScroll) {
     const maxHeight = mobileLayout.matches
       ? (portrait ? stageHeight * .44 : Math.min(stageWidth * .495, 430))
       : (portrait ? Math.min(stageHeight * .8, 800) : Math.min(stageHeight * .76, 760));
-    const width = Math.min(maxWidth, maxHeight * ratio);
+    const short = window.matchMedia('(max-height:520px) and (orientation:landscape)').matches;
+    const width = short ? Math.min(stageWidth * .48, Math.max(100,stageHeight - 92) * ratio) : Math.min(maxWidth, maxHeight * ratio);
     const height = width / ratio;
     const centerY = mobileLayout.matches ? mobileCenter : stageHeight * .5;
     filmStage.classList.toggle('is-portrait', portrait);
@@ -398,6 +312,7 @@ function enableExternalEmbeds() {
 // The profile ID and Places API key live in Cloudflare Pages environment variables.
 // The API route stays inert until the profile is verified and those values are set.
 function enableGoogleReviews() {
+  if (!['ggproduzioni.it','www.ggproduzioni.it'].includes(location.hostname)) return;
   const section = document.querySelector('[data-google-reviews]');
   const pending = section?.querySelector('[data-review-pending]');
   if (!pending || section.dataset.reviewsObserved) return;
@@ -453,7 +368,8 @@ function applyConsent(consent) {
 function storeConsent(consent) {
   const complete = { necessary: true, analytics: Boolean(consent.analytics), marketing: Boolean(consent.marketing), external: Boolean(consent.external), savedAt: new Date().toISOString() };
   const previous = readConsent();
-  localStorage.setItem(CONSENT_KEY, JSON.stringify(complete));
+  try { localStorage.setItem(CONSENT_KEY, JSON.stringify(complete)); }
+  catch { /* Continue without persistent storage in private and offline previews. */ }
   const revoked = previous && ['analytics', 'marketing', 'external'].some((key) => previous[key] && !complete[key]);
   if (revoked) { window.location.reload(); return; }
   cookieBanner.hidden = true;
