@@ -574,7 +574,7 @@ function enableGoogleReviews() {
     fetch('/api/google-reviews', { headers: { Accept: 'application/json' } })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error('reviews-unavailable')))
       .then((data) => {
-        if (data.state === 'pending') return;
+        if (data.state === 'pending' || data.state === 'quota') return;
         if (data.state === 'empty') {
           pending.querySelector('.review-pending-label').textContent = 'LE PRIME RECENSIONI, PRESTO QUI';
           pending.querySelector('p').textContent = 'Il profilo è collegato. Quando arriveranno recensioni pubbliche, la valutazione e le parole dei clienti compariranno in questa sezione.';
