@@ -190,7 +190,7 @@
     film.style.removeProperty('--travel');
     const base='public/film/gg'+(portrait.matches?'-mobile':'');
     video.poster=base+'.jpg';
-    video.src=base+'.mp4';
+    video.src=base+'.mp4?v=quality-2';
     video.load();
   }
 
@@ -213,8 +213,8 @@
   video.addEventListener('ended',()=>jump(1));
   video.addEventListener('error',()=>{
     pause();
-    if (video.src.endsWith('-mobile.mp4')) {
-      video.src='public/film/gg.mp4';
+    if (new URL(video.src).pathname.endsWith('-mobile.mp4')) {
+      video.src='public/film/gg.mp4?v=quality-2';
       video.load();
       return;
     }

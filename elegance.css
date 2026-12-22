@@ -122,3 +122,10 @@ body .footer-bottom{color:var(--finish-muted)!important;font-size:11px!important
 @media (prefers-reduced-motion:reduce){
  #racconti *:not(video),#studio *,#recensioni *,#instagram *,#contatti *,body .site-footer *{transition:none!important}
 }
+/* Desktop: il menu galleggia sul film, senza una fascia rettangolare scura. */
+@media(min-width:981px) and (min-height:521px){
+ body .site-header,body .site-header.scrolled,body .site-header:not(.scrolled){background:transparent!important;box-shadow:none!important;border-bottom:0!important;backdrop-filter:none!important}
+ body .site-header .nav-links:not(.open),body .site-header.scrolled .nav-links:not(.open){background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important}
+ body .site-header .nav-links>a:not(.nav-contact){text-shadow:0 2px 9px #000b}
+ body .site-header .nav-links .nav-contact{text-shadow:none}
+}
