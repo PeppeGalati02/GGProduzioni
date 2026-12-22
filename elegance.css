@@ -129,3 +129,15 @@ body .footer-bottom{color:var(--finish-muted)!important;font-size:11px!important
  body .site-header .nav-links>a:not(.nav-contact){text-shadow:0 2px 9px #000b}
  body .site-header .nav-links .nav-contact{text-shadow:none}
 }
+/* Mobile: il logo conserva lo stesso fondino e le stesse dimensioni durante tutto il film. */
+@media(max-width:760px) and (orientation:portrait){
+ body .site-header .brand,body .site-header:not(.scrolled) .brand,body .site-header.scrolled .brand{
+  padding:4px 12px 4px 4px!important;gap:8px!important;box-sizing:border-box!important;width:max-content!important;
+  border-radius:11px 22px 22px 11px!important;transform:none!important;
+ }
+ body .site-header .brand img,body .site-header:not(.scrolled) .brand img,body .site-header.scrolled .brand img{width:68px!important;height:50px!important;transform:none!important}
+}
+@media(max-width:390px) and (orientation:portrait){
+ body .site-header .brand,body .site-header:not(.scrolled) .brand,body .site-header.scrolled .brand{gap:6px!important;padding:4px 9px 4px 4px!important}
+ body .site-header .brand img,body .site-header:not(.scrolled) .brand img,body .site-header.scrolled .brand img{width:60px!important;height:46px!important}
+}
