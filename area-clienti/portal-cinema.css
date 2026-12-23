@@ -2,9 +2,9 @@
    nessuna regola di stampa, nessuna modifica a documenti o autenticazione. */
 @media screen{
   body.gg-night.gg-paper,body.gg-night.gg-paper-embed,body.gg-cinema-ui{
-    color-scheme:dark;--paper:#12110f;--surface:#1b1816;--soft:#24201d;--ink:#f9f4ed;--muted:#c6bbb1;--line:#514741;--rust:#ffd66f;--rust-dark:#ffe4a3;--rust-tint:#332a1d;
-    --cream:#f9f4ed;--gg-cream:#f9f4ed;--gg-dim:#c6bbb1;--gg-coral:#ffd66f;--gg-line:#514741;--accent:#ffd66f;--action-ink:#291b0e;
-    --site-orange:#201714;--site-cream:#ffd66f;--site-cream-hover:#ffe4a3;--gg-toggle-off:#6a5e53;--gg-toggle-on:#ffd66f;--gg-toggle-text:#f9f4ed;--gg-toggle-hover:#ffe4a3;
+    color-scheme:dark;--paper:#12110f;--surface:#1b1816;--soft:#24201d;--ink:#f9f4ed;--muted:#c6bbb1;--line:#514741;--rust:#e58b50;--rust-dark:#f3ab72;--rust-tint:#332a1d;
+    --cream:#f9f4ed;--gg-cream:#f9f4ed;--gg-dim:#c6bbb1;--gg-coral:#e58b50;--gg-line:#514741;--accent:#e58b50;--action-ink:#291b0e;
+    --site-orange:#201714;--site-cream:#e58b50;--site-cream-hover:#f3ab72;--gg-toggle-off:#6a5e53;--gg-toggle-on:#e58b50;--gg-toggle-text:#f9f4ed;--gg-toggle-hover:#f3ab72;
     background:#12110f;color:#f9f4ed
   }
   body.gg-night.gg-paper,body.gg-cinema-ui.gg-password-ui{background:radial-gradient(ellipse at 82% 4%,#7d47282d,transparent 58%),linear-gradient(155deg,#1d1714,#12110f 62%);min-height:100vh}
@@ -12,16 +12,16 @@
     background:#151210;border-bottom:1px solid #ffffff24;color:#f9f4ed;box-shadow:0 12px 32px #0003
   }
   body.gg-night.gg-paper>header.site-header:after{display:none}
-  body.gg-night.gg-paper>header .gg-brand small,body.gg-cinema-ui.gg-password-ui header a span,body.gg-cinema-ui.gg-notify-ui header small{color:#ffd66f}
-  body.gg-night.gg-paper>header strong,body.gg-cinema-ui.gg-password-ui header strong{border-color:#ffd66f66;color:#ffd66f}
+  body.gg-night.gg-paper>header .gg-brand small,body.gg-cinema-ui.gg-password-ui header a span,body.gg-cinema-ui.gg-notify-ui header small{color:#e58b50}
+  body.gg-night.gg-paper>header strong,body.gg-cinema-ui.gg-password-ui header strong{border-color:#e58b5066;color:#e58b50}
   body.gg-night.gg-paper .intro,body.gg-cinema-ui.gg-password-ui .intro{
     background:radial-gradient(ellipse at 86% 20%,#85502c30,transparent 65%),#1c1815;border:1px solid #ffffff24;border-radius:22px;box-shadow:0 22px 50px #0004
   }
-  body.gg-night.gg-paper .intro small,body.gg-cinema-ui.gg-password-ui .intro small{color:#ffd66f}
-  body.gg-night.gg-paper .intro h1 em,body.gg-cinema-ui.gg-password-ui .intro h1 em{color:#ffd66f;font-family:Georgia,serif;font-weight:400;font-style:italic}
+  body.gg-night.gg-paper .intro small,body.gg-cinema-ui.gg-password-ui .intro small{color:#e58b50}
+  body.gg-night.gg-paper .intro h1 em,body.gg-cinema-ui.gg-password-ui .intro h1 em{color:#e58b50;font-family:Georgia,serif;font-weight:400;font-style:italic}
   body.gg-night.gg-paper .intro p,body.gg-cinema-ui.gg-password-ui .intro p{color:#c6bbb1}
   body.gg-night.gg-paper .topline{background:radial-gradient(ellipse at 88% 0%,#6b45242c,transparent 64%),#1a1715;border:1px solid #ffffff24;border-radius:18px}
-  body.gg-night.gg-paper .topline small{color:#ffd66f}
+  body.gg-night.gg-paper .topline small{color:#e58b50}
   body.gg-night.gg-paper :is(.access-column .card,#area>.card,#area .gg-workboard,#area .gg-drive-controls,#area .gg-browser,#area .gg-delivery-control,#area .gg-review-inbox,#area .gg-review-compose),
   body.gg-night.gg-paper-embed :is(.gg-editor-card,.gg-drive-controls,.documents-list li),
   body.gg-cinema-ui.gg-password-ui .card,body.gg-cinema-ui.gg-notify-ui main{background:#1b1816;border-color:#514741;color:#f9f4ed;box-shadow:0 16px 38px #0004;border-radius:17px}
@@ -31,47 +31,53 @@
   }
   body.gg-night.gg-paper #area :is(button[data-tab][aria-pressed],button[aria-pressed])[aria-pressed=true],
   body.gg-night.gg-paper #area button.gg-icon-action[aria-expanded=true],body.gg-night.gg-paper-embed main :is(button.gg-recipient[aria-pressed],button[aria-pressed])[aria-pressed=true]{
-    background:#ffd66f0c;color:#ffd66f;border-color:#ffd66f;box-shadow:inset 0 0 0 1px #ffd66f;font-weight:750
+    background:#e58b500c;color:#e58b50;border-color:#e58b50;box-shadow:inset 0 0 0 1px #e58b50;font-weight:750
   }
   body.gg-night.gg-paper #area :is(button.ghost,button.gg-recipient,button.gg-asset-pick),body.gg-night.gg-paper-embed button.ghost,body.gg-cinema-ui.gg-password-ui button.ghost,
   body.gg-night.gg-paper #area button.gg-icon-action,body.gg-night.gg-paper #area .gg-review-card a{background:#211c18;color:#f9f4ed;border-color:#6a5e53}
   body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-night.gg-paper #area .gg-review-card .gg-drive-watch-link,
   body.gg-night.gg-paper-embed :is(#pick,#editor-content button[type=submit],#editor-output button:not(.ghost)),body.gg-cinema-ui.gg-password-ui button:not(.ghost),body.gg-cinema-ui.gg-notify-ui button,body.gg-cinema-ui.gg-picker-ui button{
-    background:#ffd66f;color:#291b0e;border-color:#ffd66f;box-shadow:none
+    background:#a63e0b;color:#fff9ef;border-color:#a63e0b;box-shadow:none
   }
   body.gg-night.gg-paper :is(input:not([type=checkbox]),select,textarea),body.gg-night.gg-paper-embed :is(input:not([type=checkbox]),select,textarea),
   body.gg-cinema-ui.gg-password-ui :is(input:not([type=checkbox]),select,textarea){background:#12110f;color:#f9f4ed;border-color:#6a5e53;border-radius:10px}
   body.gg-night.gg-paper :is(input,textarea)::placeholder,body.gg-night.gg-paper-embed :is(input,textarea)::placeholder{color:#b4a99e}
   body.gg-night.gg-paper #area .gg-overview-link{background:linear-gradient(145deg,#27211b,#191614 82%);border-color:#514741;box-shadow:0 12px 24px #0005;color:#f9f4ed}
-  body.gg-night.gg-paper #area .gg-overview-link:hover{border-color:#ffd66f88}
-  body.gg-night.gg-paper #area :is(.gg-overview-icon,.gg-overview-arrow,.gg-client-count,.gg-kicker,.gg-file-icon,.gg-doc-tool>summary){color:#ffd66f}
+  body.gg-night.gg-paper #area .gg-overview-link:hover{border-color:#e58b5088}
+  body.gg-night.gg-paper #area :is(.gg-overview-icon,.gg-overview-arrow,.gg-client-count,.gg-kicker,.gg-file-icon,.gg-doc-tool>summary){color:#e58b50}
   body.gg-night.gg-paper #area :is(.gg-doc-tool,.gg-asset-selected,.gg-review-note,.gg-note-reply,.gg-signatures){background:#211c18;border-color:#514741}
   body.gg-night.gg-paper #area :is(.gg-asset,.gg-recipient,.gg-badge){border-color:#514741}
   body.gg-night.gg-paper #area .gg-note-done .gg-badge{background:#21392b;color:#d4efd9}
   body.gg-night.gg-paper :is(.error,[aria-invalid=true]){color:#ffb5a2}
-  body.gg-night.gg-paper #area :is(.gg-overview-icon,.gg-overview-arrow){color:#ffd66f}
-  body.gg-night.gg-paper #area .gg-top-panel a{color:#ffd66f}
+  body.gg-night.gg-paper #area :is(.gg-overview-icon,.gg-overview-arrow){color:#e58b50}
+  body.gg-night.gg-paper #area .gg-top-panel a{color:#e58b50}
   body.gg-night.gg-paper-embed{background:#1b1816}
   body.gg-night.gg-paper-embed :is(.facdoc,.invoice,.quote-doc){color:#26211f}
   body.gg-cinema-ui.gg-picker-ui{background:#1b1816}
   body.gg-cinema-ui.gg-picker-ui p{color:#c6bbb1}
   body.gg-cinema-ui.gg-picker-ui .google-video-confirm{background:#1b1816}
-  body.gg-cinema-ui.gg-notify-ui #notice{color:#ffd66f}
+  body.gg-cinema-ui.gg-notify-ui #notice{color:#e58b50}
   body.gg-night.gg-paper footer,body.gg-cinema-ui.gg-password-ui footer{border-color:#ffffff20;color:#c6bbb1}
-  body.gg-night.gg-paper :is(button,input,select,textarea,a,summary):focus-visible,body.gg-night.gg-paper-embed :is(button,input,select,textarea,a,summary):focus-visible,body.gg-cinema-ui :is(button,input,select,textarea,a,summary):focus-visible{outline-color:#ffd66f}
+  body.gg-night.gg-paper :is(button,input,select,textarea,a,summary):focus-visible,body.gg-night.gg-paper-embed :is(button,input,select,textarea,a,summary):focus-visible,body.gg-cinema-ui :is(button,input,select,textarea,a,summary):focus-visible{outline-color:#e58b50}
   body.gg-night.gg-paper button:disabled,body.gg-cinema-ui button:disabled{opacity:.55}
   @media(max-width:680px){body.gg-night.gg-paper .intro,body.gg-cinema-ui.gg-password-ui .intro{border-radius:17px}body.gg-night.gg-paper .topline{border-radius:14px}}
 }
 @media screen{
  body.gg-night.gg-paper .intro,body.gg-cinema-ui.gg-password-ui .intro{padding:clamp(23px,3vw,44px)!important}
  body.gg-night.gg-paper.gg-signed-in #area .topline{padding:clamp(12px,1.8vw,22px)!important;border:1px solid #ffffff24;border-radius:16px!important;background:#1b1816!important;margin-bottom:12px!important}
- body.gg-night.gg-paper #area #profile:focus-visible{outline:2px solid #ffd66f80;outline-offset:3px;border-radius:4px}
- body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-night.gg-paper-embed :is(#pick,#editor-content button[type=submit],#editor-output button:not(.ghost)),body.gg-cinema-ui.gg-password-ui button:not(.ghost),body.gg-cinema-ui.gg-notify-ui button,body.gg-cinema-ui.gg-picker-ui button{color:#291b0e!important}
- body.gg-night.gg-paper #area .gg-overview-icon{background:#33291d!important;color:#ffd66f!important;border:1px solid #ffd66f28}
+ body.gg-night.gg-paper #area #profile:focus-visible{outline:2px solid #e58b5080;outline-offset:3px;border-radius:4px}
+ body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-night.gg-paper-embed :is(#pick,#editor-content button[type=submit],#editor-output button:not(.ghost)),body.gg-cinema-ui.gg-password-ui button:not(.ghost),body.gg-cinema-ui.gg-notify-ui button,body.gg-cinema-ui.gg-picker-ui button{background:#a63e0b!important;color:#fff9ef!important;border-color:#a63e0b!important}
+ body.gg-night.gg-paper #area .gg-overview-icon{background:#33291d!important;color:#e58b50!important;border:1px solid #e58b5028}
  body.gg-night.gg-paper #area .gg-overview-link :is(.gg-client-count,.gg-overview-copy){color:#c6bbb1!important;font-size:.84rem!important}
  body.gg-night.gg-paper #area .gg-overview-link strong{color:#f9f4ed!important}
  @media(max-width:680px){
   body.gg-night.gg-paper .intro,body.gg-cinema-ui.gg-password-ui .intro{padding:22px 19px!important}
   body.gg-night.gg-paper.gg-signed-in #area .topline{padding:11px 12px!important}
  }
+}
+
+@media screen{
+ body.gg-night.gg-paper-embed .gg-doc-banner h3 em{color:#e58b50}
+ body.gg-cinema-ui :is(button,input,select,textarea,a,summary):focus-visible{outline-color:#e58b50!important}
+ body.gg-night.gg-paper #area .gg-overview-icon{background:#39241a!important}
 }
