@@ -15,28 +15,40 @@
   const storyLines = [...story.querySelectorAll('.cine-story-title span')];
   const storyDetail = story.querySelector('.cine-story-detail');
   const error = film.querySelector('.cine-error');
+  const next=film.querySelector('.cine-next');
+  const gear=film.querySelector('.cine-gear');
+  const gearName=gear.querySelector('.cine-gear-name');
+  const gearDetail=gear.querySelector('.cine-gear-detail');
+  const gearCues=[
+    [218,270,"SONY ALPHA A7 V","Camera e stabilizzatore gimbal"],
+    [270,317,"DJI MINI 4 PRO","Il kit per le riprese aeree"],
+    [650,767,"DJI MINI 4 PRO","Un nuovo punto di vista"],
+    [1080,1173,"SONY ALPHA A7 V","Riprese da terra con gimbal"],
+    [1488,1570,"SCHEDA SD","Acquisizione del girato"],
+    [1680,1773,"ADOBE PREMIERE PRO","Montaggio e post-produzione"]
+  ];
+  let gearActive=-1;
   const portrait = matchMedia('(max-aspect-ratio: 1/1)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Source frames, 24 fps. Each chapter follows the action in both scroll directions.
+  const totalFrames = 1967;
   const chapters = [
-    [0.0, "La chiamata"],
-    [0.0833333, "In partenza"],
-    [0.2269231, "In città"],
-    [0.4397436, "Sul set"],
-    [0.6141026, "Il rientro"],
-    [0.8025641, "Il montaggio"],
-    [0.8910256, "La consegna"]
-  ];
-  const delivery=chapters[6][0];
+    [0, "La chiamata"], [217, "In partenza"], [433, "Il viaggio"],
+    [649, "Il punto di vista"], [1079, "Sul set"], [1366, "Il rientro"],
+    [1679, "Il montaggio"], [1775, "La consegna"]
+  ].map(([frame,label]) => [frame/totalFrames,label]);
+  const delivery=chapters[7][0];
   const storyCopy = [
-    {label:"IL PRIMO CONTATTO",lines:["Tutto nasce", "da un’idea."],detail:"Ascoltare, capire, immaginare.",align:"left",position:"low"},
-    {label:"LA PREPARAZIONE",lines:["Pronti a", "partire."],detail:"Ogni dettaglio, prima del primo ciak.",align:"left",position:"low"},
-    {label:"LA RICERCA",lines:["Il luogo fa", "la storia."],detail:"La luce giusta. Il punto di vista giusto.",align:"right",position:"high"},
-    {label:"SUL SET",lines:["L’attimo diventa", "cinema."],detail:"Riprese, movimento e luce.",align:"left",position:"low"},
-    {label:"IL RIENTRO",lines:["Dai girati", "alla visione."],detail:"Raccogliamo ciò che abbiamo vissuto.",align:"right",position:"low"},
-    {label:"LA POST-PRODUZIONE",lines:["Ogni frame", "ha un perché."],detail:"Il montaggio dà forma all’emozione.",align:"left",position:"low"},
-    {label:"LA CONSEGNA",lines:["La tua storia.", "Pronta a vivere."],detail:"Dalla chiamata alla consegna.",align:"left",position:"low"}
+    {label:"GIUSEPPE GALATI · GG PRODUZIONI",lines:["Tutto inizia", "da te."],detail:"Ascolto la tua idea e immagino come raccontarla.",align:"left",position:"low"},
+    {label:"02 / LA PREPARAZIONE",lines:["Ogni dettaglio", "conta."],detail:"Scelgo l’attrezzatura e preparo il prossimo ciak.",align:"left",position:"high"},
+    {label:"03 / IL VIAGGIO",lines:["La storia", "ci aspetta."],detail:"Raggiungo il luogo in cui prenderà vita.",align:"right",position:"high"},
+    {label:"04 / LO SGUARDO",lines:["Oltre", "l’orizzonte."],detail:"Dall’alto, la prospettiva giusta cambia tutto.",align:"left",position:"low"},
+    {label:"05 / LE RIPRESE",lines:["L’emozione", "prende vita."],detail:"Con camera e drone catturo ciò che rende unico il tuo evento.",align:"left",position:"low"},
+    {label:"06 / IL RIENTRO",lines:["Dalle immagini", "alla storia."],detail:"Ogni ripresa viene custodita, selezionata e preparata.",align:"right",position:"low"},
+    {label:"07 / IL MONTAGGIO",lines:["Ogni frame", "ha un perché."],detail:"Ritmo, colore e suono danno forma alla tua visione.",align:"left",position:"low"},
+    {label:"08 / LA CONSEGNA",lines:["La tua storia.", "Pronta a vivere."],detail:"Un film da condividere, ricordare e far vivere.",align:"left",position:"low"}
   ];
-  const offsets = {'come-lavoro':0.0333333,servizi:0.0333333,riprese:chapters[3][0],montaggio:chapters[5][0],consegna:delivery};
+  const offsets = {'come-lavoro':0.025,riprese:chapters[4][0],montaggio:chapters[6][0],consegna:delivery};
   for (const [id,p] of Object.entries(offsets)) {
     document.getElementById(id).style.setProperty('--position',p);
   }
@@ -70,14 +82,12 @@
     audio.setAttribute('aria-label',audio.title);
   }
   function draw(){
-    // Keep the performer's face in the crop on wide screens.
+    // Center framing of the physical POV throughout the film.
     const filmTime=progress*duration;
-    const headroom=clamp(Math.min((filmTime-12.4)/.88,(16.15-filmTime)/.4));
-    const sent=clamp((filmTime-23.64)/.9)*clamp((innerWidth/innerHeight-2)/.68);
-    const y=50*(1-headroom*headroom*(3-2*headroom))+18*sent;
-    const framing='50% '+Math.round(y*100)/100+'%';
+    const trunk=portrait.matches ? clamp(Math.min((filmTime-8.5)/.8,(13.5-filmTime)/.8)) : 0;
+    const framing=(50+23*trunk*trunk*(3-2*trunk)).toFixed(1)+'% 50%';
     if (video.style.objectPosition!==framing) video.style.objectPosition=framing;
-    const intro = clamp(1 - progress/0.024359);
+    const intro = clamp(1 - progress/0.021);
     stage.style.setProperty('--intro',intro.toFixed(3));
     if (title.inert !== (intro < .1)) title.inert= intro < .1;
     stage.style.setProperty('--played',(progress*100).toFixed(3)+'%');
@@ -86,13 +96,27 @@
     // Narrative captions use the same timeline as the film, including reverse scroll.
     // Fade to zero on chapter boundaries so no line cuts across the previous action.
     const cue=storyCopy[chapter];
-    const start=chapter===0 ? .031 : chapters[chapter][0];
-    const finish=chapters[chapter+1]?.[0] ?? 1;
-    const fade=Math.min(.012,(finish-start)*.18);
+    const start=chapter===0 ? .025 : chapters[chapter][0];
+    const finish=chapters[chapter+1]?.[0] ?? (1895/totalFrames);
+    const fade=Math.min(.009,(finish-start)*.20);
     const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-    const opacity=duration ? ease((progress-start)/fade)*(chapter===chapters.length-1 ? 1 : ease((finish-progress)/fade)) : 0;
+    const opacity=duration ? ease((progress-start)/fade)*ease((finish-progress)/fade) : 0;
     story.style.setProperty('--story-opacity',opacity.toFixed(3));
     story.style.setProperty('--story-rise',reduced.matches?'0px':(11*(1-opacity)).toFixed(2)+'px');
+    // Equipment captions are synchronized with the exact frames, including rewind.
+    const filmFrame=progress*totalFrames;
+    const outro=ease((filmFrame-1920)/22);
+    next.style.setProperty('--outro',outro.toFixed(3));
+    next.inert=outro<.2;
+    const g=gearCues.findIndex(([a,b])=>filmFrame>=a && filmFrame<b);
+    if(g!==gearActive){
+      gearActive=g;
+      if(g>=0){gearName.textContent=gearCues[g][2];gearDetail.textContent=gearCues[g][3];}
+    }
+    const ga=g>=0?ease((filmFrame-gearCues[g][0])/10)*ease((gearCues[g][1]-filmFrame)/10):0;
+    gear.style.setProperty('--gear-opacity',ga.toFixed(3));
+    gear.style.setProperty('--gear-slide',reduced.matches?'0px':(16*(1-ga)).toFixed(1)+'px');
+
     if(storyActive!==chapter){
       story.dataset.align=cue.align;story.dataset.position=cue.position;
       storyLabel.textContent=cue.label;
@@ -122,7 +146,7 @@
   // Coalesce requests while the decoder is busy, keeping only the latest target.
   function seek(){
     if (playing || video.seeking || !duration || !video.readyState) return;
-    if (Math.floor(video.currentTime*30)===Math.floor(requested*30) && requested>0 && progress<1) return;
+    if (Math.floor(video.currentTime*24)===Math.floor(requested*24) && requested>0 && progress<1) return;
     if (Math.abs(video.currentTime-requested)>.009) video.currentTime=requested;
   }
   function alignPage(){
@@ -190,7 +214,7 @@
     film.style.removeProperty('--travel');
     const base='public/film/gg'+(portrait.matches?'-mobile':'');
     video.poster=base+'.jpg';
-    video.src=base+'.mp4?v=film-v2';
+    video.src=base+'.mp4?v=film-v4';
     video.load();
   }
 
@@ -214,7 +238,7 @@
   video.addEventListener('error',()=>{
     pause();
     if (new URL(video.src).pathname.endsWith('-mobile.mp4')) {
-      video.src='public/film/gg.mp4?v=film-v2';
+      video.src='public/film/gg.mp4?v=film-v4';
       video.load();
       return;
     }

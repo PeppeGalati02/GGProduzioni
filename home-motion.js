@@ -124,10 +124,10 @@ if (filmScroll) {
   filmSoundToggles.forEach((button) => button.addEventListener('click', () => setSoundEnabled(!soundEnabled)));
   updateSoundControls();
   const chapters = [
-    { src: 'public/assets/video/web/storia-eventi.mp4', title: 'Le emozioni di un momento.', copy: 'Ci sono attimi che passano in un secondo e meritano di essere rivissuti. Il racconto comincia da lì.' },
-    { src: 'public/assets/video/web/brand-film.mp4', title: 'Una visione prende forma.', copy: 'Ogni progetto ha una personalità. Immagini, suono e ritmo la rendono riconoscibile.' },
-    { src: 'public/assets/video/web/video-social.mp4', title: 'Un’immagine apre una porta.', copy: 'La prima impressione conta: creiamo contenuti che fermano lo sguardo e invitano a conoscere.' },
-    { src: 'public/assets/video/web/produzione-live.mp4', title: 'La tua storia continua.', copy: 'Il video giusto trova il suo spazio tra website, social e campagne, e porta il tuo messaggio più lontano.' }
+    { src: 'public/assets/video/web/storia-eventi.mp4', title: 'Eventi e spettacoli.', copy: 'Riprese da terra e aeree, recap e aftermovie per raccontare tutta l’esperienza.' },
+    { src: 'public/assets/video/web/brand-film.mp4', title: 'Brand e spot.', copy: 'Produzioni video per aziende, prodotti e professionisti: dalla visione creativa al messaggio finale.' },
+    { src: 'public/assets/video/web/video-social.mp4', title: 'Contenuti social.', copy: 'Reel, video verticali e fotografie pensate per comunicare su Instagram e sulle altre piattaforme.' },
+    { src: 'public/assets/video/web/produzione-live.mp4', title: 'Produzioni live.', copy: 'Riprese di concerti, spettacoli e performance con montaggio, suono e consegna nei formati richiesti.' }
   ];
   let activeChapter = -1;
   let filmVisible = false;
@@ -221,6 +221,26 @@ if (previewClips.length && !window.matchMedia('(prefers-reduced-motion: reduce)'
     });
   }, { rootMargin: '180px 0px', threshold: 0.1 });
   previewClips.forEach((clip) => previewObserver.observe(clip));
+}
+
+// Real portfolio films: nothing downloads until the visitor chooses a card.
+const works=[...document.querySelectorAll('.gg-work-media')];
+for(const media of works){
+  const v=media.querySelector('video'), play=media.querySelector('button');
+  play.addEventListener('click',()=>{
+    for(const other of works){const ov=other.querySelector('video');if(ov!==v)ov.pause();}
+    if(!v.src){v.src=v.dataset.workSrc;v.load();}
+    v.controls=true;v.muted=false;media.classList.add('is-playing');play.hidden=true;
+    v.play().catch(()=>{play.hidden=false;media.classList.remove('is-playing');});
+  });
+  v.addEventListener('ended',()=>{play.hidden=false;media.classList.remove('is-playing');});
+  v.addEventListener('error',()=>{play.hidden=false;media.classList.remove('is-playing');});
+}
+if(works.length){
+  const workObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(!entry.isIntersecting)entry.target.querySelector('video').pause();
+  },{threshold:.08});
+  works.forEach(w=>workObserver.observe(w));
 }
 
 // Privacy controls: optional services are never requested before affirmative consent.
