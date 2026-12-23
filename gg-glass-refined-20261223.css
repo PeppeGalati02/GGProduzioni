@@ -1,0 +1,30 @@
+/* Sculpted copper glass — translucent surfaces, fine specular edges and floating depth. */
+:root{--gg-glass-v2-surface:linear-gradient(151deg,rgba(255,244,232,.16) 0%,rgba(255,244,232,.065) 32%,rgba(245,174,121,.025) 62%,rgba(15,9,7,.21) 100%),rgba(28,21,18,.48);--gg-glass-v2-edge:rgba(255,228,203,.27);--gg-glass-v2-shadow:inset 0 1px 0 rgba(255,242,225,.28),inset 1px 0 0 rgba(255,224,195,.08),inset 0 -1px 0 rgba(255,194,147,.07),0 2px 6px #0005,0 13px 22px -5px #0009,0 30px 54px -21px #000c}
+#servizi.gg-specs{background:radial-gradient(ellipse at 2% 25%,#9a48264f 0%,#6e240e18 43%,transparent 66%),radial-gradient(ellipse at 94% 76%,#ab532b3d 0%,transparent 55%),linear-gradient(150deg,#1b1411,#0e0c0b 51%,#1b100d)!important}
+#servizi .gg-specs-grid{gap:clamp(16px,2.4vw,30px)!important}
+#servizi .gg-spec,#racconti .gg-work-card,#recensioni .google-review-pending,#contatti .contact-footer>a,.gg-detail .gg-detail-card,.site-footer .footer-column{
+  background:var(--gg-glass-v2-surface)!important;border:1px solid var(--gg-glass-v2-edge)!important;box-shadow:var(--gg-glass-v2-shadow)!important;
+  backdrop-filter:blur(15px) saturate(135%);-webkit-backdrop-filter:blur(15px) saturate(135%);
+}
+#servizi .gg-spec{background:radial-gradient(ellipse at var(--spot-pos),rgba(213,101,49,.16),transparent 63%),var(--gg-glass-v2-surface)!important;border-radius:23px!important}
+#servizi .gg-spec:before{inset:0 12px auto;height:1px;background:linear-gradient(90deg,transparent 0%,#fff5df9c 32%,#ffc4928c 55%,transparent 100%);box-shadow:0 0 12px #f4cba650}
+#servizi .gg-spec:after{width:125%;height:100%;border:0;box-shadow:none;border-radius:0;right:-58%;top:-54%;transform:rotate(-30deg);background:linear-gradient(180deg,#ffffff15,#ffffff05 56%,transparent);pointer-events:none}
+#servizi .gg-spec-icon{background:linear-gradient(145deg,#fff1d530,#b85a2c39 42%,#68240b37)!important;border-color:#ffcda36b!important;box-shadow:inset 0 1px 0 #fff2d96b,inset 0 -1px 0 #f5a46f29,0 7px 17px #0005,0 0 17px #c4642b26!important}
+#servizi .gg-service-cta{background:linear-gradient(150deg,#fbd0ac20,#a63e0b26 60%,#6b230d24)!important;border-color:#ffc89a47!important;box-shadow:inset 0 1px 0 #fff3dc2e,0 6px 16px #0004}
+#servizi .gg-service-more{color:#ffc59b!important}
+#racconti.gg-portfolio{background:radial-gradient(ellipse at 93% 20%,#924a2946,transparent 55%),radial-gradient(ellipse at 8% 68%,#823a1b37,transparent 55%),linear-gradient(180deg,#100e0d,#18110f 60%,#100e0d)!important}
+#racconti .gg-work-card{padding:5px!important}
+#racconti .gg-work-media{border-radius:18px 18px 7px 7px;overflow:hidden;border:1px solid #fff4e61e}
+#racconti .gg-work-meta{background:transparent!important}
+#racconti .gg-work-play{background:linear-gradient(150deg,#ffcda049,#a63e0b8d)!important;border-color:#ffdcbbad!important;box-shadow:inset 0 1px 0 #fff5e3a0,0 7px 24px #000b!important}
+#recensioni .google-review-pending,#contatti .contact-footer>a,.site-footer .footer-column{border-radius:20px!important}
+.gg-detail .gg-detail-card{border-radius:23px!important}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+#servizi .gg-spec:hover,#racconti .gg-work-card:hover,.gg-detail .gg-detail-card:hover{border-color:#ffc19380!important;box-shadow:inset 0 1px 0 #fff5df50,0 22px 40px -12px #000c,0 0 30px #b8541d22!important}
+}
+@media(max-width:600px){
+#servizi .gg-specs-grid{gap:12px!important}#servizi .gg-spec{border-radius:18px!important;min-height:258px!important;padding:14px 12px!important}
+#racconti .gg-work-card{padding:4px!important;border-radius:18px!important}#racconti .gg-work-media{border-radius:14px 14px 6px 6px}
+.gg-detail .gg-detail-card{border-radius:19px!important}.site-footer .footer-column{border-radius:16px!important}
+}
+@media(max-width:355px){#servizi .gg-spec{min-height:0!important;padding:19px!important}}

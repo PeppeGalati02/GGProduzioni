@@ -1,0 +1,14 @@
+/* Screen-only refined glass; document paper and print are untouched. */
+@media screen{
+ body.gg-night.gg-paper,body.gg-night.gg-paper-embed,body.gg-cinema-ui{
+ --gg-glass-surface:linear-gradient(151deg,#fff4e822,#fff4e810 40%,#a63e0b0a 70%,#10090733),rgba(29,22,18,.55);
+ --gg-glass-edge:#ffe4cb45;
+ background:radial-gradient(ellipse at 90% 7%,#a63e0b45,transparent 55%),radial-gradient(ellipse at 0% 61%,#8d3a1c24,transparent 50%),#12100e!important;
+ }
+ body.gg-night.gg-paper .intro,body.gg-cinema-ui.gg-password-ui .intro,body.gg-night.gg-paper .access-column .card,body.gg-night.gg-paper #area>.card,body.gg-night.gg-paper #area :is(.gg-workboard,.gg-drive-controls,.gg-browser,.gg-delivery-control,.gg-review-inbox,.gg-review-compose),body.gg-night.gg-paper-embed :is(.gg-editor-card,.gg-drive-controls),body.gg-cinema-ui.gg-password-ui .card,body.gg-cinema-ui.gg-notify-ui main,body.gg-night.gg-paper #area .gg-overview-link{
+  background:var(--gg-glass-surface)!important;border-color:var(--gg-glass-edge)!important;
+  box-shadow:inset 0 1px 0 #fff3e33c,inset 0 -1px 0 #ffc39113,0 3px 8px #0005,0 16px 35px -10px #000b!important;
+  backdrop-filter:blur(12px) saturate(130%);-webkit-backdrop-filter:blur(12px) saturate(130%);
+ }
+ body.gg-night.gg-paper #area .gg-overview-icon{background:linear-gradient(145deg,#fff3d52a,#a63e0b40 60%,#54200c40)!important;border-color:#ffc28b65!important;box-shadow:inset 0 1px 0 #fff4dc55,0 6px 17px #0005!important}
+}
