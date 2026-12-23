@@ -192,7 +192,7 @@ body .footer-bottom{color:var(--finish-muted)!important;font-size:11px!important
 .gg-service-cta:hover{color:#fff9ef}
 .gg-service-cta span{font-size:17px}
 .gg-work-featured{grid-column:1/-1;display:grid;grid-template-columns:1.2fr .8fr;align-items:center}
-.gg-work-featured .gg-work-media{aspect-ratio:16/10}
+.gg-work-featured .gg-work-media{aspect-ratio:16/9}
 .gg-work-featured .gg-work-meta{padding:clamp(24px,4vw,48px)}
 .gg-work-featured .gg-work-meta h3{font-size:clamp(25px,3.8vw,46px)}
 @media(max-width:850px){#servizi .gg-specs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
