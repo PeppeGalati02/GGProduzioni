@@ -1,0 +1,31 @@
+
+/* Final Safari-safe header: crisp hero, large unmistakable copper menu button. */
+body header.site-header,body header.site-header.scrolled,body header.site-header:not(.scrolled),body header.site-header.menu-open{
+ background:none!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body header.site-header::before,body header.site-header::after{content:none!important;display:none!important}
+body header.site-header .brand,body header.site-header.scrolled .brand,body header.site-header:not(.scrolled) .brand{
+ background:#151210!important;background-image:none!important;border:1px solid #ffffff24!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body header.site-header .brand img,body header.site-header.scrolled .brand img{filter:none!important}
+body header.site-header .nav-links:not(.open),body header.site-header.scrolled .nav-links:not(.open){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
+.cine-stage::before{content:none!important;display:none!important;background:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.cine-film,.cine-stage{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html{background:#100d0b!important}
+body header.site-header .menu-toggle svg{width:26px;height:26px;display:block;flex:none;stroke:#fff9ef;stroke-width:2.4;stroke-linecap:round;fill:none;overflow:visible}
+body header.site-header .menu-toggle .menu-close{display:none}
+body header.site-header .menu-toggle[aria-expanded=true] .menu-bars{display:none}
+body header.site-header .menu-toggle[aria-expanded=true] .menu-close{display:block}
+@media (max-width:980px), (max-height:520px) and (orientation:landscape){
+ body header.site-header .menu-toggle,body header.site-header.scrolled .menu-toggle,body header.site-header:not(.scrolled) .menu-toggle,body header.site-header .menu-toggle[aria-expanded=true]{
+  display:grid!important;place-items:center!important;flex:0 0 48px!important;width:48px!important;height:48px!important;
+  background:#a63e0b!important;background-image:none!important;border:1px solid #e58b50!important;border-radius:50%!important;
+  opacity:1!important;visibility:visible!important;transform:none!important;clip-path:none!important;filter:none!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;cursor:pointer!important;pointer-events:auto!important;
+ }
+ body header.site-header .nav-links.open,body header.site-header.scrolled .nav-links.open,body header.site-header:not(.scrolled) .nav-links.open{
+  background:#1a1714!important;background-image:none!important;box-shadow:0 12px 30px #0006!important;filter:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;clip-path:none!important;opacity:1!important;visibility:visible!important;transform:none!important;
+ }
+}
