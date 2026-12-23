@@ -28,3 +28,9 @@ body.cookie-consent-pending .cookie-banner{z-index:100}
 .cookie-button:focus-visible,.cookie-close:focus-visible,.cookie-settings-link:focus-visible{outline:2px solid #e58b50;outline-offset:4px}
 .cookie-banner-copy>a:focus-visible,.cookie-policy-link:focus-visible{outline:2px solid #e58b50;outline-offset:4px;border-radius:2px}
 @media(prefers-reduced-motion:reduce){.cookie-banner-copy>a,.cookie-policy-link,.cookie-banner-copy>a:after,.cookie-policy-link:after,.cookie-banner-copy>a span,.cookie-policy-link span,.cookie-button,.cookie-button:before{transition:none}}
+/* Explicit Google review consent, without changing analytics/marketing choices. */
+#recensioni .gg-review-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;max-width:100%}
+#recensioni .gg-review-activate{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;padding:11px 17px;border-radius:12px;border:1px solid #ee9b68ad;background:linear-gradient(145deg,#c86636,#793718);box-shadow:inset 0 1px 0 #f6c2a459,0 6px 20px #0005;color:#fff4ea;font:750 13px/1.3 var(--font);cursor:pointer;white-space:normal;text-align:center;transition:background .2s,box-shadow .2s}
+#recensioni .gg-review-activate:hover{background:linear-gradient(145deg,#e77f46,#a94c21)}#recensioni .gg-review-activate:disabled{opacity:.7;cursor:wait}#recensioni .gg-review-activate:focus-visible,#recensioni .gg-review-fallback:focus-visible{outline:2px solid #ffbd90;outline-offset:3px}
+#recensioni .gg-review-fallback{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#e8c1a8;font:650 13px/1.3 var(--font);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:760px){#recensioni .gg-review-options{width:100%;gap:3px 12px}#recensioni .gg-review-activate{width:100%;min-height:46px;font-size:13px}#recensioni .gg-review-preferences,#recensioni .gg-review-fallback{font-size:12px!important}}

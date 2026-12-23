@@ -263,6 +263,7 @@ const consentInputs = {
 };
 
 let consentScrollPosition = 0;
+let consentInMemory = null;
 
 function setConsentPending(pending) {
   if (pending) {
@@ -279,8 +280,8 @@ function setConsentPending(pending) {
 }
 
 function readConsent() {
-  try { return JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); }
-  catch { return null; }
+  try { return consentInMemory || JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); }
+  catch { return consentInMemory; }
 }
 
 function loadGoogleAnalytics() {
@@ -341,7 +342,14 @@ function enableGoogleReviews() {
   const pending = section?.querySelector('[data-review-pending]');
   if (!pending || section.dataset.reviewsObserved) return;
   section.dataset.reviewsObserved = 'true';
-
+  const activate = pending.querySelector('[data-review-activate]');
+  const status = pending.querySelector('[data-review-status]');
+  const setState = (state) => {
+    if (activate) { activate.disabled = state === 'loading'; activate.textContent = state === 'loading' ? 'Caricamento recensioni…' : 'Riprova recensioni Google ↗'; }
+    if (status) status.textContent = state === 'loading' ? 'Connessione a Google Maps in corso…' : 'Le recensioni non si sono caricate. Riprova oppure aprile direttamente su Google.';
+  };
+  const fail = () => { delete section.dataset.reviewsObserved; pending.hidden = false; setState('error'); };
+  setState('loading');
   const observer = new IntersectionObserver((entries) => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
@@ -349,15 +357,8 @@ function enableGoogleReviews() {
       .then(response => response.ok ? response.json() : null)
       .then(result => {
         if (result?.state !== 'widget' || !/^AIza[A-Za-z0-9_-]{35}$/.test(result.key) ||
-            !/^[A-Za-z0-9_-]{10,}$/.test(result.place)) return;
-        const script = document.createElement('script');
-        const url = new URL('https://maps.googleapis.com/maps/api/js');
-        url.search = new URLSearchParams({
-          key: result.key, v: 'weekly', language: 'it',
-          loading: 'async', auth_referrer_policy: 'origin', callback: 'ggLoadReviewWidget'
-        });
-        window.ggLoadReviewWidget = async () => {
-          delete window.ggLoadReviewWidget;
+            !/^[A-Za-z0-9_-]{10,}$/.test(result.place)) { fail(); return; }
+        const buildWidget = async () => {
           try {
             await google.maps.importLibrary('places');
             const widget = document.createElement('gmp-place-details');
@@ -365,20 +366,25 @@ function enableGoogleReviews() {
             request.setAttribute('place', result.place);
             widget.style.display = 'block';
             widget.style.maxWidth = '100%';
-            const remove = () => { widget.remove(); pending.hidden = false; };
-            const watchdog = setTimeout(remove, 10000);
+            const remove = () => { widget.remove(); fail(); };
+            const watchdog = setTimeout(remove, 15000);
             widget.addEventListener('gmp-error', () => { clearTimeout(watchdog); remove(); }, { once: true });
             widget.addEventListener('gmp-load', () => { clearTimeout(watchdog); pending.hidden = true; }, { once: true });
             widget.append(request, document.createElement('gmp-place-rating'), document.createElement('gmp-place-reviews'));
             pending.after(widget);
-          } catch { /* The Google link remains available. */ }
+          } catch { fail(); }
         };
-        script.src = url.href;
-        script.async = true;
-        script.onerror = () => { delete window.ggLoadReviewWidget; script.remove(); };
+        if (window.google?.maps?.importLibrary) { buildWidget(); return; }
+        const script = document.createElement('script');
+        const url = new URL('https://maps.googleapis.com/maps/api/js');
+        url.search = new URLSearchParams({ key: result.key, v: 'weekly', language: 'it', loading: 'async', auth_referrer_policy: 'origin', callback: 'ggLoadReviewWidget' });
+        const timeout = setTimeout(() => { delete window.ggLoadReviewWidget; script.remove(); fail(); }, 18000);
+        window.ggLoadReviewWidget = () => { clearTimeout(timeout); delete window.ggLoadReviewWidget; buildWidget(); };
+        script.src = url.href; script.async = true;
+        script.onerror = () => { clearTimeout(timeout); delete window.ggLoadReviewWidget; script.remove(); fail(); };
         document.head.append(script);
       })
-      .catch(() => { /* Keep the same fallback, including the review button. */ });
+      .catch(fail);
   }, { rootMargin: '140px 0px', threshold: 0.01 });
   observer.observe(section);
 }
@@ -392,6 +398,7 @@ function applyConsent(consent) {
 function storeConsent(consent) {
   const complete = { necessary: true, analytics: Boolean(consent.analytics), marketing: Boolean(consent.marketing), external: Boolean(consent.external), savedAt: new Date().toISOString() };
   const previous = readConsent();
+  consentInMemory = complete;
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify(complete)); }
   catch { /* Continue without persistent storage in private and offline previews. */ }
   const revoked = previous && ['analytics', 'marketing', 'external'].some((key) => previous[key] && !complete[key]);
@@ -414,6 +421,7 @@ if (cookieBanner && cookieDialog) {
   setConsentPending(!savedConsent);
   if (savedConsent) applyConsent(savedConsent);
   document.querySelectorAll('[data-cookie-settings]').forEach((button) => button.addEventListener('click', openCookiePreferences));
+  document.querySelector('[data-review-activate]')?.addEventListener('click', () => { const current = readConsent() || {}; storeConsent({ analytics: Boolean(current.analytics), marketing: Boolean(current.marketing), external: true }); });
   document.querySelector('[data-cookie-customize]')?.addEventListener('click', openCookiePreferences);
   document.querySelectorAll('[data-cookie-reject]').forEach((button) => button.addEventListener('click', () => storeConsent({})));
   document.querySelector('[data-cookie-accept]')?.addEventListener('click', () => storeConsent({ analytics: true, marketing: true, external: true }));
