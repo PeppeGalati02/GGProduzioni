@@ -1,0 +1,84 @@
+
+/* GG · cinematic glass. Copper light, crisp type, real project imagery.
+   No backdrop-filter over the cinematic hero/header. */
+:root{--gg-glass-edge:rgba(255,235,219,.16);--gg-glass-copper:#e58b50;--gg-glass-deep:#a63e0b}
+.gg-arrow{width:18px;height:18px;flex:0 0 auto;vertical-align:middle;stroke-width:1.75}
+#servizi.gg-specs,#racconti.gg-portfolio,#recensioni.google-reviews.section,#contatti.contact{position:relative;isolation:isolate;overflow:hidden}
+#servizi.gg-specs{background:radial-gradient(ellipse at 9% 22%,#75331048 0%,transparent 44%),radial-gradient(ellipse at 90% 86%,#7d321737 0%,transparent 45%),linear-gradient(155deg,#15100e,#100e0d 55%,#19120f)!important}
+#servizi.gg-specs:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(110deg,transparent 0 115px,#ed925003 116px 117px,transparent 118px 230px)}
+#servizi .gg-specs-grid{gap:clamp(12px,1.8vw,23px)!important}
+#servizi .gg-specs-head{position:relative;max-width:780px}
+#servizi .gg-specs-head h2,#racconti .gg-portfolio-head h2,#recensioni .google-reviews-copy h2{color:#fff8ef!important}
+#servizi .gg-specs-head h2 em,#racconti .gg-portfolio-head h2 em,#recensioni .google-reviews-copy h2 em{color:var(--gg-glass-copper)!important;text-shadow:0 0 30px #b65b2228}
+#servizi .gg-spec{
+ --spot:rgba(181,71,22,.20); --spot-pos:100% 0%;
+ position:relative;isolation:isolate;overflow:hidden;gap:0;min-height:278px;padding:clamp(18px,2.4vw,31px)!important;
+ border:1px solid var(--gg-glass-edge)!important;border-radius:22px!important;
+ background:radial-gradient(ellipse at var(--spot-pos),var(--spot),transparent 64%),linear-gradient(145deg,#fff1db0c 0%,#fff1db05 60%,#110d0b32),rgba(29,23,20,.78)!important;
+ box-shadow:inset 0 1px 0 #ffffff17,inset 0 -18px 32px #0000000e,0 14px 36px #0006!important;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#servizi .gg-spec:nth-child(2n){--spot-pos:5% 0%;--spot:rgba(212,112,54,.17)}
+#servizi .gg-spec:nth-child(3n){--spot-pos:100% 75%;--spot:rgba(164,61,24,.24)}
+#servizi .gg-spec:before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,#eaa57088,transparent);pointer-events:none}
+#servizi .gg-spec:after{content:"";position:absolute;width:135px;height:135px;right:-84px;top:-83px;border:1px solid #e58b5025;border-radius:50%;box-shadow:0 0 0 17px #e58b5008,0 0 0 34px #e58b5005;pointer-events:none;z-index:-1}
+.gg-spec-top{display:flex;align-items:center;gap:13px;width:100%;margin-bottom:20px;min-width:0}
+.gg-spec-icon{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center;border-radius:15px;color:#ffd2af;background:linear-gradient(145deg,#bf682d55,#86361520);border:1px solid #e58b504c;box-shadow:inset 0 1px 0 #ffce9c40,0 7px 22px #a63e0b2b}
+.gg-spec-icon svg{width:28px;height:28px;filter:drop-shadow(0 0 7px #e58b5060)}
+#servizi .gg-spec-no{font-size:clamp(9px,.86vw,12px)!important;letter-spacing:.13em!important;line-height:1.35;color:#eda16b!important}
+#servizi .gg-spec h3{margin:0 0 10px!important;font:800 clamp(21px,2.1vw,30px)/1.13 var(--font)!important;letter-spacing:-.043em!important;color:#fff9f2!important}
+#servizi .gg-spec p{font-size:clamp(14px,1.05vw,16px)!important;line-height:1.58!important;color:#d4c8bd!important;margin:0 0 22px!important}
+#servizi .gg-service-cta{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:9px!important;align-self:stretch!important;box-sizing:border-box;width:100%;min-height:45px;padding:8px 10px 8px 13px!important;margin-top:auto!important;background:linear-gradient(125deg,#a63e0b31,#a63e0b10)!important;border:1px solid #e58b504d;border-radius:12px;color:#f5ae79!important;text-decoration:none!important;font:750 13px/1.2 var(--font)!important}
+.gg-cta-arrow{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#a63e0b,#843004);color:#fff9ef;box-shadow:inset 0 1px 0 #ffbc7d40;flex:0 0 auto}
+.gg-cta-arrow .gg-arrow{width:15px;height:15px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ #servizi .gg-spec{transition:border-color .22s,box-shadow .25s,opacity .7s,filter .7s!important}
+ #servizi .gg-spec:hover{border-color:#e58b5080!important;box-shadow:inset 0 1px 0 #ffffff25,0 18px 48px #0008,0 0 30px #b8541d19!important}
+ #servizi .gg-service-cta:hover{background:#a63e0b!important;border-color:#db8a53;color:#fff9ef!important}
+}
+#racconti.gg-portfolio{background:radial-gradient(ellipse at 85% 20%,#843b192e,transparent 48%),radial-gradient(ellipse at 5% 76%,#a63e0b18,transparent 44%),linear-gradient(180deg,#100e0d,#17110f 60%,#100e0d)!important}
+#racconti .gg-work-card{background:radial-gradient(ellipse at 85% 100%,#a63e0b20,transparent 65%),linear-gradient(140deg,#2c231edb,#1a1715f2)!important;border:1px solid #ffffff24!important;border-radius:23px!important;box-shadow:inset 0 1px 0 #fff1db1c,0 18px 45px #0007!important;overflow:hidden}
+#racconti .gg-work-media{border-bottom:1px solid #ffffff18}
+#racconti .gg-work-meta{background:linear-gradient(180deg,#ffffff04,#00000008)}
+#racconti .gg-work-meta>span{display:inline-flex;letter-spacing:.12em!important;color:#eda16b!important}
+#racconti .gg-work-play{display:grid;place-items:center;width:52px;height:52px;background:linear-gradient(145deg,#bf5a22e8,#8b3108e8)!important;border:1px solid #ffbc7d80;color:#fff9ef!important;box-shadow:inset 0 1px 0 #fff9ef44,0 7px 24px #0009;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#racconti .gg-work-play[hidden]{display:none}
+#racconti .gg-work-play svg{width:28px;height:28px}
+#racconti .gg-more-works{border:1px solid #e58b504a;background:linear-gradient(130deg,#a63e0b24,#fff2e008);border-radius:13px;padding:13px 18px;color:#f5ae79!important;gap:15px;text-align:left;box-shadow:0 8px 26px #0003}
+#recensioni.google-reviews.section{background:radial-gradient(ellipse at 75% 38%,#99411b24,transparent 60%),#12100e!important}
+#recensioni gmp-place-details{box-shadow:0 16px 40px #0005!important;--gmp-mat-color-surface:#211a16!important;--gmp-mat-color-secondary-container:#442617!important}
+#recensioni .google-review-pending{background:linear-gradient(150deg,#ffffff0b,#a63e0b10),#1c1815!important;border-color:#ffffff21!important;box-shadow:0 12px 30px #0004}
+#contatti.contact{background:radial-gradient(ellipse at 92% 18%,#ab4b203f,transparent 52%),radial-gradient(ellipse at 4% 92%,#a63e0b14,transparent 45%),linear-gradient(145deg,#1d1511,#100e0d 75%)!important}
+#contatti .contact-glow{opacity:.42!important}
+#contatti .contact-rings{opacity:.38!important}
+#contatti .contact-rings i{border-color:#e58b5038!important}
+#contatti .contact-footer{border-top:0!important;gap:14px!important;padding-top:0!important}
+#contatti .contact-footer>a{display:flex;flex-direction:column;justify-content:center;min-height:100px;padding:18px 21px;border:1px solid #ffffff20;border-radius:17px;background:linear-gradient(145deg,#ffffff0c,#a63e0b0c),#211b17;box-shadow:inset 0 1px 0 #ffffff0f,0 12px 30px #0004;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#contatti .contact-cta svg,#recensioni .google-reviews-link svg,.nav-contact svg{margin-left:3px;flex:none}
+#contatti .contact-cta,#recensioni .google-reviews-link{box-shadow:inset 0 1px 0 #ffba7d30,0 10px 28px #a63e0b2f!important}
+@media(max-width:850px){#servizi .gg-spec{min-height:265px}}
+@media(max-width:600px){
+ #servizi .gg-specs-grid{gap:10px!important}
+ #servizi .gg-spec{min-height:246px!important;padding:14px 13px!important;border-radius:17px!important}
+ .gg-spec-top{gap:8px;margin-bottom:16px;flex-direction:column;align-items:flex-start}
+ .gg-spec-icon{width:43px;height:43px;flex-basis:43px;border-radius:13px}
+ .gg-spec-icon svg{width:25px;height:25px}
+ #servizi .gg-spec-no{font-size:9px!important;letter-spacing:.12em!important}
+ #servizi .gg-spec h3{font-size:18px!important;line-height:1.15!important;letter-spacing:-.04em!important;margin-bottom:9px!important}
+ #servizi .gg-spec p{font-size:12.5px!important;line-height:1.57!important;margin-bottom:15px!important}
+ #servizi .gg-service-cta{font-size:11px!important;line-height:1.15!important;padding:7px 7px 7px 9px!important;gap:5px!important;min-height:43px;border-radius:10px}
+ .gg-cta-arrow{width:25px;height:25px;border-radius:8px}
+ .gg-cta-arrow .gg-arrow{width:14px;height:14px}
+ #racconti .gg-work-card{border-radius:17px!important}
+ #racconti .gg-work-play{width:47px;height:47px}
+ #contatti .contact-footer>a{min-height:74px;padding:14px 17px}
+}
+@media(max-width:355px){#servizi .gg-specs-grid{grid-template-columns:1fr!important}#servizi .gg-spec{min-height:0!important;padding:19px!important}.gg-spec-top{flex-direction:row;align-items:center}.gg-spec-icon{width:45px;height:45px;flex-basis:45px}#servizi .gg-spec p{font-size:14px!important}#servizi .gg-spec h3{font-size:21px!important}#servizi .gg-service-cta{font-size:13px!important}}
+/* Informational pages retain all policy text and are readable without effects. */
+.policy-page{background:radial-gradient(ellipse at 88% 0%,#a63e0b20,transparent 47%),#12100e!important}
+body.gg-widget-terms{background:radial-gradient(ellipse at 90% 5%,#a63e0b25,transparent 50%),#14110f!important}
+
+/* Keep everything crisp during scrolling; glass belongs to the surface, never the copy. */
+#servizi .reveal,#racconti .reveal,#recensioni .reveal,#contatti .reveal{filter:none!important;transition-property:opacity,transform,border-color,box-shadow!important;transition-duration:.32s!important}
+#servizi .gg-service-cta>span:first-child{font-size:inherit!important;line-height:inherit!important;letter-spacing:inherit!important}
+@media(max-width:600px){#servizi .gg-service-cta{font-size:12px!important}#servizi .gg-service-cta>span:first-child{font-size:12px!important}}

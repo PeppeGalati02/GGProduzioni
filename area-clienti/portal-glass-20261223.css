@@ -1,0 +1,26 @@
+
+/* GG glass private interface, screen only. Actual document surfaces and print are unchanged. */
+@media screen{
+ body.gg-night.gg-paper,body.gg-night.gg-paper-embed,body.gg-cinema-ui{
+  --gg-glass-surface:radial-gradient(ellipse at 94% 0%,#a63e0b25,transparent 62%),linear-gradient(150deg,#ffffff0a,#ffffff02),#201a17;
+  --gg-glass-edge:#ffffff20;
+  background:radial-gradient(ellipse at 90% 7%,#80381633,transparent 52%),#12100e!important;
+ }
+ body.gg-night.gg-paper .intro,body.gg-cinema-ui.gg-password-ui .intro,
+ body.gg-night.gg-paper .access-column .card,body.gg-night.gg-paper #area>.card,body.gg-night.gg-paper #area :is(.gg-workboard,.gg-drive-controls,.gg-browser,.gg-delivery-control,.gg-review-inbox,.gg-review-compose),
+ body.gg-night.gg-paper-embed :is(.gg-editor-card,.gg-drive-controls),
+ body.gg-cinema-ui.gg-password-ui .card,body.gg-cinema-ui.gg-notify-ui main{
+  border-color:var(--gg-glass-edge)!important;background:var(--gg-glass-surface)!important;box-shadow:inset 0 1px 0 #ffffff15,0 16px 38px #0006!important;border-radius:19px!important;
+ }
+ body.gg-night.gg-paper #area .gg-overview-link{
+  background:radial-gradient(ellipse at 100% 0%,#a63e0b32,transparent 60%),linear-gradient(145deg,#fff1db09,#110d0b15),#201a17!important;border:1px solid #ffffff24!important;border-radius:19px!important;box-shadow:inset 0 1px 0 #fff9ef18,0 10px 25px #0005!important;
+ }
+ body.gg-night.gg-paper #area .gg-overview-icon{
+  background:linear-gradient(145deg,#a63e0b45,#a63e0b14)!important;color:#ffc496!important;box-shadow:inset 0 1px 0 #ffce8840,0 5px 15px #a63e0b28!important;border-color:#e58b5044!important;
+ }
+ body.gg-night.gg-paper #area .gg-overview-link:hover{border-color:#e58b5070!important;box-shadow:inset 0 1px 0 #fff9ef20,0 12px 32px #0007!important}
+ body.gg-night.gg-paper #area :is(.gg-overview-arrow,.gg-file-icon){color:#e58b50!important}
+ body.gg-night.gg-paper .access-column button:not(.ghost),body.gg-night.gg-paper #area :is(.gg-submit,.gg-note-form button[type=submit],.gg-reply-box button[type=submit]),body.gg-cinema-ui.gg-password-ui button:not(.ghost),body.gg-cinema-ui.gg-notify-ui button,body.gg-cinema-ui.gg-picker-ui button{
+  box-shadow:inset 0 1px 0 #ffc38c28,0 6px 16px #a63e0b25!important;
+ }
+}
