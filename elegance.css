@@ -227,3 +227,31 @@ body .site-header .nav-links .nav-contact:hover,#contatti .contact-cta:hover,#re
  #recensioni .google-reviews-link{min-height:48px!important;width:100%;justify-content:space-between}
  #recensioni gmp-place-details{max-width:100%}
 }
+
+/* Keep the opening film sharp: no blurred or tinted full-width header band.
+   Only local brand/menu shapes sit over the footage. */
+body .site-header,body .site-header.scrolled,body .site-header:not(.scrolled){background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important}
+body .site-header .brand,body .site-header.scrolled .brand,body .site-header .menu-toggle{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body .site-header .brand,body .site-header.scrolled .brand{background:#151210e8!important;box-shadow:none!important}
+.cine-stage:before{background:linear-gradient(180deg,transparent 0%,transparent 73%,#0d0a08a6 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.cine-stage:after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.cine-film{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (max-width:980px), (max-height:520px) and (orientation:landscape){
+ body .site-header .menu-toggle,body .site-header.scrolled .menu-toggle{background:#1b1715!important;border:1px solid #ffffff44!important;border-radius:50%!important;box-shadow:none!important;filter:none!important;transform:none!important;width:44px!important;height:44px!important}
+ body .site-header .menu-toggle span,body .site-header.scrolled .menu-toggle span{background:#fff9ef!important;width:19px!important;height:2px!important}
+ body .site-header .menu-toggle[aria-expanded=true]{background:#a63e0b!important;border-color:#a63e0b!important}
+ body .site-header .nav-links,body .site-header.scrolled .nav-links{position:absolute!important;inset:auto 6vw auto auto!important;top:calc(100% + 10px)!important;width:min(310px,88vw)!important;max-height:calc(100dvh - 105px)!important;overflow-y:auto!important;scrollbar-width:thin;box-sizing:border-box!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;background:#1a1714!important;color:#fff9ef!important;border:1px solid #ffffff32!important;border-radius:18px!important;box-shadow:0 12px 30px #0008!important;padding:10px 18px 17px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;clip-path:none!important;transform:none!important;transition:none!important}
+ body .site-header .nav-links:not(.open),body .site-header.scrolled .nav-links:not(.open){display:none!important;visibility:hidden!important}
+ body .site-header .nav-links.open,body .site-header.scrolled .nav-links.open{display:flex!important;visibility:visible!important;opacity:1!important;clip-path:none!important;transform:none!important;background:#1a1714!important}
+ body .site-header .nav-links.open>a:not(.nav-contact),body .site-header.scrolled .nav-links.open>a:not(.nav-contact){display:flex!important;align-items:center!important;min-height:50px!important;padding:0 8px!important;border-bottom:1px solid #ffffff14!important;font:700 15px/1.35 var(--font)!important;letter-spacing:0!important;color:#fff9ef!important;opacity:1!important}
+ body .site-header .nav-links.open>a:not(.nav-contact):hover{color:#e58b50!important}
+ body .site-header .nav-links.open .nav-contact,body .site-header.scrolled .nav-links.open .nav-contact{display:flex!important;align-items:center!important;justify-content:space-between!important;align-self:stretch!important;text-align:left!important;min-height:48px!important;margin:13px 0 0!important;padding:10px 14px!important;font:750 14px/1.25 var(--font)!important;letter-spacing:0!important;background:#a63e0b!important;color:#fff9ef!important;border-color:#a63e0b!important;opacity:1!important;box-sizing:border-box!important;width:100%!important}
+}
+
+/* iOS browser and safe-area match the cinematic dark background. */
+html{background:#100d0b!important}
+@media (max-width:980px), (max-height:520px) and (orientation:landscape){
+ body .site-header .menu-toggle[aria-expanded=true],body .site-header.scrolled .menu-toggle[aria-expanded=true]{background:#a63e0b!important;border-color:#a63e0b!important}
+ body .site-header .menu-toggle[aria-expanded=true] span:first-child,body .site-header.scrolled .menu-toggle[aria-expanded=true] span:first-child{transform:translateY(3.5px) rotate(45deg)!important}
+ body .site-header .menu-toggle[aria-expanded=true] span:last-child,body .site-header.scrolled .menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-3.5px) rotate(-45deg)!important}
+}

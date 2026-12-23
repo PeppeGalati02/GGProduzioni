@@ -20,12 +20,16 @@ menuButton.addEventListener('click', () => {
   nav.classList.toggle('open', !isOpen);
   header.classList.toggle('menu-open', !isOpen);
 });
-nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-  menuButton.setAttribute('aria-expanded', 'false');
-  menuButton.setAttribute('aria-label', 'Apri il menu');
-  nav.classList.remove('open');
-  header.classList.remove('menu-open');
-}));
+function closeNav(restoreFocus=false){
+  if(menuButton.getAttribute('aria-expanded')!=='true') return;
+  menuButton.setAttribute('aria-expanded','false');
+  menuButton.setAttribute('aria-label','Apri il menu');
+  nav.classList.remove('open');header.classList.remove('menu-open');
+  if(restoreFocus)menuButton.focus();
+}
+nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>closeNav()));
+document.addEventListener('pointerdown',event=>{if(!header.contains(event.target))closeNav()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNav(true)});
 
 document.querySelector('#year').textContent = new Date().getFullYear();
 
