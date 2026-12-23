@@ -218,6 +218,18 @@
     video.load();
   }
 
+  // Skip the entire scroll-driven film without animating across every chapter.
+  film.querySelector('.cine-skip-intro')?.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const services=document.getElementById('servizi');
+    const heading=document.getElementById('gg-specs-title');
+    if (!services || !heading) return;
+    event.preventDefault();
+    pause();
+    if (location.hash!=='#servizi') history.pushState(null,'','#servizi');
+    heading.focus({preventScroll:true});
+    services.scrollIntoView({block:'start',behavior:'instant'});
+  });
   button.addEventListener('click',()=>play());
   audio.addEventListener('click',()=>{
     if (!playing) play(true);
