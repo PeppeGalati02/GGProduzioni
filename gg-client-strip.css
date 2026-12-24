@@ -14,3 +14,14 @@
 
 .gg-client-logo img[src$="/nidea.png"],.gg-client-logo img[src$="/olimpo.png"]{max-width:min(94%,132px)}
 .gg-client-logo img[src$="/17elode.png"]{max-height:54px}
+
+.gg-event-support{padding:clamp(34px,4vw,54px) 7vw;background:#16120f;color:#f8eadd;border-top:1px solid #d59b6d36}
+.gg-event-support ul{display:grid;grid-template-columns:repeat(3,1fr);margin:0 auto;max-width:1180px;padding:0;list-style:none}
+.gg-event-support li{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em;padding:16px;text-align:center;font:600 clamp(16px,1.42vw,21px)/1.35 var(--font)}
+.gg-event-support li+li{border-left:1px solid #d59b6d55}
+.gg-event-support small{color:#e5a377}
+@media(max-width:760px){
+  .gg-event-support ul{grid-template-columns:1fr}
+  .gg-event-support li{justify-content:flex-start;padding:15px 0}
+  .gg-event-support li+li{border-left:0;border-top:1px solid #d59b6d36}
+}
