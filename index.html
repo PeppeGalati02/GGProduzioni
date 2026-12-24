@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="gg-header-clean-20261223.css">
   <link rel="stylesheet" href="gg-glass-20261223.css">
   <link rel="stylesheet" href="gg-identity-20261223.css"><link rel="stylesheet" href="/gg-glass-refined-20261223.css"><link rel="stylesheet" href="/gg-glass-type-20261223.css">
-  <link rel="stylesheet" href="gg-client-strip.css?v=9">
+  <link rel="stylesheet" href="gg-client-strip.css?v=10">
 </head>
 <body>
   <header class="site-header">
@@ -286,7 +286,11 @@
 
     <section class="gg-client-strip section" id="clienti" aria-labelledby="gg-client-title">
       <div class="gg-client-heading"><p class="gg-kicker"><span></span> COLLABORAZIONI · GG PRODUZIONI</p><h2 id="gg-client-title">Alcune realtà con cui ho <em>lavorato.</em></h2></div>
-      <ul class="gg-client-track" aria-label="Realtà con cui GG Produzioni ha lavorato" tabindex="0">
+      <div class="gg-slider-buttons" hidden>
+        <button type="button" aria-controls="gg-marks" aria-label="Collaborazioni precedenti">←</button>
+        <button type="button" aria-controls="gg-marks" aria-label="Collaborazioni successive">→</button>
+      </div>
+      <ul id="gg-marks" class="gg-client-track" aria-label="Realtà con cui GG Produzioni ha lavorato" tabindex="0">
         <li class="gg-client-card"><div class="gg-client-logo"><img src="public/assets/clients/hotel-camigliatello.png" alt="" width="158" height="200" loading="lazy" decoding="async"></div><span>Hotel Camigliatello</span></li>
         <li class="gg-client-card"><div class="gg-client-logo"><img src="public/assets/clients/elite-fitness-rende.png" alt="" width="1000" height="1000" loading="lazy" decoding="async"></div><span>Elite Fitness · Rende</span></li>
         <li class="gg-client-card"><div class="gg-client-logo">
@@ -318,7 +322,7 @@
               <image href="public/assets/clients/filocastrum-3.jpg" y="569" width="1024" height="272"/>
             </g>
           </svg></div><span>Filocastrum Fest</span></li>
-        <li class="gg-client-card"><div class="gg-client-logo"><img src="public/assets/clients/facimu-rota.png" alt="" width="492" height="334" loading="lazy" decoding="async"></div><span>Facimu Rota</span></li>
+        <li class="gg-client-card"><div class="gg-client-logo"><img class="gg-facimu" src="public/assets/clients/facimu-rota.png" alt="" width="492" height="334" loading="lazy" decoding="async"></div><span>Facimu Rota</span></li>
         <li class="gg-client-card"><div class="gg-client-logo"><img src="public/assets/clients/nidea.png" alt="" width="300" height="120" loading="lazy" decoding="async"></div><span>Nidea Web Agency</span></li>
         <li class="gg-client-card"><div class="gg-client-logo"><img src="public/assets/clients/olimpo.png" alt="" width="176" height="76" loading="lazy" decoding="async"></div><span>L’Olimpo Ricevimenti</span></li>
         <li class="gg-client-card"><div class="gg-client-logo"><img src="public/assets/clients/17elode.png" alt="" width="358" height="364" loading="lazy" decoding="async"></div><span>17eLode</span></li>
@@ -332,9 +336,9 @@
         <h2 id="event-support-title">Chi ha sostenuto <em>alcuni degli eventi che ho raccontato</em></h2>
       </div>
       <ul>
-        <li>Università della Calabria <small>UniCal</small></li>
-        <li>Calabria Straordinaria</li>
-        <li>Regione Calabria</li>
+        <li><img src="public/assets/clients/unical.svg" alt="Università della Calabria (UniCal)" width="270"></li>
+        <li><img src="public/assets/clients/calabria-straordinaria.webp" alt="Calabria Straordinaria" width="108"></li>
+        <li><img src="public/assets/clients/regione-calabria.png" width="46" height="50" alt=""> Regione Calabria</li>
       </ul>
     </section>
 
@@ -402,6 +406,7 @@
     </form>
   </dialog>
   <div class="pointer-aura" aria-hidden="true"></div>
+<script src="collaborazioni.js"></script>
 <script src="home-motion.js?v=review-consent-20261223-1"></script>
 <script src="cinema.js?v=story-6"></script>
 </body>
