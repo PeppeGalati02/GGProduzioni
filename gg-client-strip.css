@@ -12,7 +12,5 @@
 
 .gg-client-logo img.gg-client-logo-square{border-radius:8px}
 
-.gg-filocastrum{color:white;text-align:center;font:small-caps 600 clamp(17px,1.65vw,24px)/1.1 Georgia,serif;letter-spacing:-.04em}
-.gg-filocastrum small{display:block;font:600 11px/1.7 Georgia,serif;letter-spacing:.35em;text-transform:uppercase;padding-left:.35em}
 .gg-client-logo img[src$="/nidea.png"],.gg-client-logo img[src$="/olimpo.png"]{max-width:min(94%,132px)}
 .gg-client-logo img[src$="/17elode.png"]{max-height:54px}
