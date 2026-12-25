@@ -10,15 +10,25 @@
 .gg-slider-buttons{display:flex;justify-content:flex-end;gap:8px}
 .gg-slider-buttons button{width:44px;height:44px;border:1px solid #ffffff30;color:#f5eee7;background:#1a1716;border-radius:50%;font-size:20px}
 .gg-slider-buttons button:disabled{opacity:.35}
-.gg-event-support{max-width:1300px;padding:24px 55px 42px;margin:auto;text-align:center;border-top:1px solid #ffffff18}
+.gg-event-support{max-width:none;padding:clamp(34px,4vw,60px) 6vw;margin:auto;text-align:center;border-top:1px solid #ffffff18}
 .gg-support-heading h2{font-size:clamp(22px,3vw,34px);line-height:1.12;letter-spacing:-.04em;margin:0 0 10px}
 .gg-support-heading h2 em{font-style:normal;color:#e3a376}
 .gg-support-heading p{color:#b7b5b1;font-size:13px;line-height:1.5;margin:0}
-.gg-event-support ul{display:flex;justify-content:center;align-items:center;gap:clamp(22px,6vw,80px);margin:24px 0 0;padding:0;list-style:none}
-.gg-event-support li{display:flex;align-items:center;gap:8px;color:#dedddb;font-size:12px;min-width:0}
-.gg-event-support img{width:auto;max-width:180px;height:50px;object-fit:contain}
-.gg-event-support li:first-child img{width:180px;height:auto}
-.gg-event-support li:last-child img{height:50px;width:auto}
+.gg-event-support ul{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+  max-width:1100px;margin:clamp(24px,3vw,38px) auto 0;padding:0;list-style:none
+}
+.gg-event-support li{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 6%;min-height:84px;position:relative}
+.gg-event-support li+li:before{content:"";position:absolute;left:0;width:1px;height:60px;background:linear-gradient(transparent,#d59b6d99,transparent)}
+.gg-event-support img{display:block;max-width:100%;object-fit:contain}
+.gg-event-support span{font:500 clamp(17px,1.6vw,23px)/1.15 Georgia,serif;letter-spacing:-.025em}
+@media(max-width:760px){
+  .gg-event-support ul{grid-template-columns:1fr 1fr;max-width:440px;row-gap:16px}
+  .gg-event-support li:first-child{grid-column:1/-1;min-height:48px}
+  .gg-event-support li:nth-child(2):before{display:none}
+  .gg-event-support li:last-child{flex-direction:column;gap:7px}
+  .gg-event-support span{font-size:16px}
+}
 .google-reviews{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
 .google-reviews-copy{min-width:0}
 .google-reviews-copy h2{margin-bottom:10px}
@@ -45,12 +55,7 @@ gmp-place-details{max-width:100%;display:block;color-scheme:light}
 .gg-client-card span{font-size:9px}
 .gg-slider-buttons{margin-bottom:3px}
 .gg-slider-buttons button{width:40px;height:40px}
-.gg-event-support{padding:20px 15px 25px}
-.gg-event-support ul{gap:17px;flex-wrap:wrap}
-.gg-event-support img{max-width:100px;height:35px}
-.gg-event-support li:first-child img{width:112px}
-.gg-event-support li:last-child img{height:36px}
-.gg-event-support li{font-size:10px}
+
 .google-reviews{display:block}
 .google-reviews-panel{padding:17px;border-radius:15px;margin-top:14px}
 .google-reviews-actions{margin-top:12px}
