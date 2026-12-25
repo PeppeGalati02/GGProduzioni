@@ -21,7 +21,7 @@ const one=(source,key,re)=>{const v=source.get(key);return v&&re.test(v)?v:null;
 let invite=passwordPage?one(new URLSearchParams(url.hash.slice(1)),'invito',/^[a-f0-9]{64}$/):null;
 let reset=passwordPage?one(url.searchParams,'token',/^[A-Za-z0-9._~-]{16,512}$/):null;
 if(passwordPage&&(url.hash||url.search))history.replaceState(null,'',location.pathname);
-let caps,account,tab=url.searchParams.get('revisioni')==='drive'?'revision':url.searchParams.get('documenti')==='generali'?'general':url.searchParams.get('consegne')==='drive'?'finished':'delivery',moduleMount,depth=0,controller,pending=false,liveCheck=false;
+let caps,account,tab='summary',moduleMount,depth=0,controller,pending=false,liveCheck=false;
 const descriptions={
  revision:['Revisioni','Le revisioni non sono ancora collegate a quest’area.'],
  quote:['Preventivi','L’archivio dei preventivi non è ancora collegato a quest’area.'],
@@ -55,7 +55,7 @@ function login(msg='',error=false){
 }
 function clear(){
  depth++;controller?.abort();controller=null;moduleMount?.destroy();moduleMount=null;
- document.body.classList.remove('gg-signed-in');delete document.body.dataset.portalRole;delete document.body.dataset.portalTab;account=null;tab='delivery';$('area').hidden=true;closeAdminPanels();$('strumenti').hidden=true;$('gestione').replaceChildren();$('drive-impostazioni').replaceChildren();$('dettaglio').replaceChildren();
+ document.body.classList.remove('gg-signed-in');delete document.body.dataset.portalRole;delete document.body.dataset.portalTab;account=null;tab='summary';generalClient='';finalClient='';$('portal-private-return').hidden=true;$('area').hidden=true;closeAdminPanels();$('strumenti').hidden=true;$('gestione').replaceChildren();$('drive-impostazioni').replaceChildren();$('dettaglio').replaceChildren();
  $('login').reset();$('request-reset').reset();$('save-password').reset();
 }
 function disable(form,flag){for(const x of form.elements)x.disabled=flag;form.setAttribute('aria-busy',String(flag));}
@@ -76,6 +76,8 @@ allowed.get(auth).add('/api/drive/documents/list');
 allowed.get(auth).add('/api/document-workflow/offer');
 for(const p of ['/api/nas/folder','/api/nas/onboarding','/api/nas/onboarding/publish','/api/nas/onboarding/cancel','/api/nas/onboarding/mine','/api/nas/onboarding/activate'])allowed.get(auth).add(p);
 const clientIcons={
+ finished:'M4 5h16v13H4zM12 7v7m-3-3 3 3 3-3m-7 5h8',
+ summary:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',
  delivery:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
  revision:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm6 4 5 3-5 3Z',
  quote:'M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5m-9 7 2 2 4-4',
@@ -84,31 +86,34 @@ const clientIcons={
 function overviewIcon(kind){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.55','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
- path.setAttribute('d',clientIcons[kind==='general'?'quote':kind==='finished'?'delivery':kind]);svg.append(path);return svg;
+ path.setAttribute('d',clientIcons[kind==='general'?'quote':kind]);svg.append(path);return svg;
 }
 function clientOverview(container,signal){
  const grid=el('div',null,'gg-client-overview');
  const docs=category=>caps?.drivePicker?call(auth,'/api/drive/documents/list',{body:{category},signal}):null;
+ const owner=account?.role==='owner';
  const cards=[
-  ['delivery','NAS file grezzi','File e cartelle',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna','consegna','consegne'],
-  ['finished','Consegne','File e cartelle finali',()=>caps?.driveDeliveries?deliveryRequest('list',{},signal):null,'Nessuna consegna','consegna','consegne'],
+  ['delivery','File originali','File e cartelle NAS',()=>caps?.nas?call(auth,'/api/nas/assignments',{signal}):null,'Nessuna consegna','consegna','consegne'],
+  ['finished','Consegne finali','Video e file pronti',()=>caps?.driveDeliveries?deliveryRequest('list',{},signal):null,'Nessuna consegna','consegna','consegne'],
   ['revision','Revisioni video','Versioni e richieste di modifica',()=>caps?.reviewsDrive?call(auth,'/api/reviews-drive',{signal}):caps?.reviews?call(auth,'/api/reviews',{signal}):null,'Nessun video','video','video'],
   ['general','Documenti','Generali, preventivi e fatture',async()=>{
-   const all=await Promise.all([caps?.generalDocuments?generalRequest('list',{},signal):null,docs('quote'),docs('invoice')]);
-   return {items:all.flatMap(x=>Array.isArray(x?.items)?x.items:[])};
+   const all=await Promise.allSettled([caps?.generalDocuments?generalRequest('list',{},signal):null,docs('quote'),docs('invoice')]);
+   const loaded=all.filter(x=>x.status==='fulfilled'&&Array.isArray(x.value?.items));
+   if(!loaded.length)return null;return {items:loaded.flatMap(x=>x.value.items),next:loaded.length<all.length||loaded.some(x=>x.value.next)};
   },'Nessun documento','documento','documenti']
  ];
- container.append(el('h3','I tuoi progetti'),grid);
+ container.append(el('p',owner?'GESTIONE CLIENTI':'IL TUO PROGETTO','portal-eyebrow'),el('h3',owner?'Tutto sotto controllo.':'Tutto a portata di mano.'),el('p',owner?'Scegli una sezione per organizzare i lavori, le consegne e i documenti dei clienti.':'Scarica i file, controlla le revisioni e consulta i documenti del tuo progetto.','portal-lead'),grid);
  for(const [id,title,copy,load,zero,one,many] of cards){
   const card=el('article',null,'gg-overview-card gg-overview-'+id),head=el('span',null,'gg-overview-top'),symbol=el('span',null,'gg-overview-icon'),count=el('span','Caricamento…','gg-client-count'),b=el('button',null,'gg-overview-link');
   symbol.append(overviewIcon(id));const arrow=el('span','→','gg-overview-arrow');arrow.setAttribute('aria-hidden','true');head.append(symbol,arrow);
   count.setAttribute('role','status');b.type='button';
-  b.onclick=()=>{if(account?.role!=='client')return;tab=id;void render();};
+  b.onclick=()=>{if(!account)return;tab=id;void render();$('dettaglio').focus({preventScroll:true});};
   b.append(head,el('strong',title),el('span',copy,'gg-overview-copy'),count);card.append(b);grid.append(card);
+  if(owner){count.textContent='Apri sezione';continue;}
   void Promise.resolve().then(load).then(r=>{
    if(signal.aborted||!card.isConnected)return;if(!Array.isArray(r?.items)){count.textContent='Non disponibile';return;}
    const n=r.items.length,open=id==='revision'?r.items.filter(x=>x?.state==='review'&&x?.isLatest!==false).length:0,more=r.next||['quote','invoice','revision'].includes(id)&&n===200;
-   card.classList.toggle('has-review',open>0);count.textContent=open?open+' da rivedere':n===0?zero:(more?'Almeno ':'')+n+' '+(n===1?one:many);
+   card.classList.toggle('has-review',open>0);count.textContent=open?open+' da rivedere':n===0?(more?'Dati parziali':zero):(more?'Almeno ':'')+n+' '+(n===1?one:many);
   }).catch(()=>{if(!signal.aborted&&card.isConnected)count.textContent='Riprova più tardi';});
  }
 }
@@ -341,10 +346,10 @@ async function renderFinalDeliveries(container,signal){
 
 async function render(){
  const p=$('dettaglio');closeAdminPanels();depth++;const turn=depth;controller?.abort();moduleMount?.destroy();moduleMount=null;controller=null;p.replaceChildren();
- for(const x of document.querySelectorAll('nav [data-tab]'))x.setAttribute('aria-pressed',String(x.dataset.tab===tab||x.dataset.tab==='general'&&['quote','invoice'].includes(tab)));
+ for(const x of document.querySelectorAll('nav [data-tab]')){const active=x.dataset.tab===tab||x.dataset.tab==='general'&&['quote','invoice'].includes(tab);x.setAttribute('aria-pressed',String(active));if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');}
  if(!account)return;
  document.body.dataset.portalTab=tab;
- if(tab==='summary'&&account.role==='client'){const a=new AbortController();controller=a;clientOverview(p,a.signal);return;}
+ if(tab==='summary'){const a=new AbortController();controller=a;clientOverview(p,a.signal);return;}
  if(['general','quote','invoice'].includes(tab))appendDocumentTabs(p);
  if(tab==='finished'){const a=new AbortController();controller=a;void renderFinalDeliveries(p,a.signal);return;}
  if(tab==='general'){const a=new AbortController();controller=a;void renderGeneralDocuments(p,a.signal);return;}
@@ -548,9 +553,9 @@ for(const [button,panel] of [['toggle-accessi','gestione'],['toggle-drive','driv
 }
 async function enter(me){
  if(!validMe(me))throw new ApiError(403);
- document.body.classList.add('gg-signed-in');document.body.dataset.portalRole=me.role;account=me;tab=me.role==='client'?'summary':url.searchParams.get('revisioni')==='drive'?'revision':'delivery';const summaryTab=document.querySelector('[data-tab="summary"]');if(summaryTab)summaryTab.hidden=me.role!=='client';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
+ document.body.classList.add('gg-signed-in');document.body.dataset.portalRole=me.role;account=me;tab=url.searchParams.get('revisioni')==='drive'?'revision':url.searchParams.get('documenti')==='generali'?'general':url.searchParams.get('consegne')==='drive'?'finished':'summary';$('portal-private-return').hidden=me.role!=='owner';$('entra').hidden=true;$('set-password').hidden=true;$('area').hidden=false;
  $('profile').textContent=me.role==='owner'?'Pannello titolare':'Area clienti';
- status('access-status','');status('area-status','');$('strumenti').hidden=me.role!=='owner';$('profile').focus();void render();
+ status('access-status','');status('area-status','');$('strumenti').hidden=me.role!=='owner';if(document.activeElement!==document.body) $('profile').focus({preventScroll:true});void render();
 }
 $('login').addEventListener('submit',e=>{e.preventDefault();if(caps?.enabled!==true)return;
  const f=e.currentTarget,email=f.elements.email.value.trim(),password=f.elements.password.value;
@@ -578,7 +583,7 @@ $('chiudi').addEventListener('click',async()=>{
  if(a.status==='fulfilled')login('Sei uscito dall’area clienti.');
  else {caps=null;login('Non ho potuto confermare la disconnessione. Chiudi il browser se condividi il dispositivo.',true);}
 });
-for(const button of document.querySelectorAll('nav [data-tab]'))button.addEventListener('click',()=>{if(!account)return;tab=button.dataset.tab;void render();});
+for(const button of document.querySelectorAll('nav [data-tab]')){const label=el('span',button.textContent);button.replaceChildren(overviewIcon(button.dataset.tab),label);button.addEventListener('click',()=>{if(!account||tab===button.dataset.tab)return;tab=button.dataset.tab;void render();$('dettaglio').focus({preventScroll:true});});}
 async function check(){
  if(!account||liveCheck)return;
  const who=account;liveCheck=true;
