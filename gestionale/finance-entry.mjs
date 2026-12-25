@@ -1,9 +1,9 @@
 import {createFinanceController,validManifest} from './finance-security.mjs';
-import {mountOwner} from './finance-owner.mjs?v=48';
+import {mountOwner} from './finance-owner.mjs?v=49';
 const gate=document.querySelector('#finance-gate'),workspace=document.querySelector('#finance-secure-workspace'),status=document.querySelector('.gate-status'),signIn=document.querySelector('#finance-signin'),signOut=document.querySelector('#finance-signout');
 function notify(message,state){status.textContent=message;signIn.disabled=!['signed-out','error'].includes(state);signOut.hidden=!['checking','loading','ready'].includes(state)}
 try{
- const {firebaseAuth,ownerAdapter}=await import('./finance-firebase.mjs?v=48');
+ const {firebaseAuth,ownerAdapter}=await import('./finance-firebase.mjs?v=49');
  const controller=createFinanceController({auth:firebaseAuth,gate,workspace,notify,onReady:async(bound,logout)=>mountOwner(workspace,ownerAdapter(bound,{checkManifest:validManifest}),bound,logout)});
  signIn.addEventListener('click',()=>controller.signIn());signOut.addEventListener('click',()=>controller.logout());controller.start();
  window.addEventListener('pagehide',()=>{controller.destroy();void firebaseAuth.signOut()});

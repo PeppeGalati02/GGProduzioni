@@ -77,3 +77,10 @@ body:has(#finance-secure-workspace:not([hidden]))>.gg-private-head{display:none}
 .finance-owner-view[data-theme=light]{--chart-income:#288367;--chart-expense:#b74e45;--chart-downside:#a03e37;--success:#236946;--alert:#a34135}.finance-owner-view[data-theme=light] .finance-top{backdrop-filter:none;background:#fffaf6}
 
 .document-list{margin:8px 0}.document-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.document-row>span{min-width:0;overflow-wrap:anywhere}.document-actions{display:flex;flex-shrink:0;gap:12px}.document-actions .overview-link{min-height:44px;display:flex;align-items:center;padding:6px 0}
+
+/* C49: visual privacy, deliberately unreadable at ordinary screen resolution.
+   Layout and non-money controls stay unchanged; this is not data encryption. */
+.finance-owner-view.mask-money .monetary-value{filter:blur(15px);opacity:.24;user-select:none;transition:none}
+.finance-owner-view.mask-money .overview-amount.monetary-value{filter:blur(22px);opacity:.19}
+.finance-owner-view.mask-money svg text.monetary-value{filter:blur(14px);opacity:.12}
+@media(prefers-reduced-motion:reduce){.finance-owner-view.mask-money .monetary-value{transition:none}}
