@@ -157,3 +157,5 @@ body.portal-chooser .chooser-card{background:radial-gradient(ellipse at 105% -10
 @media(min-width:1000px){.insight-grid:has(>.insight-card:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}.account-list{grid-template-columns:repeat(2,minmax(0,1fr))}.record-card .insight-grid:has(>.insight-card:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .review-alert{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:8px 11px;background:linear-gradient(135deg,#bd8d3826,#191619);border:1px solid #f8cf7844;color:var(--signal-yellow);border-radius:8px;margin:0 0 9px;min-height:40px;font-size:12px}
 .review-alert span{font-size:11px;white-space:nowrap}.review-panel{scroll-margin-top:135px}.intuitive-detail .invoice-list{padding:10px}
+
+.kanban-info{grid-column:1/-1}.kanban-info .kanban-unknown-list{display:block}.kanban-info .kanban-unknown-list>.desk-accordion{margin:8px 0}.kanban-info .kanban-card{margin:8px}.review-history[hidden]{display:none!important}.review-history{margin-top:12px}.review-history .intuitive-list{padding:10px}
