@@ -66,12 +66,3 @@ body:has(#finance-secure-workspace:not([hidden]))>.gg-private-head{display:none}
 
 .chart-inspector{border-top:1px solid var(--line);margin:8px 0;padding-top:9px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;font-size:12px}.chart-inspector select{min-height:44px;width:100%;font-size:12px}.chart-inspector-detail{color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere;align-self:center}.chart-inspector-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0}.chart-inspector-row strong{color:var(--ink);text-align:right}.chart-selectable{cursor:pointer;touch-action:manipulation}.chart-selectable:hover{filter:brightness(1.2)}
 @media(max-width:560px){.chart-inspector{grid-template-columns:1fr}}
-
-.sheet-supplement .desk-accordion{margin:8px 0;padding:0}.sheet-supplement .desk-accordion>summary{min-height:44px}.sheet-supplement .table-wrap{padding:0 10px 8px}.sheet-supplement .status-card-data{padding:10px 14px;max-width:680px}.sheet-supplement .status-card-data dt,.sheet-supplement .status-card-data dd{font-size:12px}
-
-.sheet-budget{margin:12px 0}.sheet-budget-body{padding:9px 13px}.sheet-budget-body .status-card-data{font-size:12px;margin:9px 0}.overview-question .sheet-budget-body{padding:7px}.overview-question .sheet-budget-body .status-card-data{font-size:11px}
-
-/* C46: light, warm workspace; semantic green/red and copper actions. */
-.finance-owner-view[data-theme=light] .primary{background:linear-gradient(155deg,#b36a3f,#92502e);color:#fff;box-shadow:0 2px 6px #7f43272a}.finance-owner-view .overview-amount{font-size:clamp(23px,3.2vw,40px);font-weight:730}.finance-owner-view .overview-shortcuts{display:flex;gap:14px;flex-wrap:wrap;grid-column:1/-1}.finance-owner-view .owner-overview-simple>.desk-accordion{grid-column:1/-1;margin:0}.finance-owner-view .owner-overview-simple>.desk-accordion>.overview-movement{padding:10px}.finance-owner-view.mask-money .monetary-value{filter:blur(5px);user-select:none;transition:filter .15s}.finance-owner-view.mask-money svg title{display:none}.finance-owner-view .sheet-sync-slot{grid-column:1/-1}.finance-owner-view .overview-warning{font-size:11px;padding:8px 12px}.finance-owner-view .overview-link{min-height:40px}.finance-owner-view .overview-balance .overview-muted{font-size:12px}
-
-.finance-owner-view[data-theme=light]{--chart-income:#288367;--chart-expense:#b74e45;--chart-downside:#a03e37;--success:#236946;--alert:#a34135}.finance-owner-view[data-theme=light] .finance-top{backdrop-filter:none;background:#fffaf6}
