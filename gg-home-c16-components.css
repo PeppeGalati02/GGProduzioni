@@ -1,0 +1,89 @@
+/* Preserved client and review component rules from the verified prior homepage. */
+.gg-client-strip{position:relative;text-align:center;padding-top:45px;padding-bottom:24px}
+.gg-client-heading .gg-kicker,.google-reviews .gg-kicker{font-size:11px;letter-spacing:2.9px;color:#e0a37c;text-transform:uppercase;font-weight:700;margin:0 0 15px}
+.gg-client-strip .gg-client-track{display:flex;list-style:none;padding:17px 0 10px;margin:0;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;align-items:center}
+.gg-client-card{flex:0 0 calc((100% - 56px)/5);height:113px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;scroll-snap-align:start;min-width:0}
+.gg-client-logo{height:60px;width:132px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:21px;font-weight:700;line-height:1}
+.gg-client-logo img{height:100%;width:100%;object-fit:contain;display:block}
+.gg-client-logo svg{max-width:100%;height:auto}
+.gg-client-card span{font-size:12px;color:#bbb9b6}
+.gg-slider-buttons{display:flex;justify-content:flex-end;gap:8px}
+.gg-slider-buttons button{width:44px;height:44px;border:1px solid #ffffff30;color:#f5eee7;background:#1a1716;border-radius:50%;font-size:20px}
+.gg-slider-buttons button:disabled{opacity:.35}
+.gg-event-support{max-width:1300px;padding:24px 55px 42px;margin:auto;text-align:center;border-top:1px solid #ffffff18}
+.gg-support-heading h2{font-size:clamp(22px,3vw,34px);line-height:1.12;letter-spacing:-.04em;margin:0 0 10px}
+.gg-support-heading h2 em{font-style:normal;color:#e3a376}
+.gg-support-heading p{color:#b7b5b1;font-size:13px;line-height:1.5;margin:0}
+.gg-event-support ul{display:flex;justify-content:center;align-items:center;gap:clamp(22px,6vw,80px);margin:24px 0 0;padding:0;list-style:none}
+.gg-event-support li{display:flex;align-items:center;gap:8px;color:#dedddb;font-size:12px;min-width:0}
+.gg-event-support img{width:auto;max-width:180px;height:50px;object-fit:contain}
+.gg-event-support li:first-child img{width:180px;height:auto}
+.gg-event-support li:last-child img{height:50px;width:auto}
+.google-reviews{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.google-reviews-copy{min-width:0}
+.google-reviews-copy h2{margin-bottom:10px}
+.google-reviews-description{color:#c3bfb9;font-size:13px;line-height:1.55}
+.google-reviews-panel{grid-column:2;grid-row:1/span 2;min-width:0;max-width:100%;background:#171617;border:1px solid #ffffff22;border-radius:20px;padding:24px;overflow:hidden}
+.google-review-pending{line-height:1.65;color:#d0cbc7;font-size:13px}
+.review-pending-label{color:#e0a37c;font-size:10px;letter-spacing:1.4px;font-weight:750}
+.gg-review-options{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0 12px}
+.gg-review-activate{background:#f29b61;border:none;color:#190c04;border-radius:40px;padding:12px 16px;font-weight:700;min-height:44px;text-align:left}
+.gg-review-preferences,.gg-review-fallback,.google-reviews-link{color:#f3a570;font-size:12px;font-weight:650;text-align:left;background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:5px;min-height:44px}
+.google-reviews-actions{grid-column:1;align-self:start}
+.google-reviews-actions p{font-size:12px;color:#a8a6a3;margin:0}
+.gg-arrow{width:18px;height:18px;flex:none}
+.google-reviews-rating{display:flex;gap:10px;align-items:center}
+.google-review-track{overflow:auto;max-width:100%;display:flex;gap:14px}
+.google-review-controls{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.google-review-policy,.google-review-error{font-size:12px;color:#ccc}
+.google-review-policy a{text-decoration:underline}
+.google-review-arrows button{min-width:44px;min-height:44px;background:#231b17;color:#fff;border:1px solid #fff3;border-radius:50%}
+gmp-place-details{max-width:100%;display:block;color-scheme:light}
+@media(max-width:700px){.gg-client-strip .gg-client-track{padding:10px 0;gap:11px}
+.gg-client-card{flex:0 0 105px;height:84px;gap:8px}
+.gg-client-logo{height:44px;width:92px}
+.gg-client-card span{font-size:9px}
+.gg-slider-buttons{margin-bottom:3px}
+.gg-slider-buttons button{width:40px;height:40px}
+.gg-event-support{padding:20px 15px 25px}
+.gg-event-support ul{gap:17px;flex-wrap:wrap}
+.gg-event-support img{max-width:100px;height:35px}
+.gg-event-support li:first-child img{width:112px}
+.gg-event-support li:last-child img{height:36px}
+.gg-event-support li{font-size:10px}
+.google-reviews{display:block}
+.google-reviews-panel{padding:17px;border-radius:15px;margin-top:14px}
+.google-reviews-actions{margin-top:12px}
+.gg-review-options{gap:8px}
+.gg-review-activate{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.gg-client-track{scroll-behavior:auto}}
+.gg-c4 .gg-review-activate,.gg-c4 .gg-review-preferences,.gg-c4 .gg-review-fallback{gap:9px;display:inline-flex;align-items:center;justify-content:center}
+.gg-c4 .gg-review-activate{position:relative;overflow:hidden;border:1px solid #f7b487;background:linear-gradient(125deg,#ffc395 0%,#f29b61 53%,#dc8652 100%);box-shadow:0 6px 21px #e58b5229;transition:box-shadow .3s ease,transform .28s cubic-bezier(.2,.8,.2,1),filter .3s ease}
+.gg-c4 .gg-review-activate:hover{transform:translateY(-2px);box-shadow:0 10px 24px #e58b5245;filter:brightness(1.05);color:#190c04}
+.gg-c4 .gg-review-activate:active{transform:scale(.97)}
+.gg-c4 .gg-review-activate .c4-icon{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.gg-c4 .gg-review-activate:hover .c4-icon{transform:translateX(3px)}
+.gg-c4 .gg-slider-buttons .c4-icon{width:23px;height:23px}
+.gg-c4 .google-reviews-panel{background:linear-gradient(145deg,#191615,#111010);border-color:#ffffff21;color-scheme:dark;box-shadow:0 12px 30px #0004}
+.gg-c4 .google-review-pending,.gg-c4 .google-review-carousel,.gg-c4 .google-reviews-summary{color-scheme:dark;color:#f1ece7}
+.gg-c4 .google-review-pending p,.gg-c4 .google-review-policy,.gg-c4 .google-review-error{color:#d5cbc1}
+.gg-c4 .google-review-pending .review-pending-label{color:#f1ae7c}
+.gg-c4 gmp-place-details{color-scheme:dark!important;background-color:#171413;--gmp-mat-color-surface:#171413;--gmp-mat-color-on-surface:#f6f1ec;--gmp-mat-color-on-surface-variant:#c7beb5;--gmp-mat-color-primary:#f5ab77;--gmp-mat-color-secondary-container:#30231d;--gmp-mat-color-on-secondary-container:#f7e4d7;--gmp-mat-color-outline-decorative:#5b4b42;--gmp-mat-font-family:Montserrat,Arial,sans-serif;--gmp-star-rating-color:#f5b879;--gmp-thumbnail-border-radius:9px;--gmp-button-border-color:#6d513d;--gmp-button-border-radius:12px;border-radius:12px;max-width:100%;display:block}
+.gg-c4 .c8-reviews .google-reviews-copy{max-width:780px}
+.gg-c4 .c8-reviews .google-reviews-description{font-size:clamp(15px,1.4vw,18px);color:#c3bdb7;line-height:1.6;margin:20px auto 0;max-width:520px}
+.gg-c4 .c8-reviews .google-reviews-panel{width:100%;max-width:720px;padding:clamp(23px,3.8vw,42px);margin:clamp(28px,4vw,54px) 0 0;background:#171413;border:1px solid #ffffff20;border-radius:clamp(15px,2vw,24px);text-align:left;box-shadow:0 24px 65px #0004}
+.gg-c4 .c8-reviews .google-review-pending{font-size:clamp(14px,1.35vw,17px);line-height:1.6}
+.gg-c4 .c8-reviews .google-review-pending p{margin:19px 0 22px}
+.gg-c4 .c8-reviews .gg-review-options{gap:16px;margin:16px 0 10px}
+.gg-c4 .c8-reviews .gg-review-activate{min-height:48px;padding-inline:22px;font-size:13px}
+.gg-c4 .c8-reviews .google-reviews-actions{align-self:center;text-align:center;margin:20px 0 0}
+.gg-c4 .c8-reviews .google-reviews-actions p{font-size:13px;margin:0}
+.gg-c4 .c8-reviews .google-reviews-link{font-size:13px}
+@media (max-width:700px){.gg-c4 .c8-reviews .google-reviews-description{font-size:13px;margin-top:14px}
+.gg-c4 .c8-reviews .google-reviews-panel{padding:20px;margin-top:25px;border-radius:17px}
+.gg-c4 .c8-reviews .gg-review-options{gap:5px;align-items:flex-start;flex-direction:column}
+.gg-c4 .c8-reviews .gg-review-activate{min-height:46px;font-size:12px}
+.gg-c4 .c8-reviews .google-review-pending{font-size:13px}
+.gg-c4 .c8-reviews .google-review-pending p{margin:14px 0 15px}
+.gg-c4 .c8-reviews .google-reviews-actions{margin-top:19px}}
+@media (max-width:350px){.gg-c4 .c8-reviews .google-reviews-panel{padding:16px}}
