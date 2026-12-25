@@ -167,3 +167,13 @@ body.portal-chooser .chooser-card{background:radial-gradient(ellipse at 105% -10
 .statement-reminder{border-color:#efad8360}.statement-reminder .today-section-head h2{line-height:1.35}.statement-reminder .today-text-button{border:1px solid var(--line);border-radius:8px;min-width:60px}.statement-reminder .overview-link{min-height:44px;display:inline-flex;align-items:center;margin-top:3px}
 
 .finance-owner-view[data-theme=dark] .today-plan-warning .today-value,.finance-owner-view[data-theme=dark] .plan-excess .intuitive-amount{color:#f5cf83}.plan-excess{border-color:#e4b85d70}.plan-excess .today-note{color:#f4d38b;line-height:1.55}.plan-excess .intuitive-amount{font-weight:750}
+
+/* C57: document actions, accessible at all screen widths. */
+.portal-doc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.portal-doc-actions .secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:8px 13px;font-size:13px;font-weight:650;line-height:1.3;white-space:normal;max-width:100%;text-align:center}
+.portal-doc-actions .portal-doc-delete{color:#ffb1a6;border-color:#a34b46;background:rgba(134,49,38,.13)}
+.portal-doc-card{margin-block:10px;overflow-wrap:anywhere}
+.portal-doc-detail:not([hidden]){display:grid;gap:5px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.portal-doc-detail p{margin:0;font-size:14px;line-height:1.5}
+.portal-doc-feedback{min-height:1.3em}
+@media(max-width:500px){.portal-doc-actions .secondary{flex:1 1 124px}.portal-doc-actions small{flex:1 1 100%}}
