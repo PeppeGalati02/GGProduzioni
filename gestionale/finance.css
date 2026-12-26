@@ -568,3 +568,71 @@ body.portal-chooser .chooser-card{background:radial-gradient(ellipse at 105% -10
 @media(min-width:901px){.daily-c65 .daily-month-summary{grid-column:span 1}.daily-c65 .daily-fiscal{grid-column:span 1}.daily-c65 .daily-account-moves{grid-column:span 1}.daily-c65 .daily-forecast{grid-column:span 1}.daily-c65 .daily-big{font-size:56px}.daily-c65 .daily-dashboard .daily-hero,.daily-c65 .daily-dashboard .daily-spending{gap:9px}.daily-c65 .daily-dashboard .daily-panel{padding:19px}}
 @media(max-width:700px){.daily-c65 .daily-hero .daily-big,.daily-c65 .daily-spending .daily-big{font-size:40px!important}.daily-c65 .daily-hero>.daily-outline{min-height:34px}.daily-c65 .daily-hero .daily-accounts .daily-metric{padding:6px}.daily-c65 .daily-panel{gap:8px}.daily-c65 .daily-hero .daily-line{padding:5px 0}.daily-c65 .daily-page-heading h1{font-size:33px}.daily-c65 .daily-page-heading .daily-eyebrow{letter-spacing:.13em}}
 @media(max-width:360px){.daily-c65 .daily-hero .daily-big,.daily-c65 .daily-spending .daily-big{font-size:36px!important}}
+
+/* C66: one connected visual surface; copper rails separate data, not a maze of cards. */
+.daily-c65 .daily-view{max-width:1390px!important;padding-top:14px!important}
+.daily-c65 .daily-page-heading{margin:4px 0 11px}
+.daily-c65 .daily-page-heading h1{font-size:clamp(29px,3.3vw,42px)}
+.daily-c65 .daily-eyebrow{font-size:9px;letter-spacing:.15em}
+.daily-c65 .daily-actions{margin-bottom:10px}
+.daily-c65 .daily-dashboard,.daily-c65 .daily-ledger{position:relative;gap:0;border:1px solid #bb875b41;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 0% 0%,#82492222,transparent 59%),linear-gradient(140deg,#171314,#0d0d0e 72%);box-shadow:0 12px 45px #00000030}
+.daily-c65 .daily-panel{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:clamp(15px,2vw,25px);gap:10px;overflow:hidden}
+.daily-c65 .daily-panel::before{display:none}
+.daily-c65 .daily-dashboard>.daily-panel,.daily-c65 .daily-ledger>.daily-panel{border-bottom:1px solid #b17c4d28!important}
+.daily-c65 .daily-console>.daily-hero{grid-column:span 7;background:radial-gradient(ellipse at 13% 10%,#b77a4940,transparent 67%)!important;border-right:1px solid #bb875b39!important}
+.daily-c65 .daily-console>.daily-spending{grid-column:span 5}
+.daily-c65 .daily-console>.daily-next{grid-column:span 5;border-right:1px solid #bb875b39!important}
+.daily-c65 .daily-console>.daily-advice{grid-column:span 7}
+.daily-c65 .daily-console>.c66-fixed{grid-column:span 5;border-right:1px solid #bb875b39!important}
+.daily-c65 .daily-console>.daily-overview-flow{grid-column:span 7}
+.daily-c65 .daily-console>.daily-receipts{grid-column:1/-1;border-bottom:0!important}
+.daily-c65 .daily-ledger-toolbar{padding:10px 16px;border-bottom:1px solid #bb875b39}
+.daily-c65 .daily-month-summary,.daily-c65 .daily-account-moves,.daily-c65 .daily-financing{border-right:1px solid #bb875b39!important}
+.daily-c65 .daily-h2{display:flex;align-items:center;gap:8px;font-size:16px}
+.daily-c65 .daily-h2::before{content:'';width:5px;height:5px;border:1px solid #e6ac7d;background:#c48351;box-shadow:0 0 12px #dca57872;transform:rotate(45deg);flex:none}
+.daily-c65 .c66-totals{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0;padding:7px 0 3px}
+.daily-c65 .c66-balance,.daily-c65 .c66-available{display:flex;flex-direction:column;min-width:0;gap:5px}
+.daily-c65 .c66-available{text-align:right}
+.daily-c65 .c66-available .daily-medium{font-size:clamp(24px,3vw,39px);line-height:1.04}
+.daily-c65 .daily-big{color:#fff3e8;font-size:clamp(42px,5.2vw,70px)!important;text-shadow:0 0 22px #efb78d24;letter-spacing:-.07em}
+.daily-c65 .daily-accounts{gap:0;margin-top:3px}
+.daily-c65 .daily-accounts .daily-metric{background:none;border:0;border-radius:0;border-right:1px solid #c9946837;padding:8px 13px!important}
+.daily-c65 .daily-accounts .daily-metric:first-child{padding-left:0!important}
+.daily-c65 .daily-accounts .daily-metric:last-child{border-right:0}
+.daily-c65 .daily-track{height:8px;border-color:#e4b38b28;border-radius:2px;box-shadow:0 0 15px #cb8b4c39;position:relative}
+.daily-c65 .daily-track svg{animation:daily-reveal .95s cubic-bezier(.15,1,.28,1) both}
+.daily-c65 .c66-decision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:2px;padding-bottom:12px;border-bottom:1px solid #bb875b36}
+.daily-c65 .c66-decision-grid .daily-money{font-size:clamp(23px,3vw,36px);line-height:1.16}
+.daily-c65 .daily-metric{padding:3px 0;gap:3px}
+.daily-c65 .daily-money{font-weight:680;letter-spacing:-.035em}
+.daily-c65 .daily-pay-row{padding:8px 0;border-color:#c994681a}
+.daily-c65 .daily-priority{gap:10px;padding:8px 0;border-color:#c994681a}
+.daily-c65 .daily-priority::before{background:none;border-color:#ba835a85;border-radius:4px;box-shadow:0 0 8px #ae713638}
+.daily-c65 .c66-priority-copy{display:grid;flex:1;min-width:0;gap:3px}
+.daily-c65 .c66-priority-copy strong{font-size:13px;font-weight:650;line-height:1.3}
+.daily-c65 .c66-priority-copy small{font-size:10px;line-height:1.2}
+.daily-c65 .daily-priority>.daily-money{font-size:15px;flex-shrink:0}
+.daily-c65 .daily-pay-row>.daily-money{font-size:18px}
+.daily-c65 .daily-link{margin:0;min-height:32px!important;align-self:start}
+.daily-c65 .daily-segment-button[aria-pressed=true]{background:linear-gradient(125deg,#744626,#4b3021)!important}
+.daily-c65 .daily-segment-button{background:#121112!important}
+.daily-c65 .daily-ledger .daily-panel{min-width:0}
+.daily-c65 .daily-ledger .daily-impegni{grid-column:1/-1}
+.daily-c65 .daily-ledger .c66-household{grid-column:span 1;border-right:1px solid #bb875b39!important}
+.daily-c65 .daily-ledger .daily-taxes{grid-column:span 1}
+.daily-c65 .daily-ledger .daily-account-moves{grid-column:span 1}
+.daily-c65 .daily-ledger .daily-forecast{grid-column:span 1}
+.daily-c65 .daily-panel .daily-grid{gap:13px}
+.daily-c65 .daily-ledger .daily-month-chart svg{height:69px}
+@media(min-width:901px){.daily-c65 .daily-console{grid-template-columns:repeat(12,minmax(0,1fr));gap:0}.daily-c65 .daily-page-heading h1{font-size:40px}.daily-c65 .daily-panel{padding:18px 22px}.daily-c65 .daily-console>.daily-panel{animation:daily-enter .28s ease both}.daily-c65 .daily-console>.daily-hero{min-height:260px}}
+@media(max-width:900px){.daily-c65 .daily-dashboard{grid-template-columns:minmax(0,1fr)}.daily-c65 .daily-console>.daily-panel{grid-column:1/-1;border-right:0!important}.daily-c65 .daily-hero .daily-big{font-size:43px!important}.daily-c65 .daily-page-heading h1{font-size:32px}.daily-c65 .daily-panel{padding:13px 15px;gap:8px}.daily-c65 .daily-console .daily-hero{padding-top:13px}.daily-c65 .daily-h2{font-size:15px}}
+@media(max-width:700px){.daily-c65 .daily-view{padding-top:8px!important}.daily-c65 .daily-dashboard,.daily-c65 .daily-ledger{border-radius:16px}.daily-c65 .daily-eyebrow{display:none}.daily-c65 .daily-page-heading{align-items:center;margin-bottom:8px}.daily-c65 .daily-live{margin-top:0;font-size:10px}.daily-c65 .daily-actions{margin-bottom:7px}.daily-c65 .daily-actions .daily-action{min-height:35px;font-size:10px;padding:7px 9px}.daily-c65 .daily-hero .daily-big{font-size:clamp(32px,9vw,42px)!important}.daily-c65 .c66-available .daily-medium{font-size:clamp(22px,6.3vw,30px)!important}.daily-c65 .daily-accounts .daily-metric{padding:5px 8px!important}.daily-c65 .daily-accounts .daily-money{font-size:16px}.daily-c65 .daily-accounts .daily-note{font-size:9px}.daily-c65 .daily-hero .daily-link{font-size:10px;min-height:28px!important;padding:2px 0}.daily-c65 .c66-decision-grid{gap:8px;padding-bottom:8px}.daily-c65 .c66-decision-grid .daily-money{font-size:26px}.daily-c65 .daily-panel .daily-grid{gap:8px}.daily-c65 .daily-panel .daily-grid .daily-money{font-size:17px}.daily-c65 .daily-console .daily-spending .daily-line{padding:4px 0}.daily-c65 .daily-ledger>.daily-panel{grid-column:1/-1;border-right:0!important}.daily-c65 .daily-ledger-toolbar{padding:9px}.daily-c65 .daily-ledger-toolbar .daily-actions{margin:0}}
+@media(max-width:360px){.daily-c65 .daily-panel{padding:12px!important}.daily-c65 .daily-hero .daily-big{font-size:31px!important}.daily-c65 .c66-available .daily-medium{font-size:21px!important}.daily-c65 .daily-accounts .daily-money{font-size:14px}.daily-c65 .daily-kicker,.daily-c65 .daily-label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.daily-c65 .daily-console>.daily-panel,.daily-c65 .daily-track svg{animation:none!important}}
+
+.daily-c65 .c66-priority-copy small{max-width:65ch}
+.daily-c65 .daily-pay-row .daily-pay-copy strong{font-weight:640}
+.daily-c65 .daily-pay-row .daily-payment-title .daily-date{font-variant-numeric:tabular-nums}
+.daily-c65 .daily-pay-actions .daily-outline{border-radius:8px}
+.daily-c65 .daily-pay-actions .daily-outline:first-child{border-color:#72c99b52;color:#a8e1bb;background:#4d8b6321}
+.daily-c65 .daily-pay-actions .daily-outline:last-child{border-color:#d6a86f57;color:#e0ba8a}
