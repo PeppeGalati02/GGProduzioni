@@ -465,3 +465,106 @@ body.portal-chooser .chooser-card{background:radial-gradient(ellipse at 105% -10
 .advice-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:700px){.advice-amounts{grid-template-columns:1fr}.advice-daily{padding:9px 10px;font-size:12px}.advice-daily strong{font-size:22px!important}.hub-group-head{padding:13px}.hub-group-head .hub-chevron{grid-column:2;grid-row:1}}
 @media(prefers-reduced-motion:no-preference){.hub-group{animation:hub-enter .28s cubic-bezier(.15,.7,.2,1) both}@keyframes hub-enter{from{transform:translateY(5px);opacity:.75}to{transform:translateY(0);opacity:1}}}
+
+/* C65: four purpose-built everyday views, not containers of legacy registers. */
+.daily-c65 .daily-view {width:100%;max-width:1450px!important;margin:auto;min-width:0}
+.daily-c65 .daily-view,.daily-c65 .daily-dashboard,.daily-c65 .daily-ledger{--copper:#e0a57b;--green:#84d5a5;--red:#ee918d;--yellow:#f2c17c;--soft:#a5a3a6;--panel:#141314}
+.daily-c65 .daily-page-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:6px 0 18px}
+.daily-c65 .daily-eyebrow{font-size:10px;font-weight:650;letter-spacing:.18em;color:#ca9978;margin-bottom:7px}
+.daily-c65 .daily-page-heading h1{font-size:clamp(32px,3.8vw,48px);font-weight:690;letter-spacing:-.05em;line-height:1;margin:0}
+.daily-c65 .daily-live{color:var(--soft);font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.daily-c65 .daily-live::before{content:'';width:6px;height:6px;background:#d6a17b;border-radius:50%;box-shadow:0 0 12px #d6a17b90}
+.daily-c65 .daily-actions{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+.daily-c65 button.daily-action,.daily-c65 button.daily-outline,.daily-c65 button.daily-link,.daily-c65 button.daily-segment-button{font:inherit;cursor:pointer;min-height:40px;border-radius:11px;border:1px solid #a173514b;padding:8px 13px;color:#eadbd0;background:#bc8b5820;font-size:12px;font-weight:620;box-shadow:none;line-height:1.2}
+.daily-c65 button.daily-action{background:linear-gradient(145deg,#573621,#2b201a);border-color:#e0a57b50;box-shadow:inset 0 1px #e6aa7c2d;color:#fff4e8}
+.daily-c65 button.daily-action:hover,.daily-c65 button.daily-outline:hover,.daily-c65 button.daily-link:hover{background:#bd875438;transform:translateY(-1px)}
+.daily-c65 button.daily-link{background:none;border-color:transparent;text-align:left;color:#e3b18d;padding-inline:0;margin-top:8px}
+.daily-c65 .daily-dashboard{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px;align-items:stretch}
+.daily-c65 .daily-panel{position:relative;min-width:0;overflow:hidden;padding:clamp(14px,1.8vw,23px);border:1px solid #c994682b;background:radial-gradient(ellipse at 92% 9%,#79513214,transparent 58%),linear-gradient(145deg,#1d1919,#121213 72%);box-shadow:inset 0 1px #f7c38c09,0 6px 20px #00000029;border-radius:22px;display:flex;flex-direction:column;gap:12px}
+.daily-c65 .daily-panel::before{content:'';position:absolute;inset:0 auto auto 15px;width:calc(100% - 30px);height:1px;background:linear-gradient(90deg,transparent,#e0a57b50,transparent);pointer-events:none}
+.daily-c65 .daily-hero{grid-column:span 7;background:radial-gradient(ellipse at 7% 0%,#a064333c,transparent 65%),linear-gradient(140deg,#281c17,#121213 72%);border-color:#d3976259}
+.daily-c65 .daily-spending{grid-column:span 5}
+.daily-c65 .daily-next,.daily-c65 .daily-advice{grid-column:span 6}
+.daily-c65 .daily-overview-flow,.daily-c65 .daily-receipts{grid-column:span 6}
+.daily-c65 .daily-h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em;color:#f7eeea;line-height:1.3}
+.daily-c65 .daily-kicker,.daily-c65 .daily-label{color:#b4aaa5;font-size:12px;line-height:1.35}
+.daily-c65 .daily-note{color:#aaa3a1;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.daily-c65 .daily-money{font-size:clamp(16px,1.65vw,24px);font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#f7f1ed;white-space:nowrap;line-height:1.12}
+.daily-c65 .daily-big{font-size:clamp(38px,5.25vw,68px);font-weight:680;letter-spacing:-.075em;align-self:start;line-height:1.12}
+.daily-c65 .daily-medium{font-size:34px}
+.daily-c65 .positive{color:var(--green)!important}.daily-c65 .negative{color:var(--red)!important}.daily-c65 .warning{color:var(--yellow)!important}.daily-c65 .quiet{color:var(--soft)!important}
+.daily-c65 .daily-accounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.daily-c65 .daily-accounts .daily-metric{background:#0b0b0b55;border:1px solid #ae805133;border-radius:12px;padding:10px}
+.daily-c65 .daily-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.daily-c65 .daily-metric{display:flex;flex-direction:column;min-width:0;gap:5px;padding:5px 0}
+.daily-c65 .daily-metric .daily-note{white-space:normal}
+.daily-c65 .daily-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;min-width:0;border-bottom:1px solid #ffffff0b}
+.daily-c65 .daily-line:last-child{border-bottom:0}
+.daily-c65 .daily-line-copy{min-width:0;display:grid;gap:3px}
+.daily-c65 .daily-line-copy span{font-size:13px;overflow-wrap:anywhere}
+.daily-c65 .daily-line .daily-money{font-size:16px;flex-shrink:0}
+.daily-c65 .daily-track{height:11px;border:1px solid #bc926e27;border-radius:6px;overflow:hidden;background:#1a1718;margin:2px 0;min-width:0}
+.daily-c65 .daily-track svg{width:100%;height:100%;display:block;transform-origin:left;animation:daily-reveal .85s cubic-bezier(.16,1,.3,1) both}
+@keyframes daily-reveal{from{transform:scaleX(.04);opacity:.2}to{transform:scaleX(1);opacity:1}}
+.daily-c65 .daily-unknown{background:#1c1a1b}
+.daily-c65 .daily-priorities{padding:0;margin:0;list-style:none;counter-reset:prior}
+.daily-c65 .daily-priority{counter-increment:prior;display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff0b}
+.daily-c65 .daily-priority::before{content:counter(prior);background:#b97b4425;border:1px solid #bd8a5955;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;flex:none;color:#ebbb92;font-size:11px}
+.daily-c65 .daily-priority span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.daily-c65 .daily-priority strong{font-size:15px}
+.daily-c65 .daily-pay-list,.daily-c65 .daily-list{display:flex;flex-direction:column;gap:0;min-width:0}
+.daily-c65 .daily-pay-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:12px 0;border-bottom:1px solid #ffffff12}
+.daily-c65 .daily-pay-row:last-child{border:0}
+.daily-c65 .daily-pay-copy{min-width:0;display:flex;align-items:flex-start;flex-direction:column;gap:4px}
+.daily-c65 .daily-payment-title{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;color:#f7eeea;font-size:13px;overflow-wrap:anywhere}
+.daily-c65 .daily-date{font-size:10px;color:#a6a0a0;font-weight:400}
+.daily-c65 .daily-badge{font-size:10px;display:inline-block;font-weight:630;line-height:1.3}
+.daily-c65 .daily-pay-row>.daily-money{font-size:18px}
+.daily-c65 .daily-pay-actions{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/-1}
+.daily-c65 .daily-pay-actions button{min-height:35px;font-size:11px}
+.daily-c65 .daily-ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.daily-c65 .daily-ledger-toolbar{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.daily-c65 .daily-ledger-toolbar .daily-actions{margin:0}
+.daily-c65 .daily-select{font:inherit;color:#f7e9de;background:#221a17;border:1px solid #a5784b70;border-radius:10px;padding:9px 12px;min-height:42px}
+.daily-c65 .daily-month-summary,.daily-c65 .daily-account-moves,.daily-c65 .daily-impegni{grid-column:1/-1}
+.daily-c65 .daily-month-chart{display:flex;gap:8px;max-width:660px}
+.daily-c65 .daily-month-column{min-width:0;flex:1;background:none;border:1px solid transparent;border-radius:9px;color:#b9aeaa;font:inherit;display:flex;flex-direction:column;align-items:center;padding:5px}
+.daily-c65 .daily-month-column[aria-pressed=true]{background:#e5a67810;border-color:#c9957160;color:#fbe2ce}
+.daily-c65 .daily-month-column svg{width:100%;max-width:45px;height:82px;transform-origin:bottom;animation:daily-rise .6s ease-out both}
+@keyframes daily-rise{from{transform:scaleY(.04);opacity:.1}to{transform:scaleY(1);opacity:1}}
+.daily-c65 .daily-channel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff0d}
+.daily-c65 .daily-channel>strong{font-size:13px}
+.daily-c65 .daily-channel .daily-money{font-size:19px}
+.daily-c65 .daily-segment{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.daily-c65 .daily-segment-button[aria-pressed=true]{color:#fff7eb;background:#8b5634!important;border-color:#e0a57b66}
+.daily-c65 .daily-fold{border:1px solid #c1906035;border-radius:13px;padding:9px 12px;margin-top:7px;background:#0a090a25;min-width:0}
+.daily-c65 .daily-fold summary{cursor:pointer;color:#e6c6af;font-size:13px;font-weight:650;padding:7px 0}
+.daily-c65 .daily-fold[open] summary{margin-bottom:5px}
+.daily-c65 .daily-sub-row,.daily-c65 .daily-invoice-row,.daily-c65 .daily-doc-row{padding:8px 0;border-bottom:1px solid #ffffff13;min-width:0}
+.daily-c65 .daily-sub-row .daily-line{border:0}
+.daily-c65 .daily-sub-row .daily-note{display:block}
+.daily-c65 .daily-docs{margin-bottom:14px}
+.daily-c65 .daily-document-area{display:grid;gap:12px}
+.daily-c65 .daily-document-area .finance-panel{margin:0}
+.daily-c65 .daily-portal{margin-top:14px}
+.daily-c65 .daily-empty{padding:9px 0}
+.daily-c65.mask-money .daily-track,.daily-c65.mask-money .daily-month-chart svg{filter:blur(16px)!important;opacity:.15!important}
+.daily-c65 .daily-date-dialog{max-width:min(420px,95vw)}
+.daily-c65 .daily-date-dialog input{width:100%;color:#fff;background:#1e1917;border:1px solid #a5784b;padding:10px;border-radius:10px;min-height:44px}
+@media(min-width:1051px){.daily-c65 .daily-dashboard>.daily-panel{animation:daily-enter .32s ease-out both}.daily-c65 .daily-dashboard>.daily-panel:nth-child(2){animation-delay:.045s}.daily-c65 .daily-dashboard>.daily-panel:nth-child(3){animation-delay:.08s}}
+@keyframes daily-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.daily-c65 .daily-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-c65 .daily-dashboard>.daily-panel{grid-column:span 1}.daily-c65 .daily-dashboard>.daily-hero{grid-column:1/-1}}
+@media(max-width:700px){.daily-c65 .flow-mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}.daily-c65 .flow-mobile-link{font-size:10px;padding-inline:0}.daily-c65 .daily-dashboard,.daily-c65 .daily-ledger{grid-template-columns:minmax(0,1fr);gap:10px}.daily-c65 .daily-dashboard>.daily-panel{grid-column:1/-1}.daily-c65 .daily-panel{border-radius:18px;padding:15px;gap:10px}.daily-c65 .daily-page-heading{align-items:flex-start;margin:5px 0 12px}.daily-c65 .daily-live{font-size:9px;white-space:normal;text-align:right;max-width:105px;margin-top:6px}.daily-c65 .daily-big{font-size:48px}.daily-c65 .daily-accounts{gap:4px}.daily-c65 .daily-accounts .daily-metric{padding:6px}.daily-c65 .daily-accounts .daily-money{font-size:16px}.daily-c65 .daily-accounts .daily-note{font-size:9px}.daily-c65 .daily-actions{gap:5px}.daily-c65 button.daily-action{padding:8px 10px;font-size:11px}.daily-c65 .daily-channel .daily-money{font-size:16px}.daily-c65 .daily-money{font-size:19px}}
+@media(max-width:360px){.daily-c65 .daily-accounts .daily-money{font-size:14px}.daily-c65 .daily-big{font-size:42px}.daily-c65 .daily-label{font-size:10px}.daily-c65 .daily-accounts .daily-metric{padding:5px}.daily-c65 .daily-panel{padding:12px}.daily-c65 .daily-line .daily-money{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.daily-c65 .daily-track svg,.daily-c65 .daily-month-column svg,.daily-c65 .daily-dashboard>.daily-panel{animation:none!important}.daily-c65 button{transition:none!important}}
+
+/* Refine compact proportions and align fiscal and monthly summaries. */
+.daily-c65 .daily-hero>.daily-outline{width:max-content;max-width:100%;margin-top:0;font-size:11px;min-height:34px}
+.daily-c65 .daily-panel{gap:9px}
+.daily-c65 .daily-hero .daily-accounts .daily-metric{padding:9px}
+.daily-c65 .daily-spending .daily-big{font-size:clamp(38px,4.6vw,61px)}
+.daily-c65 .daily-sub-row>.daily-outline{margin-top:8px;min-height:34px}
+.daily-c65 .daily-select{appearance:auto;-webkit-appearance:menulist;min-height:42px!important;padding:8px 12px!important;font-size:13px!important}
+@media(min-width:901px){.daily-c65 .daily-month-summary{grid-column:span 1}.daily-c65 .daily-fiscal{grid-column:span 1}.daily-c65 .daily-account-moves{grid-column:span 1}.daily-c65 .daily-forecast{grid-column:span 1}.daily-c65 .daily-big{font-size:56px}.daily-c65 .daily-dashboard .daily-hero,.daily-c65 .daily-dashboard .daily-spending{gap:9px}.daily-c65 .daily-dashboard .daily-panel{padding:19px}}
+@media(max-width:700px){.daily-c65 .daily-hero .daily-big,.daily-c65 .daily-spending .daily-big{font-size:40px!important}.daily-c65 .daily-hero>.daily-outline{min-height:34px}.daily-c65 .daily-hero .daily-accounts .daily-metric{padding:6px}.daily-c65 .daily-panel{gap:8px}.daily-c65 .daily-hero .daily-line{padding:5px 0}.daily-c65 .daily-page-heading h1{font-size:33px}.daily-c65 .daily-page-heading .daily-eyebrow{letter-spacing:.13em}}
+@media(max-width:360px){.daily-c65 .daily-hero .daily-big,.daily-c65 .daily-spending .daily-big{font-size:36px!important}}
