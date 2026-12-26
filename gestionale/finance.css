@@ -359,3 +359,29 @@ body.portal-chooser .chooser-card{background:radial-gradient(ellipse at 105% -10
 .flow-available small{font-size:12px;color:#c3b4a8}
 .flow-available strong.today-value{font-size:clamp(20px,2.4vw,27px)!important;color:#a6dda9;letter-spacing:-.02em}
 @media(max-width:700px){.flow-available{justify-content:center;margin:8px 0 0;padding-top:7px;gap:6px}.flow-available strong.today-value{font-size:20px!important}.flow-available small{font-size:11px}.finance-owner-view.control-room-flow .flow-account{padding:7px 3px;gap:3px}.finance-owner-view.control-room-flow .flow-bank-caption{margin-top:5px}}
+
+/* C63 — one quiet app-style toolbar with accessible icon actions. */
+.finance-owner-view.control-room-flow .finance-top{border-bottom-color:#b9875520}
+.finance-owner-view.control-room-flow .top-tool{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px!important;padding:8px 11px!important;min-width:40px;border:1px solid transparent!important;box-shadow:none!important;background:transparent!important;color:#e3d6c9!important;border-radius:10px!important;font-weight:600;white-space:nowrap;line-height:1.2}
+.finance-owner-view.control-room-flow .top-tool svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor}
+.finance-owner-view.control-room-flow .top-tool:hover,.finance-owner-view.control-room-flow .top-tool:focus-visible{background:#d1956720!important;border-color:#c78d5a50!important;color:#ffe7d2!important}
+.finance-owner-view.control-room-flow .top-tool[aria-pressed=true]{color:#eab384!important;background:#d195671a!important}
+.finance-owner-view.control-room-flow .desk-top-tools{gap:3px;align-items:center}
+.finance-owner-view.control-room-flow .finance-auth-user{font-size:11px;color:#b5aaa1;margin:0 6px}
+.finance-owner-view.control-room-flow .top-exit{color:#c3b4a9!important}
+.finance-owner-view.control-room-flow .desk-date{color:#a99a8f;font-size:11px;margin-right:8px}
+@media(min-width:701px){.finance-owner-view.control-room-flow .top-exit{border-left:1px solid #bc8e6830!important;border-radius:0 10px 10px 0!important}.finance-owner-view.control-room-flow .finance-top{min-height:59px}}
+@media(max-width:700px){
+ .finance-owner-view.control-room-flow .finance-shell{position:relative}
+ .finance-owner-view.control-room-flow .finance-sidebar{padding:7px 10px!important;min-height:55px!important;border-bottom:1px solid #b17a492a!important}
+ .finance-owner-view.control-room-flow .finance-brand{width:calc(100% - 135px);min-height:42px}
+ .finance-owner-view.control-room-flow .finance-brand img{width:44px;height:35px}
+ .finance-owner-view.control-room-flow .brand-name{font-size:11px;line-height:1.15}
+ .finance-owner-view.control-room-flow .finance-top{position:absolute!important;z-index:10;right:9px;top:7px;width:auto;min-height:42px!important;padding:0!important;border:0!important;backdrop-filter:none!important;background:none!important}
+ .finance-owner-view.control-room-flow .finance-top-right{gap:3px;width:auto}
+ .finance-owner-view.control-room-flow .top-tool{width:40px;min-width:40px;min-height:42px!important;padding:7px!important}
+ .finance-owner-view.control-room-flow .top-tool-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .finance-owner-view.control-room-flow .top-tool svg{width:22px;height:22px}
+ .finance-owner-view.control-room-flow .top-exit{margin-left:2px;border-left:1px solid #ca975a25!important;border-radius:0 9px 9px 0!important}
+}
+@media(prefers-reduced-motion:no-preference){.finance-owner-view.control-room-flow .top-tool{transition:background .16s ease,color .16s ease,border-color .16s ease}}
