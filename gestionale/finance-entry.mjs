@@ -1,5 +1,5 @@
 import {createFinanceController,validManifest} from './finance-security.mjs';
-import {mountOwner} from './finance-owner.mjs?v=58';
+import {mountOwner} from './finance-owner.mjs?v=59';
 const gate=document.querySelector('#finance-gate'),workspace=document.querySelector('#finance-secure-workspace'),status=document.querySelector('.gate-status'),signIn=document.querySelector('#finance-signin'),signOut=document.querySelector('#finance-signout');
 function notify(message,state){status.textContent=message;signIn.disabled=!['signed-out','error'].includes(state);signOut.hidden=!['checking','loading','ready'].includes(state)}
 try{
