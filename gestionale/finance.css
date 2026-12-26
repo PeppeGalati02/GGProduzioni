@@ -319,3 +319,43 @@ body.portal-chooser .chooser-card{background:radial-gradient(ellipse at 105% -10
 @media(min-width:1280px){.finance-owner-view.control-room-flow .today-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:700px){.finance-owner-view.control-room-flow .flow-hero{min-height:0;padding-top:15px!important}.flow-chart-slot .chart-svg-scroll>svg{max-height:210px}.flow-ribbon-mobile{filter:drop-shadow(0 0 5px #f0984b70)}}
 @media(prefers-reduced-motion:reduce){.flow-main-signal{animation:none!important}}
+
+/* C62 — focused financial workspace. Three destinations; real data, no ornamental flow. */
+.finance-owner-view.control-room-flow .side-nav{gap:9px;margin-top:22px}
+.finance-owner-view.control-room-flow .side-link{min-height:48px;font-size:15px}
+.finance-owner-view.control-room-flow .flow-hero{min-height:0;gap:12px;padding:18px!important;background:radial-gradient(ellipse at 12% 18%,#65391c29,transparent 58%),#0e0d0d!important}
+.finance-owner-view.control-room-flow .flow-balance{align-self:center}
+.finance-owner-view.control-room-flow .flow-deck{display:block;margin:0}
+.flow-balance-note{background:none;padding:0}
+.finance-owner-view.control-room-flow .today-advice{padding:18px!important;margin:0 0 14px!important;border-color:#bc855b88!important;background:linear-gradient(145deg,#241a14,#151312 38%,#101010)!important}
+.today-advice .today-section-head h2{font-size:clamp(18px,2.1vw,25px)!important;color:#f8e9dc}
+.advice-date{line-height:1.55;margin-bottom:12px}
+.advice-amounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.advice-amount{display:flex;flex-direction:column;justify-content:space-between;gap:7px;padding:10px 12px;border:1px solid #c18b5d35;border-radius:10px;background:#ffffff06;min-width:0}
+.advice-amount small{font-size:12px;line-height:1.35;color:#c7bbb1}
+.advice-amount strong{font-size:clamp(19px,2.5vw,27px)!important;overflow-wrap:anywhere;color:#f7d0ac;line-height:1.14}
+.advice-warning{font-size:12px;color:#f5ce83;line-height:1.55;padding:9px 10px;border-left:2px solid #e6b964;background:#b5812b18;border-radius:6px}
+.advice-subtitle{font-size:15px;margin:14px 0 5px}
+.advice-list{list-style:none;margin:0;padding:0;counter-reset:advice}
+.advice-row{counter-increment:advice;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:10px;padding:11px 0;border-top:1px solid #b98c602b}
+.advice-row::before{content:counter(advice,decimal-leading-zero);font-size:12px;color:#e5ad81;font-weight:700;margin-top:2px}
+.advice-row div strong{display:block;font-size:14px;color:#fff4ea;line-height:1.4}
+.advice-row small{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
+.advice-figure{font-size:14px;color:#efc5a5;white-space:normal;text-align:right}
+.simple-section{margin:18px 0 24px}
+.simple-section>h2{font-size:17px;color:#e2c1a8;margin:0 0 9px}
+.simple-section .macro-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0!important}
+.simple-section .macro-item{min-height:56px!important;margin:0!important;font-size:14px}
+.finance-owner-view.control-room-flow .owner-today>.desk-accordion{margin-block:10px;padding:0}
+.finance-owner-view.control-room-flow .owner-today>.desk-accordion>summary{padding:14px;font-size:14px;font-weight:650}
+.finance-owner-view.control-room-flow .home-details{padding:0 10px 12px}
+.finance-owner-view.control-room-flow .flow-payments{margin:0 0 12px!important}
+.finance-owner-view.control-room-flow .flow-chart-slot>.desk-chart-panel{min-height:0;height:auto}
+@media(min-width:701px){.finance-owner-view.control-room-flow .today-advice{max-width:none}.finance-owner-view.control-room-flow .flow-accounts{gap:5px}}
+@media(max-width:700px){.flow-mobile-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-mobile-link{font-size:12px}.finance-owner-view.control-room-flow .flow-hero{padding:13px 9px!important;gap:10px}.finance-owner-view.control-room-flow .today-advice{padding:13px!important}.advice-amounts{grid-template-columns:1fr;gap:5px}.advice-amount{flex-direction:row;align-items:center;padding:8px 10px}.advice-amount small{max-width:60%;font-size:11px}.advice-amount strong{font-size:18px!important;text-align:right}.advice-row{gap:7px;grid-template-columns:22px minmax(0,1fr) auto}.advice-row div strong{font-size:13px}.advice-row small{font-size:11px}.advice-figure{font-size:13px}.simple-section .macro-list{grid-template-columns:1fr}.simple-section{margin:18px 0}.simple-section .macro-item{min-height:49px!important}}
+@media(prefers-reduced-motion:no-preference){.today-advice{animation:flow-appear .28s ease-out both}.advice-amount,.simple-section .macro-item{transition:background .18s ease,border-color .18s ease}}
+
+.flow-available{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0;padding-top:10px;border-top:1px solid #b98c602b}
+.flow-available small{font-size:12px;color:#c3b4a8}
+.flow-available strong.today-value{font-size:clamp(20px,2.4vw,27px)!important;color:#a6dda9;letter-spacing:-.02em}
+@media(max-width:700px){.flow-available{justify-content:center;margin:8px 0 0;padding-top:7px;gap:6px}.flow-available strong.today-value{font-size:20px!important}.flow-available small{font-size:11px}.finance-owner-view.control-room-flow .flow-account{padding:7px 3px;gap:3px}.finance-owner-view.control-room-flow .flow-bank-caption{margin-top:5px}}
