@@ -636,3 +636,5 @@ body.portal-chooser .chooser-card{background:radial-gradient(ellipse at 105% -10
 .daily-c65 .daily-pay-actions .daily-outline{border-radius:8px}
 .daily-c65 .daily-pay-actions .daily-outline:first-child{border-color:#72c99b52;color:#a8e1bb;background:#4d8b6321}
 .daily-c65 .daily-pay-actions .daily-outline:last-child{border-color:#d6a86f57;color:#e0ba8a}
+
+.daily-c65 .daily-bank-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:3px}.daily-c65 .daily-bank-control .daily-note{flex:1;min-width:120px}.daily-c65 .daily-bank-control button{min-height:36px}
