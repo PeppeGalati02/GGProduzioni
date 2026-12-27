@@ -1,4 +1,4 @@
-import {renderDaily} from './finance-daily.mjs?v=68';
+import {renderDaily} from './finance-daily.mjs?v=69';
 import {incomePanel,invoicesPanel,balancePanel,flowPanel,forecastPanel,statusStrip,readPortalWorkflow,portalPanel,reviewsPanel,reviewCandidates,reviewId,planLimits} from './finance-intuitive.mjs?v=58';
 import {groupRows,canonicalGroup,human as humanBase,monthName,monthKey} from './finance-groups.mjs?v=43';
 import {bars,line,canonicalChartData,normalizeMonthly,categoryBars,sumGroups} from './finance-charts.mjs?v=43';
