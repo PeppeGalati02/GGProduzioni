@@ -1,17 +1,17 @@
 (()=>{'use strict';const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],asset='/public/assets/redesign/',web='/public/assets/video/web/',root=document.body,reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const photos={events:asset+'c8-poster-events.jpg',drone:asset+'hero-drone.jpg',brand:asset+'c8-poster-brand.jpg',social:asset+'c8-poster-social.jpg',molendini:asset+'c8-poster-molendini.jpg',elite:asset+'c8-poster-elite.jpg',guerimba:asset+'c8-poster-guerimba.jpg',ferrari:asset+'c8-poster-ferrari.jpg',events1:asset+'service-events-1.jpg',events2:asset+'service-events-2.jpg',events3:asset+'service-events-3.jpg'};
   const film={
-    natale:{title:'Natale a Camigliatello · Aftermovie',src:web+'natale-camigliatello-orizzontale.mp4',poster:web+'natale-camigliatello-orizzontale.jpg',route:'/videomaker-eventi.html'},
-    facimu:{title:'Facìmu Rota',src:web+'storia-eventi.mp4',poster:web+'storia-eventi.jpg',route:'/videomaker-eventi.html'},
+    natale:{title:'Natale a Camigliatello · Aftermovie',src:web+'natale-camigliatello-orizzontale.mp4',poster:web+'natale-camigliatello-orizzontale.jpg',route:'/videomaker-eventi'},
+    facimu:{title:'Facìmu Rota',src:web+'storia-eventi.mp4',poster:web+'storia-eventi.jpg',route:'/videomaker-eventi'},
     presentation:{title:'Film di presentazione · GG Produzioni',src:'/public/film/gg.mp4',poster:asset+'c8-poster-presentation.jpg',route:'#studio'},
-    events:{title:'Notte della Matricola · UNICAL',src:web+'brand-film.mp4',poster:photos.events,route:'/videomaker-eventi.html'},
-    drone:{title:'Motta Filocastro dall’alto',src:asset+'hero-drone.mp4',poster:asset+'c8-poster-drone.jpg',route:'/riprese-drone-fotografia.html'},
-    brand:{title:'Woodmaster Gaming · Brand film',src:web+'produzione-live.mp4',poster:photos.brand,route:'/video-aziendali.html'},
-    social:{title:'Natale a Camigliatello',src:web+'natale-camigliatello.mp4',poster:photos.social,route:'/video-social.html'},
-    molendini:{title:'Molendini · Vagabonda',src:asset+'molendini.mp4',poster:photos.molendini,route:'/video-social.html'},
-    ferrari:{title:'Ferrari a Cosenza',src:web+'video-social.mp4',poster:photos.ferrari,route:'/riprese-drone-fotografia.html'},
-    elite:{title:'Elite Fitness Montalto',src:asset+'elite.mp4',poster:photos.elite,route:'/video-social.html'},
-    guerimba:{title:'Guerimba',src:asset+'guerimba.mp4',poster:photos.guerimba,route:'/videomaker-eventi.html'}
+    events:{title:'Notte della Matricola · UNICAL',src:web+'brand-film.mp4',poster:photos.events,route:'/videomaker-eventi'},
+    drone:{title:'Motta Filocastro dall’alto',src:asset+'hero-drone.mp4',poster:asset+'c8-poster-drone.jpg',route:'/riprese-drone-fotografia'},
+    brand:{title:'Woodmaster Gaming · Brand film',src:web+'produzione-live.mp4',poster:photos.brand,route:'/video-aziendali'},
+    social:{title:'Natale a Camigliatello',src:web+'natale-camigliatello.mp4',poster:photos.social,route:'/video-social'},
+    molendini:{title:'Molendini · Vagabonda',src:asset+'molendini.mp4',poster:photos.molendini,route:'/video-social'},
+    ferrari:{title:'Ferrari a Cosenza',src:web+'video-social.mp4',poster:photos.ferrari,route:'/riprese-drone-fotografia'},
+    elite:{title:'Elite Fitness Montalto',src:asset+'elite.mp4',poster:photos.elite,route:'/video-social'},
+    guerimba:{title:'Guerimba',src:asset+'guerimba.mp4',poster:photos.guerimba,route:'/videomaker-eventi'}
   };
   const data={natale:['Aftermovie · Orizzontale','landscape'],facimu:['Aftermovie','landscape'],events:['Evento e musica','portrait'],brand:['Brand film','landscape'],ferrari:['Evento · Riprese e montaggio','portrait'],molendini:['Spot e contenuti social','portrait'],guerimba:['Aftermovie','landscape'],elite:['Contenuti social','portrait'],drone:['Riprese aeree','landscape'],social:['Contenuti social · Verticale','portrait'],presentation:['GG Produzioni · Film','classic']};
 
