@@ -1,0 +1,16 @@
+/* Scoped to the new owner workspace; legacy finance styles are untouched. */
+body.portal-chooser .chooser-grid:has(.luna-chooser-card){grid-template-columns:repeat(3,minmax(0,1fr))}
+body.portal-chooser .luna-chooser-card{border-color:#a486f36b;background:radial-gradient(ellipse at 86% 0%,#5a3b8f4a,transparent 65%),#15111d}
+body.portal-chooser .luna-chooser-card>svg{color:#c3a6ff}
+@media(max-width:850px){body.portal-chooser .chooser-grid:has(.luna-chooser-card){grid-template-columns:1fr}}
+.luna-owner-shell{min-width:0;width:100%;isolation:isolate}
+.luna-owner-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:#141218;color:#f6f1fc;border-bottom:1px solid #ffffff20}
+.luna-owner-wordmark{font-size:11px;font-weight:700;letter-spacing:.13em;color:#d9c8df;white-space:nowrap}
+.luna-owner-views{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-width:0}
+.luna-owner-nav button{min-height:44px;padding:7px 13px;border:1px solid #ffffff2a;border-radius:8px;background:#1f1b25;color:#efe9f3;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.luna-owner-tab[aria-pressed=true]{border-color:#b89aee;background:#3d2c53;color:#fff}
+.luna-owner-nav button:focus-visible{outline:2px solid #d5b9ff;outline-offset:2px}
+.luna-owner-exit{margin-left:auto}
+.luna-owner-panel,.luna-module-host{min-width:0;width:100%}
+.luna-feed-pending{margin:0;padding:14px 22px;background:#261d35;color:#e5d7ff;font-size:14px;line-height:1.55;border-bottom:1px solid #9a7abe40;overflow-wrap:anywhere}
+@media(max-width:600px){.luna-owner-nav{flex-wrap:wrap;padding:9px 10px;gap:7px}.luna-owner-wordmark{flex:1}.luna-owner-views{order:3;flex:0 0 100%;justify-content:stretch}.luna-owner-views button{flex:1}.luna-feed-pending{padding:10px 12px}}

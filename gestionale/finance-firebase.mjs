@@ -1,3 +1,4 @@
+import {createLunaSnapshotReader} from './luna-snapshot.mjs?v=1';
 /* Official modular Firebase v13.5.1; dedicated public web project config, no private keys. */
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {initializeAuth,inMemoryPersistence,browserPopupRedirectResolver,setPersistence,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getIdTokenResult} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -13,6 +14,14 @@ const currentUid=()=>auth.currentUser?.uid||null;
 const assertIdentity=uid=>{if(!uid||currentUid()!==uid){const e=new Error('Sessione non verificata.');e.code='unauthenticated';throw e}};
 async function manifest(uid){assertIdentity(uid);const result=await getDocFromServer(doc(db,...root,'meta','manifest'));assertIdentity(uid);return result.exists()?result.data():null}
 export const firebaseAuth={currentUid,manifest,observe:fn=>onAuthStateChanged(auth,fn),signIn:()=>{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});return signInWithPopup(auth,provider,browserPopupRedirectResolver)},signOut:()=>signOut(auth),async identity(user){const result=await getIdTokenResult(user);return {uid:user.uid,verified:user.emailVerified===true&&result.claims.email_verified===true,provider:result.signInProvider,email:user.email||''}}};
+// Exact owner-only document. No collection scan, client writes, or offline cache.
+export function ownerLunaSnapshot(bound,{signal}={}){
+ const reader=createLunaSnapshotReader({bound,currentUid,getDocument:async()=>{
+  const snap=await getDocFromServer(doc(db,'lunaV1','owner','meta','dashboard'));
+  return snap.exists()?snap.data():null;
+ }});
+ return reader({signal});
+}
 export function ownerAdapter(bound,{checkManifest}={}){
  const check=async()=>{if(!bound.stillCurrent())assertIdentity(null);const m=await manifest(bound.uid);if(!checkManifest(m)){let e=new Error('Abilitazione non disponibile.');e.code='permission-denied';throw e}return m};
  return {async page(name,cursor=null,sort=null){if(!allowed.has(name))throw Error('Raccolta non valida.');await check();const ref=collection(db,...root,name);const sortField=sort==='recent'&&name==='transactions'?'bookedOn':sort==='due'&&name==='taxObligations'?'dueOn':null;const args=[sortField?orderBy(sortField,sort==='recent'?'desc':'asc'):orderBy(documentId()),limit(100)];if(cursor)args.splice(1,0,startAfter(cursor));const snap=await getDocsFromServer(query(ref,...args));assertIdentity(bound.uid);return {records:snap.docs.map(d=>({...d.data(),id:d.id})),cursor:snap.size===100?snap.docs.at(-1):null}},
@@ -26,3 +35,4 @@ export function ownerAdapter(bound,{checkManifest}={}){
 
  };
 }
+
